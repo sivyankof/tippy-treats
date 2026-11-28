@@ -79,8 +79,24 @@ describe('SegmentSamples', () => {
     samples.add(4, 48, 32, true);
     samples.add(20, 31, 48);
     const stats = samples.summary('transition-80', 0.95);
-    expect(stats.fade).toEqual({ frames: 2, drawsMax: 52, worstMs: 9 });
+    expect(stats.fade).toEqual({
+      frames: 2,
+      drawsMax: 52,
+      drawsMean: 50,
+      calmDrawsMean: 31,
+      worstMs: 9,
+    });
     expect(stats.worstMs).toBe(20);
+  });
+
+  it('holds the fade to the busier of the quiet runs before and after it', () => {
+    const samples = new SegmentSamples();
+    samples.add(1, 30, 0);
+    samples.add(1, 32, 16);
+    samples.add(1, 45, 32, true);
+    samples.add(1, 38, 48);
+    samples.add(1, 40, 64);
+    expect(samples.summary('transition-40', 0.95).fade?.calmDrawsMean).toBe(39);
   });
 
   it('has no fade stats without a cross-fade, and no fade draws when one was not counted', () => {
@@ -148,10 +164,19 @@ describe('budget', () => {
     expect(budgetOver(stats({ id: 'transition-80', worstMs: 12 })).worst).toBe(false);
     expect(budgetOver(stats({ id: 'transition-80', worstMs: 13 })).worst).toBe(true);
     expect(budgetOver(stats({ id: 'tower', worstMs: 13 })).worst).toBe(false);
-    const fade = { frames: 90, drawsMax: 61, worstMs: 5 };
+    const fade = { frames: 90, drawsMax: 61, drawsMean: 40, calmDrawsMean: 38, worstMs: 5 };
     expect(budgetOver(stats({ id: 'transition-80', fade })).fadeDraws).toBe(true);
     expect(
       budgetOver(stats({ id: 'transition-80', fade: { ...fade, drawsMax: 60 } })).fadeDraws,
+    ).toBe(false);
+    // The mean of the fade may stand at most 6 over the quiet frames around it.
+    const near = { ...fade, drawsMax: 50, drawsMean: 44, calmDrawsMean: 38 };
+    expect(budgetOver(stats({ id: 'transition-80', fade: near })).fadeDraws).toBe(false);
+    expect(
+      budgetOver(stats({ id: 'transition-80', fade: { ...near, drawsMean: 44.1 } })).fadeDraws,
+    ).toBe(true);
+    expect(
+      budgetOver(stats({ id: 'transition-80', fade: { ...near, calmDrawsMean: null } })).fadeDraws,
     ).toBe(false);
     expect(budgetOver(stats({ fade: null })).fadeDraws).toBe(false);
   });
@@ -160,15 +185,21 @@ describe('budget', () => {
     const row = stats({
       id: 'transition-40',
       note: 'run ended early',
-      fade: { frames: 90, drawsMax: 64, worstMs: 6.2 },
+      fade: { frames: 90, drawsMax: 64, drawsMean: 41.2, calmDrawsMean: 36, worstMs: 6.2 },
     });
     expect(formatTable([row], 1).split('\n')[2]).toBe(
-      '| transition-40 ! | 3.0 | 4.0 | 10.0 | 16.0 | 17.0 | 100 | 30.0 | 60.0 | fade 90 frames, draws max 64!, worst 6.2 ms, run ended early |',
+      '| transition-40 ! | 3.0 | 4.0 | 10.0 | 16.0 | 17.0 | 100 | 30.0 | 60.0 | fade 90 frames, draws mean 41.2 max 64!, calm 36.0, worst 6.2 ms, run ended early |',
     );
   });
 
   it('skips the draw calls of a segment that has no count', () => {
     expect(budgetOver(stats({ drawCallsMean: null })).draws).toBe(false);
+  });
+
+  it('holds a segment to its own draw limit when it has one', () => {
+    expect(budgetOver(stats({ id: 'home', drawCallsMean: 70 })).draws).toBe(false);
+    expect(budgetOver(stats({ id: 'home', drawCallsMean: 80 })).draws).toBe(true);
+    expect(budgetOver(stats({ id: 'shop', drawCallsMean: 130 })).draws).toBe(false);
   });
 
   it('marks the values over and the row', () => {
@@ -257,8 +288,24 @@ describe('formatHeader', () => {
       automated: false,
     });
     expect(line).toBe(
-      'fx=full canvas=780x1688px css=390x844 dpr=3 density=2.00 cap=2 units=1/16 hidden=nobg,nohud intervals: counted (device)',
+      'fx=full canvas=780x1688px css=390x844 dpr=3 density=2.00 cap=2 units=1/16 gl=- hidden=nobg,nohud intervals: counted (device)',
     );
+  });
+
+  it('prints the attributes the context really has', () => {
+    const line = formatHeader({
+      fx: 'full',
+      canvas: { width: 780, height: 1688 },
+      css: { width: 390, height: 844 },
+      devicePixelRatio: 3,
+      densityCap: 2,
+      textureUnits: 1,
+      maxTextureUnits: 16,
+      hidden: [],
+      context: { antialias: false, stencil: false, depth: true, powerPreference: 'low-power' },
+      automated: true,
+    });
+    expect(line).toContain('units=1/16 gl=aa:0,stencil:0,depth:1,power:low-power hidden=-');
   });
 
   it('names the weather and the place when it is given them', () => {
@@ -290,7 +337,7 @@ describe('formatHeader', () => {
       automated: true,
     });
     expect(line).toBe(
-      'fx=lite canvas=1080x2337px css=0x0 dpr=1 density=0.00 cap=- units=16/16 hidden=- intervals: reference (automated)',
+      'fx=lite canvas=1080x2337px css=0x0 dpr=1 density=0.00 cap=- units=16/16 gl=- hidden=- intervals: reference (automated)',
     );
   });
 });
@@ -327,7 +374,7 @@ describe('summaryRows', () => {
   });
 
   it('never flags the fps of an automated browser and counts the cross-fade draws and the mean', () => {
-    const fade = { frames: 90, drawsMax: 61, worstMs: 5 };
+    const fade = { frames: 90, drawsMax: 61, drawsMean: 40, calmDrawsMean: 38, worstMs: 5 };
     const [row] = summaryRows([stats({ id: 'transition-80', fade, intervalMeanMs: 30 })], 2, true);
     expect(row?.over).toEqual({ draws: true, worst: false, fps: false, any: true });
     const [slow] = summaryRows([stats({ meanMs: 9 })], 2);

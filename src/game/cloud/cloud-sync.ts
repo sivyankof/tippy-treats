@@ -25,7 +25,7 @@ export type CloudStatus = 'unsupported' | 'off' | 'waiting' | 'saved' | 'update'
 export interface CloudState {
   readonly data: Readonly<Save>;
   readonly progressMark: number;
-  adopt(copy: Pick<CloudCopy, 'rev' | 'id' | 'save'>): void;
+  adopt(copy: Pick<CloudCopy, 'rev' | 'id' | 'save'>, settings?: 'device' | 'cloud'): void;
   markCloudSent(rev: number, id: string, mark: number): void;
   keepReplaced(save: Readonly<Save>): Promise<boolean>;
 }
@@ -44,8 +44,12 @@ export interface CloudSyncDeps {
   afterAdopt?: () => Promise<void>;
 }
 
-/** How a copy is taken: `silent` by the merge table, `chosen` by the player. */
-export type TakeHow = 'silent' | 'chosen';
+/**
+ * How a copy is taken: `silent` by the merge table, `chosen` by the player in the window "Two saves"
+ * (the settings of the device stay), `found` by the player in the window "Progress found" (the
+ * settings come from the copy: this device has only the defaults of a new install).
+ */
+export type TakeHow = 'silent' | 'chosen' | 'found';
 
 /** A decision that needs Home: a silent take or one of the two windows. */
 export type HomeDecision = Extract<CloudDecision, { kind: 'adopt' | 'found' | 'choose' }>;
@@ -166,7 +170,7 @@ export class CloudSync {
   /**
    * Takes the copy, then the purchase check. `silent`: the merge table took it, and the take
    * holds only while it still does (a copy whose kinship cannot be told keeps the local save
-   * aside first); `chosen`: the player chose it, and the local save is kept aside first. The
+   * aside first); `chosen` and `found`: the player chose it, and the local save is kept aside first. The
    * local save is kept under `save_replaced_*`; when that fails, nothing is replaced.
    */
   takeCloud(copy: CloudCopy, how: TakeHow): Promise<void> {
@@ -187,7 +191,7 @@ export class CloudSync {
           // The losing save could not be kept: nothing is replaced, and Home asks again.
           return;
         }
-        state.adopt(copy);
+        state.adopt(copy, how === 'found' ? 'cloud' : 'device');
         taken = true;
         this.cloud = { kind: 'copy', copy };
         this.cloudText = serializeCopy(copy);

@@ -38,6 +38,10 @@ export interface GlyphStyle {
    * alone (one tall shelf of the atlas page each), where one more draw does not matter.
    */
   ownTextures?: boolean;
+  /** A hard shadow of the outline and face this many pixels below them, in the outline colour (what `createOutlinedText` adds). */
+  shadowY?: number;
+  /** Weight of the font; the heavy one (`black`) when missing. */
+  weight?: keyof typeof FONT_WEIGHT;
 }
 
 /** The style of a light HUD text with the dark outline (what `createStrokedText` makes). */
@@ -60,11 +64,13 @@ function styleId(style: GlyphStyle): string {
   const { fontSize, strokeWidth, color, strokeColor, volume } = style;
   const flat = `${fontSize}_${strokeWidth}_${color.toString(16)}_${strokeColor.toString(16)}`;
   const id = volume ? `${flat}_v${volumeSpecId(volume)}` : flat;
-  return style.ownTextures ? `${id}_own` : id;
+  const shadowed = style.shadowY ? `${id}_s${style.shadowY}` : id;
+  const weighted = style.weight ? `${shadowed}_${style.weight}` : shadowed;
+  return style.ownTextures ? `${weighted}_own` : weighted;
 }
 
 function fontOf(style: GlyphStyle): string {
-  return `${FONT_WEIGHT.black} ${style.fontSize}px ${FONT_FAMILY}`;
+  return `${FONT_WEIGHT[style.weight ?? 'black']} ${style.fontSize}px ${FONT_FAMILY}`;
 }
 
 /** What the glyph pictures of a style share: the room around the glyph and where its baseline is. */
@@ -95,7 +101,11 @@ function styleMetrics(scene: Phaser.Scene, style: GlyphStyle): StyleMetrics {
   const id = styleId(style);
   const known = metricsOf.get(id);
   if (known) return known;
-  const pad = textPadding(style.strokeWidth, 0, style.volume ? VOLUME_TEXT.step : 0);
+  const pad = textPadding(
+    style.strokeWidth,
+    0,
+    style.volume ? VOLUME_TEXT.step : (style.shadowY ?? 0),
+  );
   const probe = scene.make.text({
     x: 0,
     y: 0,
@@ -103,7 +113,7 @@ function styleMetrics(scene: Phaser.Scene, style: GlyphStyle): StyleMetrics {
     add: false,
     style: {
       fontFamily: FONT_FAMILY,
-      fontStyle: FONT_WEIGHT.black,
+      fontStyle: FONT_WEIGHT[style.weight ?? 'black'],
       fontSize: style.fontSize,
       padding: { left: pad.x, right: pad.x, top: pad.y, bottom: pad.y },
       stroke: '#000',
@@ -168,7 +178,14 @@ function bakeGlyphLayer(
       context.lineCap = 'round';
       context.lineWidth = style.strokeWidth;
       if (layer === 'stroke') {
+        // A style with no outline leaves its outline pictures clear (a zero line width would be ignored).
+        if (style.strokeWidth <= 0) return;
         context.strokeStyle = cssColor(style.strokeColor);
+        if (style.shadowY) {
+          context.fillStyle = cssColor(style.strokeColor);
+          context.strokeText(char, left, baseline + style.shadowY);
+          context.fillText(char, left, baseline + style.shadowY);
+        }
         context.strokeText(char, left, baseline);
       } else {
         context.fillStyle = cssColor(style.color);

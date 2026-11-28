@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  clamp,
   backOut,
   clamp01,
   frameLerp,
@@ -58,6 +59,14 @@ describe('math helpers', () => {
     expect(pickInt([6, 8], () => 0.999)).toBe(8);
     expect(pickInt([6, 8], () => 1)).toBe(8);
     expect(pickInt([10, 14], () => 0.5)).toBe(12);
+  });
+});
+
+describe('clamp', () => {
+  it('holds a value within its bounds', () => {
+    expect(clamp(5, 0, 3)).toBe(3);
+    expect(clamp(-5, -2, 0)).toBe(-2);
+    expect(clamp(1.5, 0, 3)).toBe(1.5);
   });
 });
 

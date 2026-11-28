@@ -20,6 +20,8 @@ import { buildSoundStatus } from './sound-status';
 import { askNotifPermission } from '../app/ask-notif-permission';
 import { notifTest } from './notif-test';
 import { buildTelemetryStatus } from './telemetry-status';
+import { pickRenderSwitch, RENDER_MENU_SWITCHES } from './menu/render-menu';
+import { readRenderSwitches } from '../../util/render/render-switches';
 
 let openMenu: HTMLElement | null = null;
 
@@ -140,6 +142,16 @@ export function showDebugMenu(): void {
     button('Perf: no team', () => reloadWithQuery(PERF_QUERY.noTeam)),
     button('Perf: master team', () => reloadWithQuery(PERF_QUERY.masterTeam)),
   );
+  // Options of the canvas switches: a picked one is stored and the page reloads.
+  const canvasSwitches = readRenderSwitches();
+  const canvasRows = RENDER_MENU_SWITCHES.flatMap(({ field, heading, options }) => [
+    menuHeading(heading),
+    optionRow(
+      options.map(({ label }) => ({ value: label, label })),
+      options.find((o) => o.value === canvasSwitches[field])?.label ?? 'default',
+      (label) => pickRenderSwitch(field, options.find((o) => o.label === label)?.value),
+    ),
+  ]);
   const tools = row();
   tools.append(
     button('Sound board', () => reloadWithQuery(SOUNDBOARD_QUERY)),
@@ -174,6 +186,7 @@ export function showDebugMenu(): void {
     optionRow(placeOptions, choice.place, (v) => (choice.place = v)),
     menuHeading('Weather'),
     optionRow(weatherOptions, choice.weather, (v) => (choice.weather = v)),
+    ...canvasRows,
     menuHeading('Tools'),
     tools,
     ...(sound ? [sound.element] : []),

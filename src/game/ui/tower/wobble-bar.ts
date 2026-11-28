@@ -6,7 +6,6 @@ import { MENU } from '../../../data/common/menu-layout';
 import { IDLE_MOTION, IDLE_PHASE } from '../../../data/common/idle-motion';
 import { PALETTE } from '../../../data/common/palette';
 import { t } from '../../../i18n';
-import { cssColor } from '../../../util/color';
 import { oscillate01 } from '../../../util/math';
 import { stepSpring, type SpringState } from '../../fx/common/anim-curves';
 import { bakeTexture } from '../common/bake-texture';
@@ -15,7 +14,8 @@ import { HudPlate, hudPlateWidth } from '../style/hud-plate';
 import { drawBarFill, drawBarTrack } from '../style/volume-bar';
 import { wobbleCentreX } from './tempo-chip-layout';
 import type { Movable } from '../common/transition';
-import { FONT_FAMILY, FONT_WEIGHT } from '../common/fonts';
+import { GlyphText } from '../common/glyph-text';
+import { WOBBLE_LABEL_DANGER_STYLE, WOBBLE_LABEL_STYLE } from './tower-hud-glyphs';
 
 /** The right end of the wobble plate, its centre line and its height. */
 export interface PlateEdge {
@@ -30,18 +30,8 @@ const TEXTURES = {
   danger: 'ui_bar_danger',
   wave: 'ui_bar_wave',
 } as const;
-const {
-  barWidth,
-  barHeight,
-  barPad,
-  labelGap,
-  labelFont,
-  barY,
-  barPlate,
-  trackBorder,
-  barDangerText,
-  tempoChip,
-} = HUD_LAYOUT;
+const { barWidth, barHeight, barPad, labelGap, barY, barPlate, trackBorder, tempoChip } =
+  HUD_LAYOUT;
 const FILL_HEIGHT = barHeight - barPad * 2;
 const FILL_RADIUS = FILL_HEIGHT / 2;
 const TRACK_RADIUS = barHeight / 2;
@@ -67,7 +57,10 @@ function bakePill(
  */
 export class WobbleBar {
   private readonly plate: HudPlate;
-  private readonly label: Phaser.GameObjects.Text;
+  /** The label in its two colours, one shown at a time; the container sits on the label's right end. */
+  private readonly label: Phaser.GameObjects.Container;
+  private readonly labelOk: GlyphText;
+  private readonly labelDanger: GlyphText;
   private readonly pose: IdlePose = { scaleX: 1, scaleY: 1, angle: 0, bob: 0 };
   /** Track, fills and wave band: scaled together for the danger pulse. */
   private readonly gauge: Phaser.GameObjects.Container;
@@ -119,14 +112,12 @@ export class WobbleBar {
 
     // Created first: it draws under the label and the gauge.
     this.plate = new HudPlate(scene);
-    this.label = scene.add
-      .text(0, barY, t('run.wobble'), {
-        fontFamily: FONT_FAMILY,
-        fontStyle: FONT_WEIGHT.extraBold,
-        fontSize: labelFont,
-        color: cssColor(PALETTE.textDark),
-      })
-      .setOrigin(1, 0.5);
+    const labelText = t('run.wobble');
+    this.labelOk = new GlyphText(scene, 0, 0, WOBBLE_LABEL_STYLE, 1, 0.5).setText(labelText);
+    this.labelDanger = new GlyphText(scene, 0, 0, WOBBLE_LABEL_DANGER_STYLE, 1, 0.5)
+      .setText(labelText)
+      .setVisible(false);
+    this.label = scene.add.container(0, barY, [this.labelOk, this.labelDanger]);
     // The container sits on the centre of the track so that scaling pulses around it.
     const track = scene.add.image(-barWidth / 2, 0, TEXTURES.track).setOrigin(0, 0.5);
     const fill = (key: string): Phaser.GameObjects.NineSlice =>
@@ -161,8 +152,8 @@ export class WobbleBar {
 
   /** Centres label and gauge as one row on the plate. Call on creation and on every resize. */
   layout(screenWidth: number): void {
-    const rowWidth = this.label.width + labelGap + barWidth;
-    const rowHeight = Math.max(this.label.height, barHeight);
+    const rowWidth = this.labelOk.width + labelGap + barWidth;
+    const rowHeight = Math.max(this.labelOk.height, barHeight);
     const plateWidth = hudPlateWidth(rowWidth + barPlate.padX * 2);
     const plateHeight = rowHeight + barPlate.padY * 2;
     // The row leaves room for the tempo chip on its right, so the chip never covers the plate.
@@ -173,7 +164,7 @@ export class WobbleBar {
       tempoChip.gap,
       tempoChip.margin,
     );
-    const left = centre - barWidth / 2 + (this.label.width + labelGap) / 2;
+    const left = centre - barWidth / 2 + (this.labelOk.width + labelGap) / 2;
     this.gauge.setX(left + barWidth / 2);
     this.label.setX(left - labelGap);
     this.plate.place(centre, barY, plateWidth, plateHeight);
@@ -199,7 +190,8 @@ export class WobbleBar {
     const danger = wobble > ANIM.wobble.dangerFrom;
     if (danger !== this.danger) {
       this.danger = danger;
-      this.label.setColor(cssColor(danger ? barDangerText : PALETTE.textDark));
+      this.labelOk.setVisible(!danger);
+      this.labelDanger.setVisible(danger);
     }
     const width = Math.round(Phaser.Math.Clamp(this.spring.value, 0, FILL_MAX_WIDTH));
     const shown = width > 0;

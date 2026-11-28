@@ -19,6 +19,7 @@ import { dropFramebufferHandlesOnLoss } from './game/app/lost-context-watch';
 import { bindNativeShell } from './game/app/native-shell';
 import { bindGames } from './game/games/games-actions';
 import { closeBootScreen, closeBootScreenOnFirstScreen } from './game/app/boot/boot-screen-close';
+import { onFirstScreen } from './game/app/boot/first-screen';
 import { bindPlayDays } from './game/app/play-days';
 import { bindPurchasesResume } from './game/app/purchases-resume';
 import { bindVideoWake } from './game/app/video-wake';
@@ -26,7 +27,7 @@ import { bindNotifSchedule } from './game/app/notif-schedule';
 import { realNow } from './util/clock';
 import { bindCrashScenes, installCrashReporting } from './game/app/crash-reporting';
 import { watchFrameLoop } from './game/app/loop/loop-watch-bind';
-import { services } from './services';
+import { allowMusicPreload, services } from './services';
 import { beginPerfSession } from './game/perf/perf-session';
 import { readDebugParams, readPerfParams, showsFpsMeter, withoutReset } from './util/debug-params';
 
@@ -137,6 +138,8 @@ async function start(): Promise<void> {
   // A fullscreen ad may hold the frames of the web view under it: not a dead loop.
   watchFrameLoop(game, () => services.ads.isShowing());
   closeBootScreenOnFirstScreen(game);
+  // The first music track is fetched only now, so it does not compete with the start of the game.
+  onFirstScreen(game, allowMusicPreload);
   perfDirector?.startPerfDirector(game);
   // The benchmark's `&dpr=` sets its own cap, to compare the variants.
   if (perf?.densityCap === undefined) followEffectsLevelDensity(game);

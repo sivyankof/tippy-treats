@@ -46,6 +46,7 @@ describe('MusicPreload', () => {
   it('a seamless first track is fetched and decoded at its own rate, before any tap', async () => {
     const { d, calls } = deps('roof');
     const preload = new MusicPreload(d);
+    preload.allowStart();
     expect(preload.track).toBe('roof');
     preload.start();
     const taken = preload.takeDecoded();
@@ -60,6 +61,7 @@ describe('MusicPreload', () => {
   it('a streamed first track gets its element with the file already loading', () => {
     const { d, calls, element } = deps('menu');
     const preload = new MusicPreload(d);
+    preload.allowStart();
     preload.start();
     expect(calls).toEqual(['element']);
     expect(element.src).toBe('/music/menu.m4a');
@@ -79,6 +81,7 @@ describe('MusicPreload', () => {
   it('a failed load is quiet: the player loads the track itself', async () => {
     const { d } = deps('stars', { decodeOffline: () => Promise.reject(new Error('offline')) });
     const preload = new MusicPreload(d);
+    preload.allowStart();
     preload.start();
     const taken = preload.takeDecoded();
     await expect(taken?.decoded).rejects.toThrow('offline');
@@ -87,6 +90,7 @@ describe('MusicPreload', () => {
   it('starts once, and lets go of what it readied when the music is switched off', () => {
     const { d, calls } = deps('roof');
     const preload = new MusicPreload(d);
+    preload.allowStart();
     preload.start();
     preload.start();
     expect(calls).toHaveLength(1);
@@ -102,7 +106,46 @@ describe('MusicPreload', () => {
   it('a page with no streams has no element for a streamed track', () => {
     const { d } = deps('menu', { makeElement: () => null });
     const preload = new MusicPreload(d);
+    preload.allowStart();
     preload.start();
     expect(preload.takeElement()).toBeNull();
+  });
+
+  it('waits for the gate: the read begins at the first screen, not at the start', () => {
+    const { d, calls, element } = deps('menu');
+    const preload = new MusicPreload(d);
+    preload.start();
+    expect(calls).toEqual([]);
+    preload.allowStart();
+    preload.allowStart();
+    expect(calls).toEqual(['element']);
+    expect(preload.takeElement()).toBe(element);
+  });
+
+  it('starts at once when the gate is open and the switch comes later', () => {
+    const { d, calls } = deps('menu');
+    const preload = new MusicPreload(d);
+    preload.allowStart();
+    expect(calls).toEqual([]);
+    preload.start();
+    expect(calls).toEqual(['element']);
+  });
+
+  it('a switch turned off before the gate keeps the read from starting', () => {
+    const { d, calls } = deps('menu');
+    const preload = new MusicPreload(d);
+    preload.start();
+    preload.release();
+    preload.allowStart();
+    expect(calls).toEqual([]);
+  });
+
+  it('a player that asks before the gate loads the track itself and the preload stays idle', () => {
+    const { d, calls } = deps('menu');
+    const preload = new MusicPreload(d);
+    preload.start();
+    expect(preload.takeElement()).toBeNull();
+    preload.allowStart();
+    expect(calls).toEqual([]);
   });
 });

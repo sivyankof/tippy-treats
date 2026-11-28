@@ -79,3 +79,9 @@ export function roomScale(width: number, room: number): number {
   if (width <= 0) return 1;
   return Math.min(1, Math.max(0, room) / width);
 }
+
+/** The strip x of the poles of the flags: right of the tower, where no sign of a band stands. */
+export function flagPoleX(): number {
+  const { tower, flag } = CLIMB_MAP;
+  return tower.x + tower.width / 2 + flag.towerGap + flag.poleWidth / 2;
+}

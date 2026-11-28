@@ -69,6 +69,8 @@ export class SaveStore {
   private previousSeenAt: number;
   /** False after a load timeout: nothing goes to the storage, so the unread save cannot be overwritten. */
   private persist = true;
+  /** The real save and its pending write while another one is lent (`lend`); `null` when nothing is lent. */
+  private lent: { save: Save; dirty: boolean; persist: boolean } | null = null;
 
   constructor(
     private readonly deps: GameStateDeps,
@@ -162,6 +164,31 @@ export class SaveStore {
       corruptKept,
       previousSeenAt: this.previousSeenAt,
     };
+  }
+
+  /**
+   * Shows `save` instead of the real one until `giveBack`: nothing of it reaches the storage (the
+   * `?perf=1` menu segments show a fixed save this way). The real save and its pending write wait.
+   */
+  lend(save: Save): void {
+    if (!this.lent) {
+      this.clearTimer();
+      this.lent = { save: this.current, dirty: this.dirty, persist: this.persist };
+    }
+    this.persist = false;
+    this.dirty = false;
+    this.current = save;
+  }
+
+  /** Puts the real save back after `lend`; its write, if one was pending, is scheduled again. */
+  giveBack(): void {
+    const lent = this.lent;
+    if (!lent) return;
+    this.lent = null;
+    this.current = lent.save;
+    this.persist = lent.persist;
+    this.dirty = false;
+    if (lent.dirty) this.markDirty();
   }
 
   /**

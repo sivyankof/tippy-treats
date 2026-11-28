@@ -359,6 +359,28 @@ describe('CloudSync', () => {
     expect(await storage.get(`${REPLACED_SAVE_PREFIX}${T0}`)).toContain('"installId":"device-new"');
   });
 
+  it('"Progress found": "Restore" takes the settings of the copy; the other takes keep the device ones', async () => {
+    const theirs = foreign();
+    theirs.save.settings = { ...theirs.save.settings, lang: 'ru', sfx: false };
+    const found = await setup(fresh(), serializeCopy(theirs));
+    found.sync.start();
+    await settle();
+    const decision = found.sync.homeDecision();
+    if (decision?.kind !== 'found') throw new Error('expected found');
+    await found.sync.takeCloud(decision.copy, 'found');
+    expect(found.state.data.settings.lang).toBe('ru');
+    expect(found.state.data.settings.sfx).toBe(false);
+
+    const chosen = await setup(fresh(), serializeCopy(theirs));
+    chosen.sync.start();
+    await settle();
+    const other = chosen.sync.homeDecision();
+    if (other?.kind !== 'found') throw new Error('expected found');
+    const deviceSettings = chosen.state.data.settings;
+    await chosen.sync.takeCloud(other.copy, 'chosen');
+    expect(chosen.state.data.settings).toEqual(deviceSettings);
+  });
+
   it('a choice after changes on both sides: either side wins', async () => {
     const keepHere = await setup(player(true), serializeCopy(foreign({ lineage: ['x1'] })));
     keepHere.sync.start();

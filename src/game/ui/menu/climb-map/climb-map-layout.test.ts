@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { CLIMB_MAP } from '../../../../data/progression/climb-map';
+import { CLIMB_LANDSCAPE } from '../../../../data/progression/climb-landscape';
+import { CHECKPOINT_HEIGHTS } from '../../../../data/zones/checkpoints';
+import { climbStripWidth, signRect } from '../../../fx/climb-map/landscape-math';
 import { MENU } from '../../../../data/common/menu-layout';
 import {
   LAYER_PX,
   edgeAlpha,
+  flagPoleX,
   heightToY,
   layersInBand,
   offsetForCentre,
@@ -89,5 +93,29 @@ describe('climb map layout', () => {
     const scale = roomScale(1000, 184);
     expect(scale * 1000).toBeCloseTo(184);
     expect(roomScale(50, -10)).toBe(0);
+  });
+});
+
+describe('flags and band captions', () => {
+  const kinds = Object.keys(CLIMB_LANDSCAPE.sign.centreDy) as Array<
+    keyof typeof CLIMB_LANDSCAPE.sign.centreDy
+  >;
+  const flagLeft = flagPoleX() - CLIMB_MAP.flag.poleWidth / 2;
+  const widest = Math.max(CLIMB_MAP.flag.checkpointWidth, CLIMB_MAP.flag.clothMaxWidth);
+
+  it('keeps the cloth of every checkpoint clear of every sign, shut or open', () => {
+    expect(CHECKPOINT_HEIGHTS.length).toBeGreaterThan(0);
+    for (const kind of kinds) {
+      for (const shut of [false, true]) {
+        const rect = signRect(kind, shut);
+        const signRight = -climbStripWidth() / 2 + rect.x + rect.width;
+        // Flags and signs are on different sides of the tower, so no height can make them meet.
+        expect(flagLeft, `${kind} ${shut}`).toBeGreaterThan(signRight);
+      }
+    }
+  });
+
+  it('keeps the cloth of a flag inside the strip', () => {
+    expect(flagLeft + widest).toBeLessThanOrEqual(climbStripWidth() / 2);
   });
 });

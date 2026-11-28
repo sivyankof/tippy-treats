@@ -208,14 +208,18 @@ const iap: IapService = native ? new NativeIap(Purchases, revenueCatKey, product
 // Before any audio context or media element: the page's audio session obeys the silent switch.
 const audioSession = setupAudioSession(typeof navigator === 'undefined' ? undefined : navigator);
 const musicPlaylist = playableTracks(MUSIC_PLAYLIST, audioSession.streams);
-// The first track of the playlist loads while the game does (once the saved music switch says on),
-// so the music starts right after the first tap.
+// The first track of the playlist loads right after the first frame of the first screen (`allowMusicPreload`,
+// once the saved music switch says on), so the music starts right after the first tap.
 const musicPreload = createMusicPreload(musicPlaylist, audioSession.streams, (track) =>
   trackUrl(track),
 );
 audioLog.add(
   `start: ${native ? 'app' : 'browser'}, session ${audioSession.ambient ? 'ambient' : 'default'}, streams ${audioSession.streams ? 'on' : 'off'}, first track ${musicPreload.track ?? 'none'}`,
 );
+/** The first screen has had its first frame: the first music track may start loading (called by `main.ts`). */
+export function allowMusicPreload(): void {
+  musicPreload.allowStart();
+}
 const webAudio = new WebAudioService(
   createBrowserAudioContext,
   Math.random,

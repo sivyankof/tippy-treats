@@ -37,6 +37,14 @@ export interface FadeStats {
   frames: number;
   /** Most draw calls of one of them, `null` when they could not be counted. */
   drawsMax: number | null;
+  /** Mean draw calls of them, `null` when they could not be counted. */
+  drawsMean: number | null;
+  /**
+   * Mean draw calls of the quiet run around the change: of the frames before the fade and of those
+   * after it, the larger mean (each zone has its own count, the fade is held to the busier one);
+   * `null` when there were no such frames or they were not counted.
+   */
+  calmDrawsMean: number | null;
   /** Worst work time of one of them, ms. */
   worstMs: number;
 }
@@ -55,7 +63,11 @@ export class SegmentSamples {
   private endMs = 0;
   private fadeFrames = 0;
   private fadeDrawsMax = 0;
+  private fadeDrawsSum = 0;
   private fadeDrawsKnown = true;
+  /** Draw calls and frames of the window before the first fade frame, and after the last one. */
+  private calmBefore = { draws: 0, frames: 0 };
+  private calmAfter = { draws: 0, frames: 0 };
   private fadeWorstMs = 0;
 
   /**
@@ -67,7 +79,17 @@ export class SegmentSamples {
       this.fadeFrames++;
       this.fadeWorstMs = Math.max(this.fadeWorstMs, workMs);
       if (drawCalls === null) this.fadeDrawsKnown = false;
-      else this.fadeDrawsMax = Math.max(this.fadeDrawsMax, drawCalls);
+      else {
+        this.fadeDrawsMax = Math.max(this.fadeDrawsMax, drawCalls);
+        this.fadeDrawsSum += drawCalls;
+      }
+      // A second fade in one window: what came after the first one is not the quiet run after it.
+      this.calmAfter.draws = 0;
+      this.calmAfter.frames = 0;
+    } else if (drawCalls !== null) {
+      const calm = this.fadeFrames === 0 ? this.calmBefore : this.calmAfter;
+      calm.draws += drawCalls;
+      calm.frames++;
     }
     if (this.count === this.work.length) {
       const bigger = new Float64Array(this.work.length * 2);
@@ -97,6 +119,9 @@ export class SegmentSamples {
     let gapSum = 0;
     for (const value of gaps) gapSum += value;
     const wallMs = this.startMs === null ? 0 : this.endMs - this.startMs;
+    const calmMean = (calm: { draws: number; frames: number }): number =>
+      calm.frames === 0 ? 0 : calm.draws / calm.frames;
+    const hasCalm = this.calmBefore.frames + this.calmAfter.frames > 0;
     return {
       id,
       frames: this.count,
@@ -115,6 +140,11 @@ export class SegmentSamples {
           : {
               frames: this.fadeFrames,
               drawsMax: this.fadeDrawsKnown ? this.fadeDrawsMax : null,
+              drawsMean: this.fadeDrawsKnown ? this.fadeDrawsSum / this.fadeFrames : null,
+              calmDrawsMean:
+                this.drawsKnown && hasCalm
+                  ? Math.max(calmMean(this.calmBefore), calmMean(this.calmAfter))
+                  : null,
               worstMs: this.fadeWorstMs,
             },
     };
@@ -127,7 +157,7 @@ export interface BudgetOver {
   mean: boolean;
   worst: boolean;
   interval: boolean;
-  /** A frame of the zone cross-fade drew more than `PERF_BUDGET.fadeDrawsMax`. */
+  /** The zone cross-fade drew too much: one frame over `PERF_BUDGET.fadeDrawsMax`, or its mean over the quiet frames of the window by more than `PERF_BUDGET.fadeDrawsOverCalm`. */
   fadeDraws: boolean;
 }
 
@@ -142,9 +172,10 @@ function segmentDef(id: string): PerfSegmentDef | undefined {
   return PERF_SEGMENTS.find((segment) => segment.id === id);
 }
 
-/** Draw call limit of a segment by its class; a segment the data does not know is held to the heavy one. */
+/** Draw call limit of a segment: its own when it has one, else by its class; a segment the data does not know is held to the heavy one. */
 function drawLimit(id: string): number {
-  return PERF_BUDGET.drawCalls[segmentDef(id)?.drawClass ?? 'heavy'];
+  const def = segmentDef(id);
+  return def?.drawsMax ?? PERF_BUDGET.drawCalls[def?.drawClass ?? 'heavy'];
 }
 
 /** Worst frame limit of a segment: its own when it has one, the budget's otherwise. */
@@ -200,8 +231,18 @@ export function budgetOver(row: SegmentStats, automated = false): BudgetOver {
     mean: row.meanMs > PERF_BUDGET.workMeanMs,
     worst: row.worstMs > worstLimit(row.id),
     interval: !automated && row.intervalMeanMs > PERF_BUDGET.intervalMeanMs,
-    fadeDraws: (row.fade?.drawsMax ?? 0) > PERF_BUDGET.fadeDrawsMax,
+    fadeDraws: fadeDrawsOver(row.fade),
   };
+}
+
+function fadeDrawsOver(fade: FadeStats | null | undefined): boolean {
+  if (!fade) return false;
+  if ((fade.drawsMax ?? 0) > PERF_BUDGET.fadeDrawsMax) return true;
+  return (
+    fade.drawsMean !== null &&
+    fade.calmDrawsMean !== null &&
+    fade.drawsMean > fade.calmDrawsMean + PERF_BUDGET.fadeDrawsOverCalm
+  );
 }
 
 export function budgetVerdict(rows: readonly SegmentStats[], automated = false): BudgetVerdict {
@@ -243,11 +284,18 @@ export function formatTable(
   return lines.join('\n');
 }
 
-/** The note of a window with a zone cross-fade: `fade N frames, draws max D, worst W ms` (`!` after a value over the budget). */
+/**
+ * The note of a window with a zone cross-fade: `fade N frames, draws mean M max D, calm C, worst W ms`
+ * (`!` after the draws when they are over the budget).
+ */
 function fadeNote(fade: FadeStats | null | undefined, decimals: number, over: boolean): string {
   if (!fade) return '';
-  const draws = fade.drawsMax === null ? '-' : `${fade.drawsMax}${over ? '!' : ''}`;
-  return `fade ${fade.frames} frames, draws max ${draws}, worst ${fade.worstMs.toFixed(decimals)} ms`;
+  const one = (value: number | null): string => (value === null ? '-' : value.toFixed(1));
+  const draws =
+    fade.drawsMax === null
+      ? '-'
+      : `mean ${one(fade.drawsMean)} max ${fade.drawsMax}${over ? '!' : ''}, calm ${one(fade.calmDrawsMean)}`;
+  return `fade ${fade.frames} frames, draws ${draws}, worst ${fade.worstMs.toFixed(decimals)} ms`;
 }
 
 /** What a benchmark was drawn on: the line above its table. */
@@ -265,10 +313,25 @@ export interface PerfHeader {
   maxTextureUnits: number;
   /** Parts not drawn (`&nobg` and the like). */
   hidden: readonly string[];
+  /** The context attributes the browser gave (`gl.getContextAttributes()`); `null` when there is no WebGL. */
+  context?: {
+    antialias?: boolean;
+    stencil?: boolean;
+    depth?: boolean;
+    powerPreference?: string;
+  } | null;
   /** Automated browser: the frame intervals are printed for reference and do not count. */
   automated: boolean;
   /** Weather and start place of the runs (`&weather=`, `&place=`); absent leaves them out of the line. */
   look?: { weather: string; place: string };
+}
+
+/** `gl=aa:1,stencil:1,depth:1,power:default` of the attributes the context really has. */
+export function formatContext(context: PerfHeader['context']): string {
+  if (!context) return 'gl=-';
+  const flag = (value: boolean | undefined): string =>
+    value === undefined ? '?' : value ? '1' : '0';
+  return `gl=aa:${flag(context.antialias)},stencil:${flag(context.stencil)},depth:${flag(context.depth)},power:${context.powerPreference ?? '?'}`;
 }
 
 /** One line: effects level, canvas and CSS size, density, texture units and the hidden parts. */
@@ -285,6 +348,7 @@ export function formatHeader(header: PerfHeader): string {
     `density=${density.toFixed(2)}`,
     `cap=${header.densityCap ?? '-'}`,
     `units=${header.textureUnits}/${header.maxTextureUnits}`,
+    formatContext(header.context),
     `hidden=${hidden}`,
     ...(header.look ? [`weather=${header.look.weather}`, `place=${header.look.place}`] : []),
     header.automated ? 'intervals: reference (automated)' : 'intervals: counted (device)',

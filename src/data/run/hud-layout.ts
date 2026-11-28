@@ -93,6 +93,8 @@ export const HUD_LAYOUT = {
     captionFont: 36,
     captionStroke: 6,
     captionGap: 10,
+    /** Glyph pictures made up front for the layers-left counter. */
+    counterGlyphCapacity: 3,
   },
   /** Text of the next-creature indicator. */
   nextFont: 56,
