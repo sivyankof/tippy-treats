@@ -72,3 +72,26 @@ export function sameLook(a: Look, b: Look): boolean {
     a.depth === b.depth
   );
 }
+
+/** What the freezer has to decide on a look at the screen. */
+export interface FreezeState {
+  /** Objects not frozen yet. */
+  waiting: number;
+  /** Of those, the ones unchanged long enough. */
+  settled: number;
+  /** The first of the waiting ones was seen `TEXT_FREEZE.maxWaitMs` ago or more. */
+  waitedLong: boolean;
+  /** Objects of the coming sheet whose picture is still to be drawn (a Graphics). */
+  unbaked: number;
+}
+
+/**
+ * The freezer's move on one look: nothing yet, draw the pictures that cost a drawing of their own,
+ * or build the sheet. The pictures go a look before the sheet, so the frame that builds the sheet
+ * does not draw them too.
+ */
+export function freezeStep(s: FreezeState): 'none' | 'bake' | 'freeze' {
+  const due = s.settled > 0 && (s.settled === s.waiting || s.waitedLong);
+  if (!due) return 'none';
+  return s.unbaked > 0 ? 'bake' : 'freeze';
+}

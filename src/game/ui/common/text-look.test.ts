@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sameLook, textKey, type Look, type TextKeyParts } from './text-look';
+import { freezeStep, sameLook, textKey, type Look, type TextKeyParts } from './text-look';
 
 const look: Look = {
   content: '412',
@@ -79,5 +79,29 @@ describe('textKey', () => {
     for (const change of changes) {
       expect(textKey({ ...base, ...change })).not.toBe(textKey(base));
     }
+  });
+});
+
+describe('freezeStep', () => {
+  const base = { waiting: 3, settled: 3, waitedLong: false, unbaked: 0 };
+
+  it('waits while nothing has settled', () => {
+    expect(freezeStep({ ...base, settled: 0 })).toBe('none');
+    expect(freezeStep({ ...base, settled: 0, waitedLong: true })).toBe('none');
+  });
+
+  it('waits for every waiting object unless it has waited long', () => {
+    expect(freezeStep({ ...base, settled: 2 })).toBe('none');
+    expect(freezeStep({ ...base, settled: 2, waitedLong: true })).toBe('freeze');
+  });
+
+  it('builds the sheet when everything has settled and every picture is drawn', () => {
+    expect(freezeStep(base)).toBe('freeze');
+  });
+
+  it('draws the pictures first, the sheet on a later look', () => {
+    expect(freezeStep({ ...base, unbaked: 2 })).toBe('bake');
+    expect(freezeStep({ ...base, settled: 1, waitedLong: true, unbaked: 1 })).toBe('bake');
+    expect(freezeStep({ ...base, settled: 0, unbaked: 1 })).toBe('none');
   });
 });

@@ -2,8 +2,9 @@ import * as Phaser from 'phaser';
 import { TEXT_FREEZE } from '../../../data/common/text-freeze';
 import { drawGraphicsToCanvas } from '../../common/graphics-to-canvas';
 import { freezeSpecOf } from './graphics-freeze';
-import { sameLook, textKey, type Look } from './text-look';
+import { freezeStep, sameLook, textKey, type Look } from './text-look';
 import { RectPacker } from '../../../util/rect-packer';
+import { addCanvasPicture } from './cpu-canvas';
 
 /** What the freezer takes over: a text, or a picture of a texture that is its own (not a cell of the shared atlas). */
 type Frozen = Phaser.GameObjects.Text | Phaser.GameObjects.Image | Phaser.GameObjects.Graphics;
@@ -18,6 +19,8 @@ interface Entry {
   picture: Picture | null;
   /** The object's own `cameraFilter` before it was frozen. */
   filter: number;
+  /** A picture made ahead of the freeze (a Graphics drawn on a canvas) and the content it shows. */
+  baked: { content: string; picture: Picture | null } | null;
 }
 
 function contentOf(t: Frozen): string {
@@ -106,6 +109,11 @@ function graphicsPicture(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics): P
     originX: -spec.left * res,
     originY: -spec.top * res,
   };
+}
+
+/** Whether the picture of `t` costs a drawing of its own (a Graphics), so it is made a scan ahead of the sheet. */
+function needsBake(t: Frozen): boolean {
+  return t instanceof Phaser.GameObjects.Graphics;
 }
 
 /** The picture of `t` a sheet can copy; null when it cannot be copied. */
@@ -214,11 +222,35 @@ export class TextFreezer {
     }
     this.waitingSinceMs ??= nowMs;
     const settled = waiting.filter((e) => nowMs - e.since >= TEXT_FREEZE.settleMs);
-    const waitedLong = nowMs - this.waitingSinceMs >= TEXT_FREEZE.maxWaitMs;
-    if (settled.length > 0 && (settled.length === waiting.length || waitedLong)) {
+    const sheet = [...this.entries.values()].filter((e) => e.image || settled.includes(e));
+    const unbaked = sheet.filter((e) => !this.bakedNow(e));
+    const step = freezeStep({
+      waiting: waiting.length,
+      settled: settled.length,
+      waitedLong: nowMs - this.waitingSinceMs >= TEXT_FREEZE.maxWaitMs,
+      unbaked: unbaked.length,
+    });
+    if (step === 'bake') {
+      // The drawings go first, the sheet on a later look: the two do not share one frame.
+      for (const entry of unbaked) this.bake(entry);
+    } else if (step === 'freeze') {
       this.freeze(settled);
       this.waitingSinceMs = null;
     }
+  }
+
+  /** The object has no picture of its own to make, or its picture is made and shows what it shows now. */
+  private bakedNow(entry: Entry): boolean {
+    if (!needsBake(entry.object)) return true;
+    return entry.baked?.content === contentOf(entry.object);
+  }
+
+  /** Makes the picture of `entry` now, for the freeze that follows. */
+  private bake(entry: Entry): void {
+    entry.baked = {
+      content: contentOf(entry.object),
+      picture: pictureOf(this.scene, entry.object),
+    };
   }
 
   /** Gives every object back and frees the sheet. */
@@ -257,6 +289,7 @@ export class TextFreezer {
               image: null,
               picture: null,
               filter: 0,
+              baked: null,
             });
           } else if (!entry.image) {
             // Only new words or a new picture restart the wait: a copy follows every move of its object.
@@ -285,7 +318,9 @@ export class TextFreezer {
     const packer = new RectPacker(sheetWidth, sheetMaxHeight);
     const placed: Array<{ entry: Entry; picture: Picture; x: number; y: number }> = [];
     for (const entry of all) {
-      const picture = pictureOf(this.scene, entry.object);
+      const { baked } = entry;
+      const picture =
+        baked && this.bakedNow(entry) ? baked.picture : pictureOf(this.scene, entry.object);
       if (!picture) continue;
       const box = packer.alloc(picture.w + gap * 2, picture.h + gap * 2);
       if (box) placed.push({ entry, picture, x: box.x + gap, y: box.y + gap });
@@ -300,7 +335,7 @@ export class TextFreezer {
       context.drawImage(p.image, p.x, p.y, p.w, p.h, x, y, p.w, p.h);
     }
     const key = `${SHEET_PREFIX}${sheetSerial++}`;
-    const texture = this.scene.textures.addCanvas(key, sheet);
+    const texture = addCanvasPicture(this.scene.textures, key, sheet);
     if (!texture) return;
     this.sheetKey = key;
     placed.forEach(({ entry, picture, x, y }, i) => {
