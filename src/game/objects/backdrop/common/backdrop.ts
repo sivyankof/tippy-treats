@@ -7,7 +7,7 @@ import { SPACE_ZONE_INDEX, ZONES, type ZoneId } from '../../../../data/zones/zon
 import type { RunLook } from '../../../../core/weather/run-look';
 import { flyingLap } from '../../../../core/zones/space-laps';
 import { addDynamicTexture } from '../../../app/dynamic-texture';
-import { frameElapsedMs } from '../../../app/frame-work';
+import { frameElapsedMs } from '../../../fx/app/frame-clock';
 import { DEPTH } from '../../../common/depth';
 import { markPerfPart } from '../../../perf/perf-marks';
 import { collectBakeSteps } from '../../../ui/common/bake-texture';

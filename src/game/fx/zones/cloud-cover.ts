@@ -7,7 +7,7 @@ import { effectsMode } from '../../app/effects-mode';
 import { scatter } from '../../objects/creatures/creature-art/primitives';
 import { PrepQueue, QuietFrames } from '../../objects/backdrop/zones/zone-prep';
 import { BACKDROP } from '../../../data/backdrop/backdrop';
-import { frameElapsedMs } from '../../app/frame-work';
+import { frameElapsedMs } from '../app/frame-clock';
 import { collectBakeSteps } from '../../ui/common/bake-texture';
 import { bakeCloudFigure, cloudTopBaked, verticalRoom, type VerticalRoom } from './cloud-figure';
 import { FLYING_FX_DEPTH } from '../tower/flying-fx-depth';
