@@ -39,7 +39,11 @@ export interface FadeStats {
   drawsMax: number | null;
   /** Mean draw calls of them, `null` when they could not be counted. */
   drawsMean: number | null;
-  /** Mean draw calls of the other frames of the window (the quiet run around the change); `null` when there were none or they were not counted. */
+  /**
+   * Mean draw calls of the quiet run around the change: of the frames before the fade and of those
+   * after it, the larger mean (each zone has its own count, the fade is held to the busier one);
+   * `null` when there were no such frames or they were not counted.
+   */
   calmDrawsMean: number | null;
   /** Worst work time of one of them, ms. */
   worstMs: number;
@@ -61,6 +65,9 @@ export class SegmentSamples {
   private fadeDrawsMax = 0;
   private fadeDrawsSum = 0;
   private fadeDrawsKnown = true;
+  /** Draw calls and frames of the window before the first fade frame, and after the last one. */
+  private calmBefore = { draws: 0, frames: 0 };
+  private calmAfter = { draws: 0, frames: 0 };
   private fadeWorstMs = 0;
 
   /**
@@ -76,6 +83,13 @@ export class SegmentSamples {
         this.fadeDrawsMax = Math.max(this.fadeDrawsMax, drawCalls);
         this.fadeDrawsSum += drawCalls;
       }
+      // A second fade in one window: what came after the first one is not the quiet run after it.
+      this.calmAfter.draws = 0;
+      this.calmAfter.frames = 0;
+    } else if (drawCalls !== null) {
+      const calm = this.fadeFrames === 0 ? this.calmBefore : this.calmAfter;
+      calm.draws += drawCalls;
+      calm.frames++;
     }
     if (this.count === this.work.length) {
       const bigger = new Float64Array(this.work.length * 2);
@@ -105,7 +119,9 @@ export class SegmentSamples {
     let gapSum = 0;
     for (const value of gaps) gapSum += value;
     const wallMs = this.startMs === null ? 0 : this.endMs - this.startMs;
-    const calmFrames = this.count - this.fadeFrames;
+    const calmMean = (calm: { draws: number; frames: number }): number =>
+      calm.frames === 0 ? 0 : calm.draws / calm.frames;
+    const hasCalm = this.calmBefore.frames + this.calmAfter.frames > 0;
     return {
       id,
       frames: this.count,
@@ -126,8 +142,8 @@ export class SegmentSamples {
               drawsMax: this.fadeDrawsKnown ? this.fadeDrawsMax : null,
               drawsMean: this.fadeDrawsKnown ? this.fadeDrawsSum / this.fadeFrames : null,
               calmDrawsMean:
-                this.drawsKnown && calmFrames > 0
-                  ? (this.draws - this.fadeDrawsSum) / calmFrames
+                this.drawsKnown && hasCalm
+                  ? Math.max(calmMean(this.calmBefore), calmMean(this.calmAfter))
                   : null,
               worstMs: this.fadeWorstMs,
             },

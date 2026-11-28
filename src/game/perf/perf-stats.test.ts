@@ -83,10 +83,20 @@ describe('SegmentSamples', () => {
       frames: 2,
       drawsMax: 52,
       drawsMean: 50,
-      calmDrawsMean: 30.5,
+      calmDrawsMean: 31,
       worstMs: 9,
     });
     expect(stats.worstMs).toBe(20);
+  });
+
+  it('holds the fade to the busier of the quiet runs before and after it', () => {
+    const samples = new SegmentSamples();
+    samples.add(1, 30, 0);
+    samples.add(1, 32, 16);
+    samples.add(1, 45, 32, true);
+    samples.add(1, 38, 48);
+    samples.add(1, 40, 64);
+    expect(samples.summary('transition-40', 0.95).fade?.calmDrawsMean).toBe(39);
   });
 
   it('has no fade stats without a cross-fade, and no fade draws when one was not counted', () => {
