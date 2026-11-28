@@ -40,8 +40,11 @@ export const GOAL_LINE = {
         (HUD_LAYOUT.badgeSize / 2) * ANIM.badges.nextPopScale +
         IDLE_MOTION.nextIcon.bobPx,
     ),
-    /** Clear space between that line and the tip of the pointer of a waiting pennant (the sway of its wave and bob included). */
-    tipGap: 24,
+    /**
+     * Clear space between that line and the tip of the pointer of a waiting pennant: room for its bob,
+     * the tilt of its wave on a wide label and the overshoot of its pop.
+     */
+    tipGap: 40,
     /** The dashes fade in over this many px under `clearY`; above it they are hidden, so they never cross the HUD digits. */
     lineFadeBand: 60,
   },

@@ -5,6 +5,11 @@ import { GOAL_LINE } from '../../../data/run/goal-line';
 import { HUD_LAYOUT } from '../../../data/run/hud-layout';
 import { ANIM } from '../../../data/common/anim';
 import { IDLE_MOTION } from '../../../data/common/idle-motion';
+import en from '../../../i18n/en.json';
+import ru from '../../../i18n/ru.json';
+import { computeLogicalSize } from '../../../util/logical-size';
+import { setSafeBand } from '../../app/safe-area';
+import { surfaceScreenY } from '../../run/camera-layout';
 import {
   appearView,
   lineHudAlpha,
@@ -99,51 +104,47 @@ describe('pennantX', () => {
   });
 });
 
-describe('pennantOffset', () => {
+describe.each([0, 148])('pennantOffset with the HUD moved down by %i', (hudTop) => {
   const h = GOAL_LINE.plate.height;
   const above = -(h / 2 + CONTINUE_ANIM.flag.lineHeight);
-  const lowestTop = waitingTop();
+  const lowestTop = waitingTop(hudTop);
 
   it('stands above a line low on the screen', () => {
-    expect(pennantOffset(lowestTop + h * 3, h)).toBe(above);
+    expect(pennantOffset(lowestTop + h * 3, h, hudTop)).toBe(above);
   });
 
   it('waits under the HUD while the line is high or off the screen', () => {
     for (const lineY of [lowestTop, 0, -500]) {
-      expect(lineY + pennantOffset(lineY, h) - h / 2).toBe(lowestTop);
+      expect(lineY + pennantOffset(lineY, h, hudTop) - h / 2).toBe(lowestTop);
     }
   });
 
   it('moves without a jump where the two places meet', () => {
     const meet = lowestTop + h - above - h / 2;
-    expect(pennantOffset(meet, h)).toBeCloseTo(above);
-    expect(pennantOffset(meet - 1, h)).toBeCloseTo(above + 1);
+    expect(pennantOffset(meet, h, hudTop)).toBeCloseTo(above);
+    expect(pennantOffset(meet - 1, h, hudTop)).toBeCloseTo(above + 1);
   });
-});
 
-describe('pennantWaits', () => {
-  const height = GOAL_LINE.plate.height;
   it('is false while the pennant rides on its line and true while it waits under the HUD', () => {
-    expect(pennantWaits(1500, height)).toBe(false);
-    expect(pennantWaits(GOAL_LINE.hud.clearY + height * 2, height)).toBe(false);
-    expect(pennantWaits(GOAL_LINE.hud.clearY, height)).toBe(true);
-    expect(pennantWaits(-300, height)).toBe(true);
+    const { clearY } = GOAL_LINE.hud;
+    expect(pennantWaits(1500, h, hudTop)).toBe(false);
+    expect(pennantWaits(hudTop + clearY + h * 3, h, hudTop)).toBe(false);
+    expect(pennantWaits(hudTop + clearY, h, hudTop)).toBe(true);
+    expect(pennantWaits(-300, h, hudTop)).toBe(true);
   });
-});
 
-describe('lineHudAlpha', () => {
   it('hides the line in the HUD band and fades it in below', () => {
     const { clearY, lineFadeBand } = GOAL_LINE.hud;
-    expect(lineHudAlpha(-100)).toBe(0);
-    expect(lineHudAlpha(clearY)).toBe(0);
-    expect(lineHudAlpha(clearY + lineFadeBand / 2)).toBeCloseTo(0.5);
-    expect(lineHudAlpha(clearY + lineFadeBand * 2)).toBe(1);
+    expect(lineHudAlpha(-100, hudTop)).toBe(0);
+    expect(lineHudAlpha(hudTop + clearY, hudTop)).toBe(0);
+    expect(lineHudAlpha(hudTop + clearY + lineFadeBand / 2, hudTop)).toBeCloseTo(0.5);
+    expect(lineHudAlpha(hudTop + clearY + lineFadeBand * 2, hudTop)).toBe(1);
   });
 });
 
 describe('waiting pennant against the HUD', () => {
   const { badgeRowY, badgeSize, wobblePlate, nextPlate, badgeRowBottom } = HUD_LAYOUT;
-  const tip = waitingTop() - GOAL_LINE.plate.tail.height;
+  const tip = waitingTop(0) - GOAL_LINE.plate.tail.height;
   const nextIconBottom =
     badgeRowY + (badgeSize / 2) * ANIM.badges.nextPopScale + IDLE_MOTION.nextIcon.bobPx;
 
@@ -159,6 +160,94 @@ describe('waiting pennant against the HUD', () => {
   });
 
   it('puts the whole waiting body below the HUD, so it covers nothing and nothing covers it', () => {
-    expect(waitingTop() - GOAL_LINE.plate.tail.height).toBeGreaterThan(HUD_LAYOUT.badgeRowBottom);
+    expect(waitingTop(0) - GOAL_LINE.plate.tail.height).toBeGreaterThan(HUD_LAYOUT.badgeRowBottom);
+  });
+});
+
+describe('pennant on its line against the HUD, any height of the line', () => {
+  const { plate } = GOAL_LINE;
+  const { waveDeg, waveStretch, bobDistance } = CONTINUE_ANIM.flag;
+  /** A bold rounded glyph of the label font is narrower than this share of the font size. */
+  const glyphEm = 0.65;
+  const labels = [...Object.values(en.run.goal), ...Object.values(ru.run.goal)].map((text) =>
+    text.replace('{n}', '12 345'),
+  );
+  const widest = Math.max(...labels.map((text) => text.length * plate.font * glyphEm));
+  const plateWidth = widest + plate.padX * 2;
+  /** The biggest the pennant swells while it pops in (the spring overshoots 1). */
+  const popPeak = Math.max(
+    ...[...Array(200).keys()].map((i) => appearView(i * 5, 'full').plateScale),
+  );
+  /** How far above its centre the top of the pennant reaches at `scale`: its wave tilt and stretch included. */
+  const reach = (scale: number, waits: boolean) =>
+    (plate.height / 2) * scale * (1 + waveStretch) +
+    (plateWidth / 2) * scale * Math.sin((waveDeg * Math.PI) / 180) +
+    (waits ? plate.tail.height * scale : 0);
+  const screens = [
+    {
+      css: [390, 844],
+      insets: [
+        { top: 0, bottom: 0 },
+        { top: 47, bottom: 34 },
+        { top: 59, bottom: 34 },
+      ],
+    },
+    {
+      css: [390, 693],
+      insets: [
+        { top: 0, bottom: 0 },
+        { top: 20, bottom: 0 },
+        { top: 47, bottom: 34 },
+      ],
+    },
+  ] as const;
+  const cases = screens.flatMap(({ css, insets }) =>
+    insets.map((inset) => {
+      const size = computeLogicalSize(css[0], css[1], LOGICAL_SIZE, inset);
+      return { name: `${css[0]}x${css[1]} insets ${inset.top}/${inset.bottom}`, size };
+    }),
+  );
+  /** The lowest edge of the HUD in canvas px: every plate, the badge counters, the next icon at its peak. */
+  const hudBottom = (top: number) =>
+    top +
+    Math.max(
+      GOAL_LINE.hud.clearY,
+      ...HUD_LAYOUT.plates.map((p) => p.y + p.height),
+      HUD_LAYOUT.wobblePlate.y + HUD_LAYOUT.wobblePlate.height,
+      HUD_LAYOUT.nextPlate.y + HUD_LAYOUT.nextPlate.height,
+    );
+
+  it.each(cases)(
+    'stays under the HUD on $name, the line anywhere from above the screen to its bottom',
+    ({ size }) => {
+      const top = size.safeTop;
+      for (let lineY = -800; lineY <= size.height; lineY += 2) {
+        const centre = lineY + pennantOffset(lineY, plate.height, top) - bobDistance;
+        const waits = pennantWaits(lineY, plate.height, top);
+        expect(centre - reach(popPeak, waits)).toBeGreaterThanOrEqual(hudBottom(top));
+        // The dashes never cross the HUD: hidden at and above its lowest edge.
+        if (lineY <= hudBottom(top)) expect(lineHudAlpha(lineY, top)).toBe(0);
+      }
+    },
+  );
+
+  it.each(cases)('keeps the hop of a pass under the HUD on $name', ({ size }) => {
+    setSafeBand(size.safeTop, size.safeBottom);
+    // A goal is passed when the top of the tower reaches it: the camera holds the top at the surface or lower.
+    const lineY = surfaceScreenY(size.height);
+    for (const kind of ['yesterday', 'record'] as const) {
+      for (let age = 0; age < passDurationMs(kind, 'full'); age += 10) {
+        const view = passView(age, kind, 'full');
+        const centre =
+          lineY + pennantOffset(lineY, plate.height, size.safeTop) - bobDistance + view.hopY;
+        expect(centre - reach(view.scale, false)).toBeGreaterThanOrEqual(hudBottom(size.safeTop));
+      }
+    }
+    setSafeBand(0, 0);
+  });
+
+  it('measures the widest label of both languages', () => {
+    expect(labels).toHaveLength(8);
+    expect(plateWidth).toBeGreaterThan(plate.sheetWidth);
   });
 });

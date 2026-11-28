@@ -91,30 +91,34 @@ export function pennantX(side: 1 | -1, width: number): number {
     : flag.labelInset + width / 2;
 }
 
-/** Screen y of the top of a waiting pennant's body: the tip of its pointer stands `tipGap` under the HUD. */
-export function waitingTop(): number {
-  return GOAL_LINE.hud.clearY + GOAL_LINE.hud.tipGap + GOAL_LINE.plate.tail.height;
+/**
+ * Screen y of the top of a waiting pennant's body: the tip of its pointer stands `tipGap` under the HUD.
+ * `hudTop` is how far the HUD is moved down by the top inset of the screen (`hudTopShift`): the
+ * HUD numbers are laid out from the safe top, the line and the pennant live in canvas coordinates.
+ */
+export function waitingTop(hudTop: number): number {
+  return hudTop + GOAL_LINE.hud.clearY + GOAL_LINE.hud.tipGap + GOAL_LINE.plate.tail.height;
 }
 
 /**
- * Offset of the pennant's centre from its line at screen y `lineY`. It stands above the line; when
+ * Offset of the pennant's centre from its line at screen y `lineY` (`hudTop` as in `waitingTop`). It stands above the line; when
  * there is no room above it under the HUD (the goal is still high on the screen, or above it) the
  * pennant waits just under the HUD, so the goal is always labelled, and rides on the line again
  * once the line comes down to it. Continuous: no jump between the two places.
  */
-export function pennantOffset(lineY: number, plateHeight: number): number {
+export function pennantOffset(lineY: number, plateHeight: number, hudTop: number): number {
   const above = -(plateHeight / 2 + flag.lineHeight);
-  const lowestTop = waitingTop();
+  const lowestTop = waitingTop(hudTop);
   return Math.max(above, lowestTop + plateHeight / 2 - lineY);
 }
 
 /** The pennant hangs under the HUD, away from its line (`pennantOffset` is below the normal place above the line): it shows its pointer up. */
-export function pennantWaits(lineY: number, plateHeight: number): boolean {
-  return pennantOffset(lineY, plateHeight) > -(plateHeight / 2 + flag.lineHeight);
+export function pennantWaits(lineY: number, plateHeight: number, hudTop: number): boolean {
+  return pennantOffset(lineY, plateHeight, hudTop) > -(plateHeight / 2 + flag.lineHeight);
 }
 
 /** Opacity factor of the dashed line at screen y `lineY`: hidden in the HUD band, fading in under it. */
-export function lineHudAlpha(lineY: number): number {
+export function lineHudAlpha(lineY: number, hudTop: number): number {
   const { clearY, lineFadeBand } = GOAL_LINE.hud;
-  return clamp01((lineY - clearY) / lineFadeBand);
+  return clamp01((lineY - hudTop - clearY) / lineFadeBand);
 }

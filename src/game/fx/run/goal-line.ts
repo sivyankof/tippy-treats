@@ -7,6 +7,7 @@ import { GOAL_LINE } from '../../../data/run/goal-line';
 import { formatNumber, t } from '../../../i18n';
 import { effectsMode } from '../../app/effects-mode';
 import { DEPTH } from '../../common/depth';
+import { hudTopShift } from '../../run/camera-layout';
 import type { TowerView } from '../../objects/tower/tower-view';
 import { bakeTexture } from '../../ui/common/bake-texture';
 import { createOutlinedText } from '../../ui/common/outlined-text';
@@ -331,16 +332,18 @@ export class GoalLine {
       scale = appear.plateScale;
     }
     const [low, high] = flag.lineAlpha;
+    const hudTop = hudTopShift();
+    const lineY = y - scrollY;
     this.line
       .setPosition(-GOAL_LINE.linePad, y)
-      .setAlpha((low + (high - low) * sway.pulse) * lineAlpha * lineHudAlpha(y - scrollY))
+      .setAlpha((low + (high - low) * sway.pulse) * lineAlpha * lineHudAlpha(lineY, hudTop))
       .setVisible(true);
-    const pennantY = y + pennantOffset(y - scrollY, plate.height) + sway.bob * flag.bobDistance;
+    const pennantY = y + pennantOffset(lineY, plate.height, hudTop) + sway.bob * flag.bobDistance;
     // A swollen pennant grows towards the middle of the screen, so it never leaves the screen edge.
     const x =
       pennantX(this.side, this.plateWidth) - (this.side * this.plateWidth * (scale - 1)) / 2;
     this.showFlash(flash);
-    this.showPicture(goal, pennantWaits(y - scrollY, plate.height));
+    this.showPicture(goal, pennantWaits(lineY, plate.height, hudTop));
     this.pennant
       .setPosition(x, pennantY + hopY)
       .setAngle(sway.wave * flag.waveDeg * this.side)
