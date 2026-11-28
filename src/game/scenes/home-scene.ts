@@ -39,6 +39,7 @@ import { runHomeAsks } from '../ui/menu/home/home-asks';
 import type { StreakClaim } from '../../state/game-state';
 import { perfSession } from '../perf/perf-session';
 import { MenuScenery } from '../ui/style/menu-scenery';
+import { allowVeilSnapshot } from '../ui/common/veil-snapshot';
 import { safeFrame } from '../ui/common/safe-frame';
 import { enterScreen, leaveScreen, type Movable } from '../ui/common/transition';
 
@@ -149,6 +150,11 @@ export class HomeScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
     });
     this.layout();
+    // A window's veil dims Home: the wallet stays live, the rest stands as one picture.
+    allowVeilSnapshot(this, () => {
+      const { coins, berries } = this.header.wallet;
+      return [coins.root, berries.root];
+    });
     this.setEnabled(false);
     enterScreen(this, this.content(), () => {
       // The buttons and the windows wait for the first cloud answer (a few seconds at most).
