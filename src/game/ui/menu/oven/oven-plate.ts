@@ -10,6 +10,7 @@ import { makeTappable } from '../home/home-badges';
 import { OVEN_TEXT_COLOR, OvenPicture } from './oven-picture';
 import { drawProgressBar } from '../widgets/progress-bar';
 import { formatHoursMinutes } from '../widgets/time-text';
+import { markPerfPart } from '../../../perf/perf-marks';
 
 const cfg = MENU.home.ovenPlate;
 
@@ -38,6 +39,7 @@ export class OvenPlate extends Phaser.GameObjects.Container {
     this.add(plate);
     scene.add.existing(this);
     makeTappable(this, cfg.width, cfg.height, onTap);
+    markPerfPart(this, 'oven');
   }
 
   /** A disabled plate ignores taps (the screen is moving or leaving). */

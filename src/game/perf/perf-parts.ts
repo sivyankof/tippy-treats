@@ -10,10 +10,12 @@ interface Showable {
 }
 
 /**
- * `&nobg`, `&nofar`, `&nohud`, `&notower`: the parts are hidden only while the frame is drawn and
- * shown again right after it, so the game logic (and its own visibility switches) never sees it.
- * Backdrop and far plane are the marked children of the zone containers (and the frozen backdrop still, a marked picture of the scene), the tower is every layer
- * view of the run scene (the flying and falling layers too), the HUD is its whole scene.
+ * `&nobg`, `&nofar`, `&nohud`, `&notower` and the menu parts (`PERF_PARTS`): the parts are hidden only
+ * while the frame is drawn and shown again right after it, so the game logic (and its own visibility
+ * switches) never sees it. Backdrop and far plane are the marked children of the zone containers (and
+ * the frozen backdrop still, a marked picture of the scene), the tower is every layer view of the run
+ * scene (the flying and falling layers too), the HUD is its whole scene. On the other scenes (the menu
+ * screens) every marked object is hidden, at any depth of its containers.
  */
 export function hidePartsWhileDrawing(game: Phaser.Game, parts: readonly PerfPart[]): void {
   if (parts.length === 0) return;
@@ -40,9 +42,20 @@ export function hidePartsWhileDrawing(game: Phaser.Game, parts: readonly PerfPar
       }
     }
   };
+  const hideMenuParts = (list: readonly Phaser.GameObjects.GameObject[]): void => {
+    for (const object of list) {
+      hideMarked(object);
+      if (object instanceof Phaser.GameObjects.Container) hideMenuParts(object.list);
+    }
+  };
   game.events.on(Phaser.Core.Events.PRE_RENDER, () => {
     const run = game.scene.getScene(SCENES.game) as Phaser.Scene | null;
     if (run?.sys.isActive()) hideRunParts(run.sys.displayList.list);
+    for (const scene of game.scene.getScenes(true)) {
+      if (scene !== run && scene.sys.settings.key !== SCENES.hud) {
+        hideMenuParts(scene.sys.displayList.list);
+      }
+    }
     const hud = game.scene.getScene(SCENES.hud) as Phaser.Scene | null;
     if (parts.includes('hud') && hud?.sys.settings.visible) {
       hud.sys.settings.visible = false;

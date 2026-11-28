@@ -7,6 +7,7 @@ import { createOutlinedText } from '../../common/outlined-text';
 import { RefitPlate } from '../../style/refit-plate';
 import { fitText } from '../widgets/fit-text';
 import { createIconButton, type IconKind } from '../widgets/icon-button';
+import { markPerfParts } from '../../../perf/perf-marks';
 import {
   dailyWaiting,
   missionDots,
@@ -102,6 +103,7 @@ export class HomeNav {
     this.bar = new RefitPlate(scene, 'bar', height + overhang, {}, this.barRoot);
     this.barRoot.add(this.bar.plate);
     this.items = specs.map((spec) => new NavItem(scene, spec, slotWidth));
+    markPerfParts(this.parts, 'nav');
     this.refresh();
   }
 

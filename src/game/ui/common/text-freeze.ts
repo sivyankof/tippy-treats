@@ -178,13 +178,18 @@ const ATLAS_PREFIX = 'shared_atlas_';
 
 let sheetSerial = 0;
 
+/** What a freezer takes over: everything it can (the default), or only the drawings (`graphics`). */
+export type FreezeKinds = 'all' | 'graphics';
+
 /**
  * Draws the texts of a settled screen from one picture. Each Phaser `Text` is a texture of its own,
  * so on a phone every text is a draw call of its own. A while after the texts stop changing, the
  * freezer copies them onto one sheet and puts an image of each in the same place of the display list;
  * the text itself stays (it is only no longer drawn), so code that moves, fades or reads it keeps
  * working: the image follows it every frame, and a text whose words change is given back at once.
- * Call `update` every frame of the screen and `destroy` when it shuts down.
+ * Call `update` every frame of the screen and `destroy` when it shuts down. With `kinds` `graphics`
+ * only the drawings with a freeze spec are taken over (each live `Graphics` is a draw of its own
+ * program and its shapes are cut into triangles again every frame); texts and pictures stay live.
  */
 export class TextFreezer {
   private readonly entries = new Map<Frozen, Entry>();
@@ -194,7 +199,10 @@ export class TextFreezer {
   private freezes = 0;
   private sheetKey: string | null = null;
 
-  constructor(private readonly scene: Phaser.Scene) {}
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly kinds: FreezeKinds = 'all',
+  ) {}
 
   /** Some text is drawn from the sheet now. */
   get frozen(): boolean {
@@ -241,12 +249,7 @@ export class TextFreezer {
     const visit = (list: readonly Phaser.GameObjects.GameObject[]): void => {
       for (const object of list) {
         if (object instanceof Phaser.GameObjects.Container) visit(object.list);
-        else if (
-          (object instanceof Phaser.GameObjects.Text ||
-            object instanceof Phaser.GameObjects.Image ||
-            object instanceof Phaser.GameObjects.Graphics) &&
-          freezable(object)
-        ) {
+        else if (this.takes(object) && freezable(object)) {
           seen.add(object);
           const entry = this.entries.get(object);
           if (!entry) {
@@ -273,6 +276,13 @@ export class TextFreezer {
       this.thaw(entry);
       this.entries.delete(object);
     }
+  }
+
+  /** Whether `object` is of a kind this freezer takes over. */
+  private takes(object: Phaser.GameObjects.GameObject): object is Frozen {
+    if (object instanceof Phaser.GameObjects.Graphics) return true;
+    if (this.kinds === 'graphics') return false;
+    return object instanceof Phaser.GameObjects.Text || object instanceof Phaser.GameObjects.Image;
   }
 
   /** Puts `chosen` and everything frozen before on a new sheet; the old sheet goes. */

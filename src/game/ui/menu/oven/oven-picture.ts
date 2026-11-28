@@ -13,6 +13,7 @@ import {
   type OvenState,
 } from '../../../fx/economy/oven-texture';
 import { FlameIcon } from '../widgets/flame-icon';
+import { FREEZE_MARGIN, setFreezeSpec } from '../../common/graphics-freeze';
 import { startSwayTween } from '../widgets/hop-motion';
 
 const look = OVEN_LOOK;
@@ -82,8 +83,14 @@ export class OvenPicture extends Phaser.GameObjects.Container {
     const r = OVEN_WINDOW.radius * look.ember.radius;
     const g = scene.add.graphics();
     const y = OVEN_WINDOW.y + OVEN_WINDOW.radius * look.ember.drop;
-    g.fillStyle(look.ember.color, 1).fillCircle(0, y, r);
-    g.fillStyle(look.ember.core, 1).fillCircle(0, y, r * 0.5);
+    const paint = (target: Phaser.GameObjects.Graphics): void => {
+      target.fillStyle(look.ember.color, 1).fillCircle(0, y, r);
+      target.fillStyle(look.ember.core, 1).fillCircle(0, y, r * 0.5);
+    };
+    paint(g);
+    // A settled Home draws the ember from a picture (`text-freeze.ts`); the pulse moves the copy.
+    const reach = r + FREEZE_MARGIN;
+    setFreezeSpec(g, { left: -reach, top: y - reach, width: reach * 2, height: reach * 2 }, paint);
     if (!effectsMode.reduced) {
       scene.tweens.add({
         targets: g,

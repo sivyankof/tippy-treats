@@ -38,10 +38,13 @@ import { openDayWindow, takeFirstHome } from '../ui/menu/home/day-entry';
 import { runHomeAsks } from '../ui/menu/home/home-asks';
 import type { StreakClaim } from '../../state/game-state';
 import { perfSession } from '../perf/perf-session';
+import { markPerfPart, markPerfParts } from '../perf/perf-marks';
 import { MenuScenery } from '../ui/style/menu-scenery';
 import { allowVeilSnapshot } from '../ui/common/veil-snapshot';
 import { safeFrame } from '../ui/common/safe-frame';
 import { enterScreen, leaveScreen, type Movable } from '../ui/common/transition';
+import { TextFreezer } from '../ui/common/text-freeze';
+import { fxGuard } from '../common/fx-guard';
 
 const cfg = MENU.home;
 
@@ -70,6 +73,8 @@ export class HomeScene extends Phaser.Scene {
   private settings: PopupWindow | null = null;
   private journalOpen = false;
   private map!: HomeMapOpener;
+  /** The drawings (bars, flames, dots) are drawn from one picture once they settle: no live `Graphics`. */
+  private freezer!: TextFreezer;
 
   constructor() {
     super(SCENES.home);
@@ -115,6 +120,7 @@ export class HomeScene extends Phaser.Scene {
     this.oven = new OvenPlate(this, () => this.openOven());
     this.showOven();
     this.header = new ScreenHeader(this, '', null);
+    markPerfParts(this.header.parts, 'plates');
 
     this.play = createTextButton(this, {
       text: t('home.play'),
@@ -130,6 +136,7 @@ export class HomeScene extends Phaser.Scene {
       keyPrefix: 'ui_home_play',
       onClick: () => this.startRun(),
     }).button.breathe();
+    markPerfPart(this.play, 'play');
 
     const { team, creatures, bakerLevel } = gameState.data;
     if (canFillTeam(team, creatures, bakerLevel)) {
@@ -145,9 +152,11 @@ export class HomeScene extends Phaser.Scene {
     if (this.highlightPlay) this.ring = createPlayRing(this);
     if (this.starter.room) void this.starter.start();
 
+    this.freezer = new TextFreezer(this, 'graphics');
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
+      this.freezer.destroy();
     });
     this.layout();
     // A window's veil dims Home: the wallet stays live, the rest stands as one picture.
@@ -187,6 +196,7 @@ export class HomeScene extends Phaser.Scene {
     this.header.update(time, delta);
     this.shelf.update(delta);
     this.badges.update();
+    fxGuard.call('home-graphics-freeze', this.freezer, this.freezer.update, time);
     // The oven's wait is in whole minutes and a new day lights it: looking every tick is cheap.
     this.ovenTimer += delta;
     if (this.ovenTimer >= cfg.ovenPlate.tickMs) {
