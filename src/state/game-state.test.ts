@@ -731,3 +731,38 @@ describe('best height of the day', () => {
     expect(state.data.records.classicHeight).toBe(14);
   });
 });
+
+describe('GameState.lendSave', () => {
+  it('shows the lent save, writes nothing of it and brings the real one back', async () => {
+    const { state, storage, scheduler } = setup();
+    await loaded(state);
+    state.flush();
+    const written = await storage.get(STORAGE_KEYS.save);
+    const realCoins = state.coins;
+    const lent = { ...createDefaultSave(T0, 'lent'), coins: 777 };
+    state.lendSave(lent);
+    expect(state.coins).toBe(777);
+    state.addCoins(5, 'floating');
+    state.flush();
+    scheduler.run();
+    await settle();
+    expect(await storage.get(STORAGE_KEYS.save)).toBe(written);
+    state.returnSave();
+    expect(state.coins).toBe(realCoins);
+    state.flush();
+    await settle();
+    expect(await storage.get(STORAGE_KEYS.save)).toBe(written);
+  });
+
+  it('writes a change made before the loan once the real save is back', async () => {
+    const { state, storage } = setup();
+    await loaded(state);
+    state.flush();
+    state.addCoins(40, 'floating');
+    state.lendSave({ ...createDefaultSave(T0, 'lent'), coins: 1 });
+    state.returnSave();
+    state.flush();
+    await settle();
+    expect(String(await storage.get(STORAGE_KEYS.save))).toContain(`"coins":${state.coins}`);
+  });
+});

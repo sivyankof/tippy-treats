@@ -53,6 +53,14 @@ export function endPerfSession(): void {
   session = null;
 }
 
+/** How many of the segments up to the current one are runs: the run of the current one is ready when `runsStarted` reaches it. */
+export function runsExpected(session: PerfSession): number {
+  const segments: readonly PerfSegmentDef[] = PERF_SEGMENTS;
+  return session.ids
+    .slice(0, session.index + 1)
+    .filter((id) => !segments.find((segment) => segment.id === id)?.menu).length;
+}
+
 /** The benchmark of this page, `null` for a normal start. */
 export function perfSession(): PerfSession | null {
   return session;
@@ -85,7 +93,8 @@ export function perfRunSetup(request: RunRequest): RunSetup | null {
   if (!session || !def) return null;
   const driver = createDriver(def.driver, PERF.seed);
   session.driver = driver;
-  session.runsStarted++;
+  // A menu segment shows no run: the one the game starts on its own before the screen opens does not count.
+  if (!def.menu) session.runsStarted++;
   return {
     request,
     mode: 'classic',

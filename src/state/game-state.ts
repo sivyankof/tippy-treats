@@ -966,6 +966,16 @@ export class GameState {
 
   // --- Writing ---
 
+  /** `?perf=1` menu segments: shows `save` in place of the real one, which nothing then writes (see `SaveStore.lend`). */
+  lendSave(save: Save): void {
+    this.store.lend(save);
+  }
+
+  /** Puts the real save back after `lendSave`. */
+  returnSave(): void {
+    this.store.giveBack();
+  }
+
   /** Writes now if anything changed. Also called when the page goes to the background. */
   flush(): void {
     this.store.flush();

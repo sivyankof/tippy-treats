@@ -37,6 +37,7 @@ import { openStreakCalendar } from '../ui/menu/streak/streak-windows';
 import { openDayWindow, takeFirstHome } from '../ui/menu/home/day-entry';
 import { runHomeAsks } from '../ui/menu/home/home-asks';
 import type { StreakClaim } from '../../state/game-state';
+import { perfSession } from '../perf/perf-session';
 import { MenuScenery } from '../ui/style/menu-scenery';
 import { safeFrame } from '../ui/common/safe-frame';
 import { enterScreen, leaveScreen, type Movable } from '../ui/common/transition';
@@ -156,7 +157,7 @@ export class HomeScene extends Phaser.Scene {
         this.setEnabled(true);
         startGamesOnHome();
         if (data?.reopenSettings) this.openSettings();
-        else {
+        else if (!perfSession()) {
           const firstHome = takeFirstHome();
           // At most one window of the day per entry (docs/07-ui-screens.md, section 2).
           runHomeAsks(this, (askShown) =>

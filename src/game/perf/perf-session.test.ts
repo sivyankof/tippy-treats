@@ -8,6 +8,7 @@ import {
   endPerfSession,
   perfResultsData,
   perfRunSetup,
+  runsExpected,
   perfSession,
 } from './perf-session';
 
@@ -21,6 +22,26 @@ describe('perf session', () => {
     endPerfSession();
     expect(perfSession()).toBeNull();
     expect(perfRunSetup(CLASSIC_RUN)).toBeNull();
+  });
+
+  it('counts the runs of the segments played so far, not the menu screens', () => {
+    const session = beginPerfSession({
+      fx: 'full',
+      only: ['calm', 'home', 'shop', 'edge'],
+      still: null,
+    });
+    const expected = (): number => {
+      return runsExpected(session);
+    };
+    expect([0, 1, 2, 3].map((index) => ((session.index = index), expected()))).toEqual([
+      1, 1, 1, 2,
+    ]);
+    session.index = 1;
+    perfRunSetup(CLASSIC_RUN);
+    expect(session.runsStarted).toBe(0);
+    session.index = 0;
+    perfRunSetup(CLASSIC_RUN);
+    expect(session.runsStarted).toBe(1);
   });
 
   it('shows the results of a benchmark run as saved, but not as a live run', () => {

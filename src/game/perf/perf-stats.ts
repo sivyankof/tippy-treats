@@ -142,9 +142,10 @@ function segmentDef(id: string): PerfSegmentDef | undefined {
   return PERF_SEGMENTS.find((segment) => segment.id === id);
 }
 
-/** Draw call limit of a segment by its class; a segment the data does not know is held to the heavy one. */
+/** Draw call limit of a segment: its own when it has one, else by its class; a segment the data does not know is held to the heavy one. */
 function drawLimit(id: string): number {
-  return PERF_BUDGET.drawCalls[segmentDef(id)?.drawClass ?? 'heavy'];
+  const def = segmentDef(id);
+  return def?.drawsMax ?? PERF_BUDGET.drawCalls[def?.drawClass ?? 'heavy'];
 }
 
 /** Worst frame limit of a segment: its own when it has one, the budget's otherwise. */
