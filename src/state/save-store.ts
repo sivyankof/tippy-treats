@@ -90,7 +90,8 @@ export class SaveStore {
   replace(next: Save): void {
     this.current = next;
     this.markDirty();
-    this.onChange?.(next);
+    // A lent save is a fixture: what listens to the real one does not hear about it.
+    if (!this.lent) this.onChange?.(next);
   }
 
   /**
@@ -189,6 +190,7 @@ export class SaveStore {
     this.persist = lent.persist;
     this.dirty = false;
     if (lent.dirty) this.markDirty();
+    this.onChange?.(this.current);
   }
 
   /**
