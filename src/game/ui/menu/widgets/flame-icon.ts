@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { setFreezeSpec } from '../../common/graphics-freeze';
 import { MENU } from '../../../../data/common/menu-layout';
 
 const cfg = MENU.home.badges.flicker;
@@ -23,6 +24,8 @@ const MIDDLE = 0xffb23c;
 const CORE = 0xfff0a0;
 const OUTLINE_COLOR = 0x8a2b12;
 const SPLINE_POINTS = 10;
+/** Room kept round the drawing when it is copied to a picture, px. */
+const FREEZE_MARGIN = 2;
 
 function drawShape(
   g: Phaser.GameObjects.Graphics,
@@ -47,10 +50,16 @@ export class FlameIcon extends Phaser.GameObjects.Container {
     super(scene, x, y);
     const half = size / 2;
     const g = scene.add.graphics();
-    drawShape(g, half * 1.08, 1, 0, OUTLINE_COLOR);
-    drawShape(g, half, 1, 0, OUTER);
-    drawShape(g, half, 0.62, 0.32, MIDDLE);
-    drawShape(g, half, 0.3, 0.55, CORE);
+    const paint = (target: Phaser.GameObjects.Graphics): void => {
+      drawShape(target, half * 1.08, 1, 0, OUTLINE_COLOR);
+      drawShape(target, half, 1, 0, OUTER);
+      drawShape(target, half, 0.62, 0.32, MIDDLE);
+      drawShape(target, half, 0.3, 0.55, CORE);
+    };
+    paint(g);
+    // The outline is the widest part; the spline may swing a little past the points.
+    const reach = half * 1.08 + FREEZE_MARGIN;
+    setFreezeSpec(g, { left: -reach, top: -reach, width: reach * 2, height: reach * 2 }, paint);
     this.shape = g;
     this.add(g);
     scene.tweens.add({

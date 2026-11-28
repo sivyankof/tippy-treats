@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TowerSim } from '../../core/tower/tower-sim';
 import { BALANCE } from '../../data/tower/balance';
-import { createDriver, IdleDriver, MissDriver, OffsetDriver } from './perf-drivers';
+import { createDriver, IdleDriver, MissDriver, missReachable, OffsetDriver } from './perf-drivers';
 
 type SimView = Pick<TowerSim, 'state' | 'topLayerX' | 'currentModifiers'>;
 
@@ -82,5 +82,12 @@ describe('OffsetDriver', () => {
 
   it('is built from a cut spec', () => {
     expect(createDriver({ kind: 'cut', share: 0.1 }, 1)).toBeInstanceOf(OffsetDriver);
+  });
+});
+
+describe('missReachable', () => {
+  it('is false for a layer so wide that no position of the flight misses it', () => {
+    expect(missReachable(430)).toBe(false);
+    expect(missReachable(327)).toBe(true);
   });
 });

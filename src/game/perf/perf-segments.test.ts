@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { zoneIndexOf } from '../../core/zones/zones';
+import { checkpointStartWidth, isCheckpointHeight } from '../../core/zones/checkpoints';
+import { BALANCE } from '../../data/tower/balance';
+import { missReachable } from './perf-drivers';
 import {
   PERF_BUDGET,
   PERF_MENU,
@@ -54,6 +57,19 @@ describe('menu segments', () => {
       expect(segment.warmupMs).toBe(settle);
       expect(segment.drawsMax).toBeGreaterThan(0);
       expect(segment.drawsMax).toBeLessThanOrEqual(PERF_BUDGET.drawCalls.menu);
+    }
+  });
+});
+
+describe('segments that wait for a miss', () => {
+  it('start on a tower whose top layer is narrow enough to be missed', () => {
+    const misses = PERF_SEGMENTS.filter((segment) => segment.driver.kind === 'miss');
+    expect(misses.map((segment) => segment.id)).toEqual(['collapse', 'results']);
+    for (const segment of misses) {
+      const width = isCheckpointHeight(segment.start)
+        ? checkpointStartWidth(segment.start)
+        : BALANCE.layer.firstWidth;
+      expect(missReachable(width), segment.id).toBe(true);
     }
   });
 });

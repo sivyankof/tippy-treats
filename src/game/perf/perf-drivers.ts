@@ -48,6 +48,13 @@ export class MissDriver implements DropDriver {
 
 const MISS_SLACK_PX = 4;
 
+/** Can `MissDriver` ever tap a miss with a first layer this wide? The flying layer only travels between the wall centres. */
+export function missReachable(layerWidth: number): boolean {
+  const { minCenterX, maxCenterX } = BALANCE.layer;
+  const reach = Math.max(BALANCE.tray.centerX - minCenterX, maxCenterX - BALANCE.tray.centerX);
+  return reach >= layerWidth - BALANCE.drop.missMargin + MISS_SLACK_PX;
+}
+
 /** Width of the window of `OffsetDriver`, a share of the layer width. */
 const OFFSET_WINDOW = 0.06;
 
