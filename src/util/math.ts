@@ -58,6 +58,11 @@ export function pickInt(
   return Math.min(range[1], range[0] + Math.floor((range[1] - range[0] + 1) * random()));
 }
 
+/** `value` held within `lo..hi`. */
+export function clamp(value: number, lo: number, hi: number): number {
+  return Math.min(Math.max(value, lo), hi);
+}
+
 /** `t` limited to 0..1. */
 export function clamp01(t: number): number {
   return Math.min(1, Math.max(0, t));
