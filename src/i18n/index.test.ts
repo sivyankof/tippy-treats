@@ -3,7 +3,10 @@ import {
   detectLang,
   DICTIONARIES,
   formatDecimal,
+  forBothLangs,
   formatNumber,
+  getLang,
+  LANGS,
   keysOf,
   pluralForms,
   resolveLang,
@@ -107,5 +110,21 @@ describe('pluralForms', () => {
       ['few', '=b'],
       ['other', 'c'],
     ]);
+  });
+});
+
+describe('forBothLangs', () => {
+  it('visits every language and restores the current one, even after a throw', () => {
+    setLang('en');
+    const seen: string[] = [];
+    forBothLangs((l) => seen.push(`${l}:${getLang()}`));
+    expect(seen).toEqual(LANGS.map((l) => `${l}:${l}`));
+    expect(getLang()).toBe('en');
+    expect(() =>
+      forBothLangs(() => {
+        throw new Error('x');
+      }),
+    ).toThrow();
+    expect(getLang()).toBe('en');
   });
 });

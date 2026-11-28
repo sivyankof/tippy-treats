@@ -3,7 +3,7 @@ import { HUD_LAYOUT, PAUSE } from '../../../data/run/hud-layout';
 import { PALETTE } from '../../../data/common/palette';
 import { ANIM } from '../../../data/common/anim';
 import { TUTORIAL_ANIM } from '../../../data/tutorial/tutorial-anim';
-import { getLang, setLang, t, type Lang } from '../../../i18n';
+import { forBothLangs, t } from '../../../i18n';
 import {
   bakeGlyphLine,
   outlinedGlyphStyle,
@@ -43,18 +43,13 @@ export function tapGlyphStyle(text: string): GlyphStyle {
   return volumeGlyphStyle(TUTORIAL_ANIM.tap.fontSize, { face: 'white', refText: text });
 }
 
-const BOTH_LANGS: readonly Lang[] = ['ru', 'en'];
-
 /** Bakes every volume text of the run in both languages (for the art sheet). */
 export function bakeRunVolumeGlyphs(scene: Phaser.Scene): void {
-  const lang = getLang();
   prepareGlyphs(scene, COUNTDOWN_GLYPH_STYLE, [COUNTDOWN_DIGITS]);
-  for (const l of BOTH_LANGS) {
-    setLang(l);
+  forBothLangs((l) => {
     prepareGlyphs(scene, HEIGHT_GLYPH_STYLE, numberGlyphTexts());
     prepareGlyphs(scene, SCORE_GLYPH_STYLE, numberGlyphTexts());
     const hint = t('tutorial.tap');
     bakeGlyphLine(scene, tapGlyphStyle(hint), hint, tapLabelKey(l));
-  }
-  setLang(lang);
+  });
 }

@@ -28,6 +28,22 @@ export function getLang(): Lang {
   return current;
 }
 
+/** Every language of the game. */
+export const LANGS: readonly Lang[] = ['ru', 'en'];
+
+/** Runs `fn` once per language with that language set, then puts the current one back. */
+export function forBothLangs(fn: (lang: Lang) => void): void {
+  const lang = current;
+  try {
+    for (const l of LANGS) {
+      current = l;
+      fn(l);
+    }
+  } finally {
+    current = lang;
+  }
+}
+
 function lookup(dictionary: Dictionary, key: string): string | undefined {
   let node: string | Dictionary | undefined = dictionary;
   for (const part of key.split('.')) {
