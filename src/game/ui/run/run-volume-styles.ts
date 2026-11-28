@@ -1,10 +1,12 @@
 import type * as Phaser from 'phaser';
 import { HUD_LAYOUT, PAUSE } from '../../../data/run/hud-layout';
+import { PALETTE } from '../../../data/common/palette';
 import { ANIM } from '../../../data/common/anim';
 import { TUTORIAL_ANIM } from '../../../data/tutorial/tutorial-anim';
 import { getLang, setLang, t, type Lang } from '../../../i18n';
 import {
   bakeGlyphLine,
+  outlinedGlyphStyle,
   prepareGlyphs,
   volumeGlyphStyle,
   type GlyphStyle,
@@ -18,11 +20,8 @@ export const HEIGHT_GLYPH_STYLE = volumeGlyphStyle(HUD_LAYOUT.heightFont, {
   refText: '0123456789',
 });
 
-/** Digits of the score number in the run HUD: gold face, volume look. */
-export const SCORE_GLYPH_STYLE = volumeGlyphStyle(HUD_LAYOUT.scoreFont, {
-  face: 'gold',
-  refText: '0123456789',
-});
+/** Digits of the score number in the run HUD: the plain gold outlined text with its hard shadow. */
+export const SCORE_GLYPH_STYLE = outlinedGlyphStyle(HUD_LAYOUT.scoreFont, PALETTE.gold);
 
 /** The digits the countdown after a pause shows, as one string ("321"). */
 export const COUNTDOWN_DIGITS = Array.from({ length: ANIM.hud.countdownSteps }, (_, i) =>

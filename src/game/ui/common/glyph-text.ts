@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { ANIM } from '../../../data/common/anim';
 import { PALETTE } from '../../../data/common/palette';
 import { cssColor } from '../../../util/color';
 import { textPadding } from '../../../util/text-padding';
@@ -47,6 +48,17 @@ export interface GlyphStyle {
 /** The style of a light HUD text with the dark outline (what `createStrokedText` makes). */
 export function hudGlyphStyle(fontSize: number, strokeWidth: number): GlyphStyle {
   return { fontSize, strokeWidth, color: PALETTE.textLight, strokeColor: PALETTE.textDark };
+}
+
+/** The style of a number as `createOutlinedText` draws it: the dark outline and hard shadow of the HUD numbers, the face in `color`. */
+export function outlinedGlyphStyle(fontSize: number, color: number): GlyphStyle {
+  return {
+    fontSize,
+    strokeWidth: ANIM.hud.numberStroke,
+    color,
+    strokeColor: PALETTE.textDark,
+    shadowY: ANIM.hud.shadowOffset,
+  };
 }
 
 /** The style of a volume text of the run: the contour and step of `VOLUME_TEXT`, the face of `spec`. */
