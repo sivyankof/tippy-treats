@@ -44,6 +44,8 @@ export const HUD_LAYOUT = {
   /** Glyph pictures made up front for the height number ("1 234 567" has seven). */
   heightGlyphCapacity: 8,
   scoreFont: 60,
+  /** Glyph pictures made up front for the score ("12 345 678" has ten). */
+  scoreGlyphCapacity: 10,
   /** "Demo: <name>" label of a creature demo, this far above the bottom of the screen. */
   demoLabelBottom: 150,
   demoLabelFont: 52,

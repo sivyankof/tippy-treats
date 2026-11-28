@@ -16,7 +16,7 @@ import { NumberRoll } from '../ui/common/number-roll';
 import { createOutlinedText } from '../ui/common/outlined-text';
 import { GlyphText, prepareGlyphs } from '../ui/common/glyph-text';
 import { numberGlyphTexts } from '../ui/common/number-glyphs';
-import { HEIGHT_GLYPH_STYLE } from '../ui/run/run-volume-styles';
+import { HEIGHT_GLYPH_STYLE, SCORE_GLYPH_STYLE } from '../ui/run/run-volume-styles';
 import { PauseOverlay } from '../ui/run/pause-overlay';
 import { bindHudInput } from '../ui/run/hud-input';
 import { EffectBadges } from '../ui/creatures/effect-badges';
@@ -46,7 +46,7 @@ const { pauseSize, pauseMargin } = HUD_LAYOUT;
 
 export class HudScene extends Phaser.Scene {
   private heightText!: GlyphText;
-  private scoreText!: Phaser.GameObjects.Text;
+  private scoreText!: GlyphText;
   private wobbleBar!: WobbleBar;
   private pauseButton!: Button;
   private overlay!: PauseOverlay;
@@ -91,14 +91,16 @@ export class HudScene extends Phaser.Scene {
       0.5,
       HUD_LAYOUT.heightGlyphCapacity,
     ).setText(formatNumber(0));
-    this.scoreText = createOutlinedText(
+    prepareGlyphs(this, SCORE_GLYPH_STYLE, numberGlyphTexts());
+    this.scoreText = new GlyphText(
       this,
       width / 2,
       HUD_LAYOUT.scoreY,
-      formatNumber(0),
-      HUD_LAYOUT.scoreFont,
-      PALETTE.gold,
-    );
+      SCORE_GLYPH_STYLE,
+      0.5,
+      0.5,
+      HUD_LAYOUT.scoreGlyphCapacity,
+    ).setText(formatNumber(0));
     this.numbersIdle = new HudNumbersIdle(this.heightText, this.scoreText);
     this.wobbleBar = new WobbleBar(this);
     this.nextBadge = new NextCreatureBadge(this);

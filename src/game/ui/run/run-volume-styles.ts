@@ -1,10 +1,12 @@
 import type * as Phaser from 'phaser';
 import { HUD_LAYOUT, PAUSE } from '../../../data/run/hud-layout';
+import { PALETTE } from '../../../data/common/palette';
 import { ANIM } from '../../../data/common/anim';
 import { TUTORIAL_ANIM } from '../../../data/tutorial/tutorial-anim';
 import { getLang, setLang, t, type Lang } from '../../../i18n';
 import {
   bakeGlyphLine,
+  outlinedGlyphStyle,
   prepareGlyphs,
   volumeGlyphStyle,
   type GlyphStyle,
@@ -17,6 +19,9 @@ export const HEIGHT_GLYPH_STYLE = volumeGlyphStyle(HUD_LAYOUT.heightFont, {
   face: 'white',
   refText: '0123456789',
 });
+
+/** Digits of the score number in the run HUD: the plain gold outlined text with its hard shadow. */
+export const SCORE_GLYPH_STYLE = outlinedGlyphStyle(HUD_LAYOUT.scoreFont, PALETTE.gold);
 
 /** The digits the countdown after a pause shows, as one string ("321"). */
 export const COUNTDOWN_DIGITS = Array.from({ length: ANIM.hud.countdownSteps }, (_, i) =>
@@ -47,6 +52,7 @@ export function bakeRunVolumeGlyphs(scene: Phaser.Scene): void {
   for (const l of BOTH_LANGS) {
     setLang(l);
     prepareGlyphs(scene, HEIGHT_GLYPH_STYLE, numberGlyphTexts());
+    prepareGlyphs(scene, SCORE_GLYPH_STYLE, numberGlyphTexts());
     const hint = t('tutorial.tap');
     bakeGlyphLine(scene, tapGlyphStyle(hint), hint, tapLabelKey(l));
   }
