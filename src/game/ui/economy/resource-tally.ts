@@ -7,7 +7,9 @@ import { spinScale, shownTotal, type Point } from '../../fx/economy/coin-flight-
 import { easeFn } from '../../fx/common/ease';
 import { FX_TEXTURES } from '../../fx/common/fx-textures';
 import { createTreasureTextures } from '../../fx/economy/treasure-textures';
-import { createOutlinedText } from '../common/outlined-text';
+import { GlyphText, prepareGlyphs } from '../common/glyph-text';
+import { numberGlyphTexts } from '../common/number-glyphs';
+import { TALLY_GLYPH_STYLE } from './tally-glyphs';
 import { NumberRoll } from '../common/number-roll';
 
 const cfg = TREASURE.counter;
@@ -35,7 +37,7 @@ export class ResourceCounter {
   readonly root: Phaser.GameObjects.Container;
   private readonly icon: Phaser.GameObjects.Image;
   private readonly glint: Phaser.GameObjects.Image;
-  private readonly text: Phaser.GameObjects.Text;
+  private readonly text: GlyphText;
   private readonly roll = new NumberRoll();
   private readonly center: Point = { x: 0, y: 0 };
   private pending = 0;
@@ -54,13 +56,16 @@ export class ResourceCounter {
     this.glint = scene.add
       .image(cfg.iconSize * cfg.glintOffset, -cfg.iconSize * cfg.glintOffset, FX_TEXTURES.star)
       .setBlendMode(Phaser.BlendModes.ADD);
-    this.text = createOutlinedText(
+    prepareGlyphs(scene, TALLY_GLYPH_STYLE, numberGlyphTexts());
+    this.text = new GlyphText(
       scene,
       -(cfg.iconSize / 2 + cfg.gap),
       0,
-      formatNumber(0),
-      cfg.font,
-    ).setOrigin(1, 0.5);
+      TALLY_GLYPH_STYLE,
+      1,
+      0.5,
+      cfg.glyphCapacity,
+    ).setText(formatNumber(0));
     this.root = scene.add.container(0, 0, [this.text, this.icon, this.glint]);
     this.revealed = !options.hiddenUntilFirst;
     this.root.setVisible(this.revealed);

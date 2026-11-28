@@ -2,17 +2,18 @@ import type * as Phaser from 'phaser';
 import { ANIM } from '../../../data/common/anim';
 import { HUD_LAYOUT } from '../../../data/run/hud-layout';
 import { IDLE_MOTION, IDLE_PHASE } from '../../../data/common/idle-motion';
-import { PALETTE } from '../../../data/common/palette';
 import { formatNumber, t } from '../../../i18n';
 import { lerp, stepToward } from '../../../util/math';
 import { flightClearBand, hudTopShift } from '../../run/camera-layout';
 import { effectsMode } from '../../app/effects-mode';
 import { TEMPO_ICON_KEY } from '../creatures/creature-icons';
 import { idlePose, REST_POSE, type IdlePose } from '../common/idle-motion';
-import { createStrokedText } from '../common/outlined-text';
+import { GlyphText, prepareGlyphs } from '../common/glyph-text';
+import { numberGlyphTexts } from '../common/number-glyphs';
 import { HudPlate } from '../style/hud-plate';
 import { hudPlateRects, tempoCaptionLook, tempoCaptionSpot } from './tempo-caption';
 import { tempoChipX } from './tempo-chip-layout';
+import { TEMPO_CAPTION_STYLE, TEMPO_COUNTER_STYLE } from './tower-hud-glyphs';
 import type { PlateEdge } from './wobble-bar';
 
 const { tempoChip: cfg } = HUD_LAYOUT;
@@ -27,12 +28,12 @@ const { fadeMs, minScale } = ANIM.tempoChip;
 export class TempoChip {
   private readonly plate: HudPlate;
   private readonly root: Phaser.GameObjects.Container;
-  private readonly counter: Phaser.GameObjects.Text;
+  private readonly counter: GlyphText;
   private readonly pose: IdlePose = { scaleX: 1, scaleY: 1, angle: 0, bob: 0 };
   /** 0 hidden, 1 fully shown. */
   private shown = 0;
   private count = -1;
-  private readonly caption: Phaser.GameObjects.Text;
+  private readonly caption: GlyphText;
   /** Where the caption stands (screen px); `null` when there is no room for it. */
   private captionSpot: { x: number; y: number } | null = null;
   /** Age of the caption in ms; -1 while it is not showing. */
@@ -44,26 +45,19 @@ export class TempoChip {
     const icon = scene.add
       .image(-cfg.width / 2 + cfg.iconInset + cfg.iconSize / 2, 0, TEMPO_ICON_KEY)
       .setDisplaySize(cfg.iconSize, cfg.iconSize);
-    this.counter = createStrokedText(
+    prepareGlyphs(scene, TEMPO_COUNTER_STYLE, numberGlyphTexts());
+    this.counter = new GlyphText(
       scene,
       cfg.width / 2 - cfg.iconInset - cfg.font / 4,
       0,
-      '',
-      cfg.font,
-      PALETTE.textLight,
-      PALETTE.textDark,
-      cfg.stroke,
+      TEMPO_COUNTER_STYLE,
+      0.5,
+      0.5,
+      cfg.counterGlyphCapacity,
     );
-    this.caption = createStrokedText(
-      scene,
-      0,
-      0,
-      t('run.breather'),
-      cfg.captionFont,
-      PALETTE.textLight,
-      PALETTE.textDark,
-      cfg.captionStroke,
-    ).setVisible(false);
+    this.caption = new GlyphText(scene, 0, 0, TEMPO_CAPTION_STYLE, 0.5, 0.5)
+      .setText(t('run.breather'))
+      .setVisible(false);
     this.root = scene.add.container(0, 0, [this.plate, icon, this.counter]).setVisible(false);
   }
 
