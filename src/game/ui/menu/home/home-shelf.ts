@@ -12,6 +12,7 @@ import { bakeTexture } from '../../common/bake-texture';
 import { drawVolume, faceOffsetY, shadowMargin, VolumePlate } from '../../style/volume';
 import { createOutlinedText } from '../../common/outlined-text';
 import { slotAt, slotX } from './home-shelf-math';
+import { markPerfPart, markPerfParts } from '../../../perf/perf-marks';
 
 const cfg = MENU.home;
 const shelf = cfg.shelf;
@@ -150,7 +151,10 @@ export class HomeShelf {
       repeat: -1,
     });
     const plank = scene.add.image(0, 0, SHELF_KEY).setOrigin(0.5, art.top / art.height);
-    this.root = scene.add.container(0, 0, [light, plank, ...createPlaque(scene)]);
+    const plaque = createPlaque(scene);
+    this.root = scene.add.container(0, 0, [light, plank, ...plaque]);
+    markPerfPart(light, 'glow');
+    markPerfParts([plank, ...plaque], 'shelf');
 
     for (let i = 0; i < slots; i++) {
       const x = slotX(i, slots, shelf.spacing);
@@ -167,6 +171,7 @@ export class HomeShelf {
           shelf.layerScale,
         );
         this.root.add(portrait);
+        markPerfPart(portrait, 'team');
         this.portraits.push(portrait);
         continue;
       }
@@ -179,6 +184,7 @@ export class HomeShelf {
         BALANCE.layer.height * shelf.layerScale,
       );
       this.root.add(spot);
+      markPerfPart(spot, 'team');
     }
 
     this.zone = scene.add

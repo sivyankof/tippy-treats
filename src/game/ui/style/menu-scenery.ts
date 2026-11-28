@@ -6,6 +6,7 @@ import { kitchenArt } from '../../objects/backdrop/zones/kitchen-zone';
 import { newFrameCtx, type FrameCtx } from '../../objects/backdrop/life/life';
 import { ZoneScenery, type SceneryLook } from '../../objects/backdrop/zones/zone-scenery';
 import { bakeTexture } from '../common/bake-texture';
+import { markPerfParts } from '../../perf/perf-marks';
 
 const cfg = MENU.style.scenery;
 /** Menu screens always show the plain kitchen. */
@@ -75,6 +76,7 @@ export class MenuScenery {
       .setFlipY(true)
       .setAlpha(cfg.shade.bottom)
       .setDepth(cfg.depth);
+    markPerfParts([this.veil, this.top, this.bottom], 'veil');
     this.resize(width, height);
   }
 

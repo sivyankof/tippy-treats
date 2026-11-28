@@ -427,6 +427,25 @@ export const PERF = {
   },
 } as const;
 
-/** Parts of the run screen `&nobg`, `&nofar`, `&nohud` and `&notower` hide while the benchmark draws. */
-export const PERF_PARTS = ['bg', 'far', 'hud', 'tower'] as const;
+/**
+ * Parts `&no<part>` hides while the benchmark draws. The run screen: `bg`, `far` (also the kitchen
+ * behind the menu screens), `hud`, `tower`. The menu screens: `veil` (the veil and the top and bottom
+ * shades over the kitchen); Home: `glow` (the warm light behind the team), `team` (the creatures on
+ * the shelf), `shelf` (the plank and its plaque), `oven` (the oven plate), `plates` (the wallet, the
+ * level plate, the badges and the record), `play` (the Play button), `nav` (the bottom bar).
+ */
+export const PERF_PARTS = [
+  'bg',
+  'far',
+  'hud',
+  'tower',
+  'veil',
+  'glow',
+  'team',
+  'shelf',
+  'oven',
+  'plates',
+  'play',
+  'nav',
+] as const;
 export type PerfPart = (typeof PERF_PARTS)[number];

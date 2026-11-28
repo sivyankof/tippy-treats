@@ -16,6 +16,9 @@ export interface FreezeSpec {
 
 const SPEC_KEY = 'freezeSpec';
 
+/** Empty units kept around a drawing's box, so its soft edge is not cut off in the copy. */
+export const FREEZE_MARGIN = 2;
+
 /** Notes that `graphics` now shows what `paint` draws inside the box; call it after every drawing. */
 export function setFreezeSpec(
   graphics: Phaser.GameObjects.Graphics,

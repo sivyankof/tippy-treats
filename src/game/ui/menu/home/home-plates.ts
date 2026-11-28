@@ -7,6 +7,7 @@ import { createOutlinedText } from '../../common/outlined-text';
 import { faceOffsetY, VolumePlate } from '../../style/volume';
 import { XpBar } from '../widgets/xp-bar';
 import { makeTappable } from './home-badges';
+import { markPerfPart } from '../../../perf/perf-marks';
 
 const { levelPlate, record, highlightRing } = MENU.home;
 
@@ -22,6 +23,7 @@ export function createLevelPlate(
   );
   const box = scene.add.container(0, 0, [plate, bar]);
   makeTappable(box, levelPlate.width, levelPlate.height, onTap);
+  markPerfPart(box, 'plates');
   return box;
 }
 
@@ -49,6 +51,7 @@ export function createRecordPlate(
   label.setY(faceOffsetY('chip'));
   const box = scene.add.container(0, 0, [plate, label]);
   makeTappable(box, plate.bodyWidth, record.height, onTap);
+  markPerfPart(box, 'plates');
   return box;
 }
 

@@ -12,6 +12,14 @@ const KEY_PREFIX = 'veil_snapshot_';
 /** The snapshot sits just below the lowest thing it replaces or leaves live. */
 const BELOW = 1;
 
+/**
+ * The id bit of the snapshot's camera. A dynamic texture's own camera has id 0, which no
+ * `cameraFilter` can exclude, so a text or drawing inside a container that the freezer stands in for
+ * (`text-freeze.ts`, its `cameraFilter` set to all cameras) would be drawn into the picture together
+ * with its copy.
+ */
+const SNAPSHOT_CAMERA_ID = 1 << 30;
+
 /** Whether a game object draws something (zones and other invisible helpers are left as they are). */
 function isDrawable(object: Phaser.GameObjects.GameObject): object is Drawable {
   const candidate = object as Partial<Drawable> & { renderWebGL?: unknown };
@@ -92,8 +100,11 @@ class VeilSnapshot {
     this.texture ??= addDynamicTexture(textures, this.key, width, height);
     const picture = this.texture;
     if (!picture) return;
+    // Read-only in the typings only: Phaser itself writes the id of every camera.
+    (picture.camera as { id: number }).id = SNAPSHOT_CAMERA_ID;
     picture.clear();
-    picture.draw(replaced);
+    // A top-level object is drawn without the camera test: one the freezer stands in for stays out.
+    picture.draw(replaced.filter((object) => object.cameraFilter === 0));
     picture.render();
     this.image = this.scene.add
       .image(0, 0, this.key)

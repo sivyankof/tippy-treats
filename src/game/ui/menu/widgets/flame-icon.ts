@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { setFreezeSpec } from '../../common/graphics-freeze';
+import { FREEZE_MARGIN, setFreezeSpec } from '../../common/graphics-freeze';
 import { MENU } from '../../../../data/common/menu-layout';
 
 const cfg = MENU.home.badges.flicker;
@@ -24,8 +24,6 @@ const MIDDLE = 0xffb23c;
 const CORE = 0xfff0a0;
 const OUTLINE_COLOR = 0x8a2b12;
 const SPLINE_POINTS = 10;
-/** Room kept round the drawing when it is copied to a picture, px. */
-const FREEZE_MARGIN = 2;
 
 function drawShape(
   g: Phaser.GameObjects.Graphics,

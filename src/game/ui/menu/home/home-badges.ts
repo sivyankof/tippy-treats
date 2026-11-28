@@ -12,6 +12,7 @@ import { FlameIcon } from '../widgets/flame-icon';
 import { createIconButton } from '../widgets/icon-button';
 import { GiftBox } from '../new-creature/new-creature-box';
 import { formatTimeLeft } from '../widgets/time-text';
+import { markPerfParts } from '../../../perf/perf-marks';
 
 const cfg = MENU.home.badges;
 
@@ -75,6 +76,7 @@ export class HomeBadges {
     this.update();
     makeTappable(this.streak, this.streakPlate.width, height, () => this.tap(handlers.streak));
     makeTappable(this.gift, cfg.gift.width, height, () => this.tap(handlers.gift));
+    markPerfParts(this.parts, 'plates');
     scene.time.addEvent({
       delay: cfg.gift.motion.hop.everyMs,
       loop: true,

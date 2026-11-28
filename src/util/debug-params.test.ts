@@ -252,6 +252,14 @@ describe('parsePerfParams', () => {
     expect(parsePerfParams('?perf=1&nofar')?.hidden).toEqual(['far']);
   });
 
+  it('reads the parts of the menu screens in the order of the list', () => {
+    expect(
+      parsePerfParams('?perf=1&only=home&nonav&noglow&noveil&noteam&noshelf&nooven&noplates&noplay')
+        ?.hidden,
+    ).toEqual(['veil', 'glow', 'team', 'shelf', 'oven', 'plates', 'play', 'nav']);
+    expect(parsePerfParams('?perf=1&noglow=0&nokitchen')?.hidden).toBeUndefined();
+  });
+
   it('drops a density cap, texture units or a part outside the lists', () => {
     const params = parsePerfParams('?perf=1&dpr=2.5&units=3&nobg=0&nosky');
     expect(params).toEqual({ fx: 'full', only: null, still: null });
