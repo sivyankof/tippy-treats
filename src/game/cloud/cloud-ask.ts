@@ -3,7 +3,8 @@ import type { CloudCopy } from '../../core/save/cloud-merge';
 import { gameState } from '../../state';
 import type { HomeAsk } from '../ui/menu/home/home-asks';
 import { openChoiceWindow, openFoundWindow } from '../ui/menu/cloud/cloud-windows';
-import { applySavedSettings } from '../app/apply-settings';
+import { applySavedSettings, notificationsAnyOn } from '../app/apply-settings';
+import { askNotifPermission } from '../app/ask-notif-permission';
 import { cloudSync } from './cloud-actions';
 import type { TakeHow } from './cloud-sync';
 import { summarize } from './cloud-summary';
@@ -15,7 +16,11 @@ function takeAndRebuild(scene: Phaser.Scene, copy: CloudCopy, how: TakeHow): voi
     .takeCloud(copy, how)
     .then(() => {
       // The settings of the copy are in the save now: the language and the switches follow at once.
-      if (how === 'found') applySavedSettings();
+      if (how === 'found') {
+        applySavedSettings();
+        // Switches that came on in the copy ask the system like the ones turned on by hand.
+        if (notificationsAnyOn()) void askNotifPermission();
+      }
       scene.input.enabled = true;
       if (scene.sys.isActive()) scene.scene.restart();
     });
