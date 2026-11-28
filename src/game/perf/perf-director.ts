@@ -259,6 +259,8 @@ class PerfDirector {
     let settled: boolean;
     if (def.id === 'lick-big') settled = hooks?.lickStage() === 'hold';
     else if (def.id === 'rainbow') settled = this.arcSettled(hooks?.arcGrown() === true, nowMs);
+    // The strands of the first cut have been falling for a moment.
+    else if (def.cutVariant) settled = this.arcSettled(cutOverride.forcedCuts > 0, nowMs);
     else settled = nowMs - this.readyMs >= PERF.towerStillMs;
     if (!settled) return;
     this.finished = true;
@@ -267,7 +269,7 @@ class PerfDirector {
     this.publish({ done: true, stillReady: true, segment: def.id });
   }
 
-  /** The arc has been grown for a moment, so it hangs in the air. */
+  /** The moment has come (the arc is grown, a cut was made) and has lasted `stillSettleMs`, so it hangs in the air. */
   private arcSettled(grown: boolean, nowMs: number): boolean {
     if (!grown) return false;
     if (this.freezeAtMs === 0) this.freezeAtMs = nowMs + PERF.stillSettleMs;
