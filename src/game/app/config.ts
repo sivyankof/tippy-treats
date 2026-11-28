@@ -3,6 +3,7 @@ import { LOGICAL_SIZE } from '../../data/app/screen';
 import { computeLogicalSize, type LogicalSize } from '../../util/logical-size';
 import { KITCHEN_COLORS } from '../../data/common/palette';
 import { readDebugParams } from '../../util/debug-params';
+import { readRenderSwitches, renderConfigOf } from '../../util/render/render-switches';
 import { readSafeInsets, setSafeBand } from './safe-area';
 import { BootScene } from '../scenes/boot-scene';
 import { GameScene } from '../scenes/game-scene';
@@ -45,6 +46,8 @@ export function createGameConfig(parent: HTMLElement): Phaser.Types.Core.GameCon
     // Sound effects go through src/services/audio, which creates its only AudioContext
     // inside a user gesture; Phaser's own sound manager stays off.
     audio: { noAudio: true },
+    // Empty in the store build: the defaults of Phaser. The debug switches (`&aa=`, `&stencil=`, `&power=`) fill it.
+    render: renderConfigOf(readRenderSwitches()),
     // Order is draw order: the HUD sits above the run, results above both. Menu screens
     // replace the run, the new creature scene shows over everything.
     scene: [

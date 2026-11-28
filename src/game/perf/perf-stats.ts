@@ -312,10 +312,25 @@ export interface PerfHeader {
   maxTextureUnits: number;
   /** Parts not drawn (`&nobg` and the like). */
   hidden: readonly string[];
+  /** The context attributes the browser gave (`gl.getContextAttributes()`); `null` when there is no WebGL. */
+  context?: {
+    antialias?: boolean;
+    stencil?: boolean;
+    depth?: boolean;
+    powerPreference?: string;
+  } | null;
   /** Automated browser: the frame intervals are printed for reference and do not count. */
   automated: boolean;
   /** Weather and start place of the runs (`&weather=`, `&place=`); absent leaves them out of the line. */
   look?: { weather: string; place: string };
+}
+
+/** `gl=aa:1,stencil:1,depth:1,power:default` of the attributes the context really has. */
+export function formatContext(context: PerfHeader['context']): string {
+  if (!context) return 'gl=-';
+  const flag = (value: boolean | undefined): string =>
+    value === undefined ? '?' : value ? '1' : '0';
+  return `gl=aa:${flag(context.antialias)},stencil:${flag(context.stencil)},depth:${flag(context.depth)},power:${context.powerPreference ?? '?'}`;
 }
 
 /** One line: effects level, canvas and CSS size, density, texture units and the hidden parts. */
@@ -332,6 +347,7 @@ export function formatHeader(header: PerfHeader): string {
     `density=${density.toFixed(2)}`,
     `cap=${header.densityCap ?? '-'}`,
     `units=${header.textureUnits}/${header.maxTextureUnits}`,
+    formatContext(header.context),
     `hidden=${hidden}`,
     ...(header.look ? [`weather=${header.look.weather}`, `place=${header.look.place}`] : []),
     header.automated ? 'intervals: reference (automated)' : 'intervals: counted (device)',

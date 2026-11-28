@@ -282,8 +282,24 @@ describe('formatHeader', () => {
       automated: false,
     });
     expect(line).toBe(
-      'fx=full canvas=780x1688px css=390x844 dpr=3 density=2.00 cap=2 units=1/16 hidden=nobg,nohud intervals: counted (device)',
+      'fx=full canvas=780x1688px css=390x844 dpr=3 density=2.00 cap=2 units=1/16 gl=- hidden=nobg,nohud intervals: counted (device)',
     );
+  });
+
+  it('prints the attributes the context really has', () => {
+    const line = formatHeader({
+      fx: 'full',
+      canvas: { width: 780, height: 1688 },
+      css: { width: 390, height: 844 },
+      devicePixelRatio: 3,
+      densityCap: 2,
+      textureUnits: 1,
+      maxTextureUnits: 16,
+      hidden: [],
+      context: { antialias: false, stencil: false, depth: true, powerPreference: 'low-power' },
+      automated: true,
+    });
+    expect(line).toContain('units=1/16 gl=aa:0,stencil:0,depth:1,power:low-power hidden=-');
   });
 
   it('names the weather and the place when it is given them', () => {
@@ -315,7 +331,7 @@ describe('formatHeader', () => {
       automated: true,
     });
     expect(line).toBe(
-      'fx=lite canvas=1080x2337px css=0x0 dpr=1 density=0.00 cap=- units=16/16 hidden=- intervals: reference (automated)',
+      'fx=lite canvas=1080x2337px css=0x0 dpr=1 density=0.00 cap=- units=16/16 gl=- hidden=- intervals: reference (automated)',
     );
   });
 });
