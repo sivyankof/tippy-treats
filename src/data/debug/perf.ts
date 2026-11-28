@@ -233,7 +233,7 @@ export const PERF_SEGMENTS = [
   {
     id: 'collapse',
     drawClass: 'heavy',
-    start: 80,
+    start: 100,
     team: NO_TEAM,
     level: 1,
     driver: { kind: 'miss' },
@@ -245,7 +245,7 @@ export const PERF_SEGMENTS = [
   {
     id: 'results',
     drawClass: 'light',
-    start: 80,
+    start: 100,
     team: NO_TEAM,
     level: 1,
     driver: { kind: 'miss' },
