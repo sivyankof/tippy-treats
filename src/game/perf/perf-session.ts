@@ -8,6 +8,7 @@ import {
 } from '../../data/debug/perf';
 import type { PerfParams } from '../../util/debug-params';
 import { toTeamSlots } from '../debug/debug-team';
+import { resultsDemoData } from '../debug/results-demo';
 import { effectsMode } from '../app/effects-mode';
 import type { RunRequest } from '../run/run-request';
 import { chooseRunLook } from '../weather/run-look-choice';
@@ -110,15 +111,35 @@ export function perfRunSetup(request: RunRequest): RunSetup | null {
 }
 
 /**
- * The results of a benchmark run: shown as if saved, with the fresh oven of the screen (the save
- * itself is untouched); `benchmark` keeps the doubling, the interstitial, sharing and paid starts off.
+ * The results of a benchmark run: shown as if saved, with what a player sees of a good run (the coins
+ * with their breakdown, score, combo, XP fill, missions and the fresh oven of the demo screen, a record
+ * `PERF.results.recordGap` layers away); the save itself is untouched. `benchmark` keeps the doubling,
+ * the interstitial, sharing and paid starts off.
  */
 export function perfResultsData(data: ResultsData): ResultsData {
-  const { xpGained, oven } = PERF.results;
+  const demo = resultsDemoData('normal');
+  const { height } = data.result;
   return {
     ...data,
+    result: {
+      ...data.result,
+      score: demo.result.score,
+      coins: demo.result.coins,
+      perfects: demo.result.perfects,
+      bestCombo: demo.result.bestCombo,
+    },
+    tally: demo.tally,
+    xpEnd: demo.xpEnd,
     recorded: true,
     benchmark: true,
-    summary: { ...data.summary, xpGained, oven: { ...oven } },
+    summary: {
+      ...data.summary,
+      before: demo.summary.before,
+      xpGained: demo.summary.xpGained,
+      oven: demo.summary.oven,
+      missions: demo.summary.missions,
+      isRecord: false,
+      previousRecord: height + PERF.results.recordGap,
+    },
   };
 }

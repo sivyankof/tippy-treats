@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { sameLook, type Look } from './text-look';
 
 const look: Look = {
-  text: '412',
+  content: '412',
   x: 1,
   y: 2,
   scaleX: 1,
@@ -23,7 +23,7 @@ describe('sameLook', () => {
 
   it('sees a change of any part of the look', () => {
     for (const change of [
-      { text: '413' },
+      { content: '413' },
       { x: 2 },
       { scaleY: 1.1 },
       { alpha: 0.5 },

@@ -11,6 +11,8 @@ export const TEXT_FREEZE = {
   maxWaitMs: 3000,
   /** Most times a screen is frozen (again), so texts that never settle cannot make sheets for ever. */
   maxFreezes: 6,
+  /** Pixels per unit a Graphics is copied at (the canvas density of a phone), so it stays as sharp as drawn. */
+  graphicsScale: 2,
   /** Width of the sheet, px. */
   sheetWidth: 2048,
   /** Tallest the sheet may grow, px; texts that do not fit stay as they are. */

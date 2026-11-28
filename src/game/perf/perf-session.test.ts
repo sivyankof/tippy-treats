@@ -26,11 +26,15 @@ describe('perf session', () => {
   it('shows the results of a benchmark run as saved, but not as a live run', () => {
     const data = {
       recorded: false,
-      summary: { xpGained: 0, oven: null },
+      result: { height: 100, score: 0, coins: 0, perfects: 0, bestCombo: 0 },
+      summary: { xpGained: 0, oven: null, isRecord: true, previousRecord: 0 },
     } as unknown as ResultsData;
     const shown = perfResultsData(data);
     expect(shown.recorded).toBe(true);
-    expect(shown.summary.xpGained).toBe(PERF.results.xpGained);
+    expect(shown.result.coins).toBeGreaterThan(0);
+    expect(shown.summary.xpGained).toBeGreaterThan(0);
+    expect(shown.summary.isRecord).toBe(false);
+    expect(shown.summary.previousRecord).toBe(100 + PERF.results.recordGap);
     expect(isLiveRun(shown)).toBe(false);
   });
 });

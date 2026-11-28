@@ -1,6 +1,7 @@
-/** Everything of a text that shows in the picture of it; a change of any of it thaws the text. */
+/** Everything of a text or picture that shows in the copy of it; a change of any of it thaws the object. */
 export interface Look {
-  text: string;
+  /** The words of a text, or the texture and frame of a picture. */
+  content: string;
   x: number;
   y: number;
   scaleX: number;
@@ -16,7 +17,7 @@ export interface Look {
 
 export function sameLook(a: Look, b: Look): boolean {
   return (
-    a.text === b.text &&
+    a.content === b.content &&
     a.x === b.x &&
     a.y === b.y &&
     a.scaleX === b.scaleX &&

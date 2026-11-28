@@ -325,8 +325,8 @@ export const PERF = {
   /** The freeze of a still comes this long after its moment (the tower: after the run is ready, before the first landing, so no cloud of the Clouds zone hides the layer). */
   stillSettleMs: 300,
   towerStillMs: 600,
-  /** The results screen of the benchmark shows a fresh oven: what its summary claims. */
-  results: { xpGained: 3, oven: { fresh: 6, left: 14, ranOut: false } },
+  /** The results screen of the benchmark shows what `?resultsDemo=normal` shows (coins, XP, missions, fresh oven), with the record this many layers above the tower. */
+  results: { recordGap: 7 },
   /**
    * The overlay: a small progress strip at the bottom while the benchmark runs; at the end a big
    * summary (budget line, then draws, worst frame and fps per segment, to `summaryDecimals`) with

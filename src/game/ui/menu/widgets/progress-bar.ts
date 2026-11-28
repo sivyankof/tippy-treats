@@ -5,6 +5,7 @@ import { createOutlinedText } from '../../common/outlined-text';
 import { barFillWidth } from '../../style/bar-geometry';
 import { drawBarFill, drawBarTrack } from '../../style/volume-bar';
 import { fitText } from './fit-text';
+import { setFreezeSpec } from '../../common/graphics-freeze';
 
 const bar = MENU.xpBar;
 const cfg = MENU.progressBar;
@@ -27,11 +28,26 @@ export function drawProgressBar(
   share: number,
   fill: number,
 ): void {
+  paintProgressBar(graphics.clear(), shape, share, fill);
+  const { width: w, height: h, border } = shape;
+  setFreezeSpec(
+    graphics,
+    { left: -w / 2 - border, top: -h / 2 - border, width: w + border * 2, height: h + border * 2 },
+    (target) => paintProgressBar(target, shape, share, fill),
+  );
+}
+
+/** The drawing of `drawProgressBar` on a Graphics that is clear. */
+function paintProgressBar(
+  g: Phaser.GameObjects.Graphics,
+  shape: BarShape,
+  share: number,
+  fill: number,
+): void {
   const { width: w, height: h, border } = shape;
   const radius = Math.min(shape.radius, h / 2);
   const left = -w / 2;
   const top = -h / 2;
-  const g = graphics.clear();
   g.fillStyle(PALETTE.textDark, 1).fillRoundedRect(
     left - border,
     top - border,
