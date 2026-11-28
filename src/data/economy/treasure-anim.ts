@@ -113,6 +113,8 @@ export const TREASURE = {
     iconSize: 72,
     gap: 14,
     font: 64,
+    /** Glyph pictures made up front for the number ("99 999 999" has eight). */
+    glyphCapacity: 8,
     /** The berry counter sits this far below the coin counter. */
     rowGap: 88,
     hopScale: 1.28,

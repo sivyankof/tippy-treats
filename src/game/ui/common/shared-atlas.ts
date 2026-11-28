@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { SHARED_ATLAS } from '../../../data/common/shared-atlas';
 import { bigPageFails } from '../../../util/gl-page-error';
-import { ShelfPacker, type PackedBox } from '../../../util/shelf-packer';
+import { RectPacker, type PackedBox } from '../../../util/rect-packer';
 import { devWarn } from '../../common/dev-warn';
 import { asWebGLRenderer } from '../../app/webgl-renderer';
 import { createCpuCanvas } from './cpu-canvas';
@@ -32,7 +32,7 @@ interface Cell {
 interface Page {
   key: string;
   source: Phaser.Textures.TextureSource;
-  packer: ShelfPacker;
+  packer: RectPacker;
   /** The live cells by texture key. */
   cells: Map<string, Cell>;
 }
@@ -165,7 +165,7 @@ function makePage(manager: Phaser.Textures.TextureManager, pages: Page[], height
   const page: Page = {
     key,
     source,
-    packer: new ShelfPacker(canvas.width, canvas.height, SHARED_ATLAS.shelfStep),
+    packer: new RectPacker(canvas.width, canvas.height),
     cells: new Map(),
   };
   pages.push(page);
@@ -288,7 +288,7 @@ export function addSharedPicture(
   cell.page.cells.set(key, cell);
   const texture = new AtlasCellTexture(manager, key, () => {
     // The cell is not cleared: the next picture in it overwrites the whole cell.
-    cell.page.packer.free(cell.box, cellW);
+    cell.page.packer.free(cell.box);
     cell.page.cells.delete(key);
   });
   cell.texture = texture;
@@ -300,7 +300,7 @@ export function addSharedPicture(
   return true;
 }
 
-/** The most pages and the most shelf height one page has had since the page was loaded (the benchmark reads it). */
+/** The most pages and the most height of one page has had since the page was loaded (the benchmark reads it). */
 const peak = { pages: 0, usedHeight: 0, pageHeight: 0 };
 
 function notePeak(pages: readonly Page[]): void {
