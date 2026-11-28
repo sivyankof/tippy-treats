@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { framebufferToCanvasPixels } from './pixel-rows';
+import { framebufferToCanvasPixels } from './framebuffer-rows';
 
 describe('framebufferToCanvasPixels', () => {
   it('turns the rows upside down', () => {

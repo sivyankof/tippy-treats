@@ -1,5 +1,5 @@
 import type * as Phaser from 'phaser';
-import { framebufferToCanvasPixels } from '../../util/pixel-rows';
+import { framebufferToCanvasPixels } from './framebuffer-rows';
 import { asWebGLRenderer } from './webgl-renderer';
 
 /**
