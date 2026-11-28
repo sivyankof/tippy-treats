@@ -120,6 +120,7 @@ export class Backdrop {
     this.placedLayers = state.height;
     this.fade = new ZoneFade(state.zoneIndex, BACKDROP.fadeMs);
     this.stills = new FadeStills(scene, () => this.endFade());
+    this.stills.prepare(width, height);
     this.lastNowMs = scene.time.now;
     this.ctx = newFrameCtx(width, height, travellerClearBand(height), scene.time.now);
     this.counter = new Counter(scene, trayTopY, width);
@@ -163,7 +164,7 @@ export class Backdrop {
     if (!this.stills.active) return;
     this.fade.finish();
     this.fadeHeld = false;
-    this.stills.release();
+    this.stills.end();
   }
 
   private setLap(lap: number): void {
@@ -186,7 +187,6 @@ export class Backdrop {
     if (!target) return;
     const prep: Prep = { target, scenery: null };
     this.prep = prep;
-    if (target.kind === 'zone') this.prepareStills();
     if (target.kind === 'lap') {
       this.prepQueue.add(
         collectBakeSteps(() =>
@@ -204,11 +204,6 @@ export class Backdrop {
         if (def) prep.scenery = this.assemble(target.index, def);
       },
     ]);
-  }
-
-  /** The pictures the old zone of the coming change is drawn into, for the current screen size. */
-  private prepareStills(): void {
-    this.prepQueue.add(this.stills.prepareSteps(this.ctx.width, this.ctx.height));
   }
 
   /** The zone built ahead for this change, with the work still left done now; `null` when none was. */
@@ -276,10 +271,9 @@ export class Backdrop {
     this.ctx.clearBand = travellerClearBand(height);
     for (const scenery of this.sceneries.values()) scenery.resize(width, height);
     this.prep?.scenery?.resize(width, height);
-    // The stills have the old size: a running fade ends, the pictures of a coming change are made anew.
+    // The stills have the old size: a running fade ends, the pictures are made anew for the new one.
     this.endFade();
-    this.stills.release();
-    if (this.prep?.target.kind === 'zone') this.prepareStills();
+    this.stills.prepare(width, height);
     // The still has the old size; the zones draw again and lay out for the new one.
     this.unfreeze();
   }
@@ -316,7 +310,7 @@ export class Backdrop {
       scenery?.update(ctx, scrollY);
     }
     if (this.stills.active) {
-      if (this.fade.previous === null) this.stills.release();
+      if (this.fade.previous === null) this.stills.end();
       else this.stills.update(scrollY, now);
     }
     this.prepQueue.work(BACKDROP.prep.budgetMs, () => performance.now());
@@ -354,7 +348,9 @@ export class Backdrop {
       .setDisplaySize(width, height);
     markPerfPart(this.still, 'bg');
     for (const scenery of zones) scenery.root.setVisible(false);
-    this.stills.setVisible(false);
+    // No zone changes after the run is over: the stills' texture goes, the results screen keeps its memory.
+    if (this.stills.active) this.endFade();
+    this.stills.release();
     this.frozen = zones;
     this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.release, this);
     this.scene.sys.game.renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, this.refreeze, this);
@@ -377,7 +373,6 @@ export class Backdrop {
     this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.release, this);
     this.scene.textures.remove(BD_TEX.still);
     for (const scenery of this.frozen) scenery.root.setVisible(true);
-    this.stills.setVisible(true);
     this.frozen = [];
   }
 

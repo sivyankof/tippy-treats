@@ -16,9 +16,10 @@ interface Still {
 
 /**
  * The old zone of a cross-fade as two finished pictures (docs/06, "Смена зоны"): two frames of one
- * texture, so the two images, standing next to each other in depth, draw in one batch. `prepareSteps`
- * makes them ahead (prep steps), `capture` draws the old zone into them in the frame of the change,
- * `update` moves them with the camera, `release` drops them at the end of the fade.
+ * texture, so the two images, standing next to each other in depth, draw in one batch. `prepare`
+ * makes them when the run is built (making a texture this large costs a long frame), `capture` draws
+ * the old zone into them in the frame of a change, `update` moves them with the camera, `end` hides
+ * them at the end of the fade; they serve every change of the run and go with the scene.
  */
 export class FadeStills {
   private texture: Phaser.Textures.DynamicTexture | null = null;
@@ -48,14 +49,10 @@ export class FadeStills {
     return this.shown && stills ? PARTS.map((part) => stills[part].image) : [];
   }
 
-  /** The two steps that make the pictures for a screen of this logical size: the texture, then its images. */
-  prepareSteps(width: number, height: number): (() => void)[] {
-    return [() => this.makeTexture(width, height), () => this.makeImages()];
-  }
-
-  /** Makes the pictures at once (a change that was not got ready). */
+  /** Makes the pictures for a screen of this logical size; nothing when they are made for it already. */
   prepare(width: number, height: number): void {
-    for (const step of this.prepareSteps(width, height)) step();
+    this.makeTexture(width, height);
+    this.makeImages();
   }
 
   /**
@@ -100,19 +97,18 @@ export class FadeStills {
     }
   }
 
-  /** Shows or hides the pictures while the results still stands in for the whole backdrop. */
-  setVisible(visible: boolean): void {
-    const stills = this.stills;
-    if (!this.shown || !stills) return;
-    for (const part of PARTS) stills[part].image.setVisible(visible);
-  }
-
-  /** The fade is over (or cannot go on): the pictures go; they are made again for the next change. */
-  release(): void {
+  /** The fade is over (or cannot go on): the pictures hide until the next change. */
+  end(): void {
     if (this.shown) {
       this.scene.sys.game.renderer.off(Phaser.Renderer.Events.RESTORE_WEBGL, this.lost, this);
     }
     this.shown = false;
+    if (this.stills) for (const part of PARTS) this.stills[part].image.setVisible(false);
+  }
+
+  /** The pictures and their texture go (the scene ends, or the screen size changed). */
+  release(): void {
+    this.end();
     this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.release, this);
     if (this.stills) for (const part of PARTS) this.stills[part].image.destroy();
     this.stills = null;
@@ -126,7 +122,7 @@ export class FadeStills {
 
   private lost(): void {
     this.onLost();
-    this.release();
+    this.end();
   }
 
   /** One texture in canvas pixels (the canvas is smaller than the logical size), back half above front. */
