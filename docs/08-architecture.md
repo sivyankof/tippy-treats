@@ -180,7 +180,8 @@ tippy-treats/
     ├── game/           ОТРИСОВКА (Phaser)
     │   ├── app/                config.ts, scene-keys.ts (ключи сцен, переходы `openScreen`, `startRunFrom`, `launchRun`, `goNext`, данные сцен),
     │   │                       apply-settings.ts (сохранённые настройки в сервисы и режим эффектов), effects-mode.ts, frame-work.ts,
-    │   │                       webgl-renderer.ts, render-density.ts, follow-density.ts, safe-sides.ts
+    │   │                       webgl-renderer.ts, render-density.ts, follow-density.ts, safe-sides.ts,
+    │   │                       readback/ (`readDynamicTexture`: пиксели динамической текстуры с видеокарты в холст, один раз при загрузке)
     │   ├── run/                run-request.ts (обычный забег, башня дня или демо: `CLASSIC_RUN`, `DAILY_RUN`, `demoRun`), run-setup.ts (бригада,
     │   │                       зерно, обучение и запись забега), run-goals.ts (цели линии своего результата из сохранения), run-recorder.ts (запись забега один раз, `extrasOf`), run-info.ts (снимок для
     │   │                       HUD и отладки), run-camera.ts (следование за башней, вход мира сверху), camera-layout.ts (математика прокрутки:
