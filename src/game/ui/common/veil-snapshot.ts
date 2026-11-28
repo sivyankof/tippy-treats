@@ -57,6 +57,11 @@ class VeilSnapshot {
     };
   }
 
+  /** Whether the picture stands in for this object right now. */
+  hides(object: unknown): boolean {
+    return (this.hidden as unknown[]).includes(object);
+  }
+
   private freeze(): void {
     this.spoiled = false;
     try {
@@ -154,4 +159,12 @@ export function allowVeilSnapshot(scene: Phaser.Scene, keep: SnapshotKeep): void
  */
 export function holdVeilSnapshot(scene: Phaser.Scene): () => void {
   return snapshots.get(scene)?.hold() ?? (() => undefined);
+}
+
+/**
+ * Whether `object` is visible on the screen itself: an object the snapshot hid counts as visible
+ * (the picture stands in for it), so a screen that notes visibility under a window records the truth.
+ */
+export function visibleUnderVeil(scene: Phaser.Scene, object: { visible: boolean }): boolean {
+  return object.visible || (snapshots.get(scene)?.hides(object) ?? false);
 }

@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
 import { openMapFromHome } from './climb-map-window';
+import { visibleUnderVeil } from '../../common/veil-snapshot';
 import { ScreenCover } from './screen-cover';
 
 /**
@@ -32,7 +33,7 @@ export class HomeMapOpener {
   };
 
   private coverScreen(covered: boolean): void {
-    if (covered) this.cover.hide(this.parts());
+    if (covered) this.cover.hide(this.parts(), (item) => visibleUnderVeil(this.scene, item));
     else this.cover.restore();
     this.scenery.setVisible(!covered);
   }
