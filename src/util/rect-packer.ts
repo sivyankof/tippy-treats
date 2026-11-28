@@ -74,8 +74,13 @@ export class RectPacker {
     this.used.splice(at, 1);
     this.gaps.push(this.joinedWithNeighbours(freed));
     this.fragmented = true;
-    // The box may already be carved out of a list being made: it starts again.
-    this.stage = null;
+    // A list being made that has not carved the box yet goes on without it; one that has starts again.
+    const stage = this.stage;
+    if (stage) {
+      const at = stage.boxes.indexOf(freed);
+      if (at >= stage.next) stage.boxes.splice(at, 1);
+      else this.stage = null;
+    }
   }
 
   /**

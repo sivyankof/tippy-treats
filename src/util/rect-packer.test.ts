@@ -160,6 +160,21 @@ describe('RectPacker tidy', () => {
     expect(p.tidy(1)).toBe(false);
     expect(p.tidy(100)).toBe(true);
   });
+
+  it('goes on after a free of a box it has not carved yet', () => {
+    const p = new RectPacker(90, 90);
+    const a = p.alloc(30, 30)!;
+    p.alloc(30, 30);
+    const c = p.alloc(30, 30)!;
+    p.free(a);
+    expect(p.tidy(1)).toBe(false);
+    // `c` is not carved yet: it leaves the list being made, which finishes in one more step.
+    p.free(c);
+    expect(p.tidy(1)).toBe(true);
+    // Both freed places are free again in the finished list.
+    expect(p.alloc(30, 30)).toEqual({ x: 0, y: 0 });
+    expect(p.alloc(30, 30)).toEqual({ x: 60, y: 0 });
+  });
 });
 
 describe('tallestFirst', () => {
