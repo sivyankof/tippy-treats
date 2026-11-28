@@ -23,12 +23,16 @@ import {
   heightToY,
   layersInBand,
   offsetForCentre,
+  flagPoleX,
   spreadMarks,
   visibleSlice,
   type Span,
 } from './climb-map-layout';
 
 const cfg = CLIMB_MAP;
+
+/** The mark kinds that stand as flags on a pole. */
+const FLAG_KINDS: readonly string[] = ['record', 'today', 'checkpoint'];
 
 /** An object that fades near the edges of the ribbon: it stands on the strip over `span`. */
 interface Fading {
@@ -227,49 +231,42 @@ export class ClimbMapRibbon {
   private buildFlags(animated: boolean): void {
     const f = cfg.flag;
     const rise = f.rise + f.clothHeight / 2;
-    const towerLeft = cfg.tower.x - cfg.tower.width / 2;
-    const towerRight = cfg.tower.x + cfg.tower.width / 2;
-    const sides: Array<{ side: 1 | -1; kinds: readonly string[]; x: number }> = [
-      { side: 1, kinds: ['record', 'today'], x: towerRight + f.towerGap + f.poleWidth / 2 },
-      { side: -1, kinds: ['checkpoint'], x: towerLeft - f.towerGap - f.poleWidth / 2 },
-    ];
-    for (const { side, kinds, x } of sides) {
-      const marks = this.map.marks.filter((m) => kinds.includes(m.kind));
-      const feet = marks.map((m) => heightToY(m.height, this.map.totalLayers));
-      const cloths = spreadMarks(
-        feet.map((y) => y - rise),
-        f.markGap,
+    // All flags stand right of the tower: the signs of the bands are on its left, and a flag there covered them.
+    const side = 1;
+    const x = flagPoleX();
+    const marks = this.map.marks.filter((m) => FLAG_KINDS.includes(m.kind));
+    const feet = marks.map((m) => heightToY(m.height, this.map.totalLayers));
+    // The marks are sorted by height: from the bottom up, so their y falls.
+    const cloths = spreadMarks(
+      feet.map((y) => y - rise),
+      f.markGap,
+    );
+    marks.forEach((mark, i) => {
+      const kind = mark.kind as FlagKind;
+      const label =
+        kind === 'checkpoint'
+          ? formatNumber(mark.value)
+          : t(kind === 'record' ? 'climbMap.record' : 'climbMap.today', {
+              n: formatNumber(mark.value),
+            });
+      const room = this.stripWidth / 2 - cfg.bar.inset - cfg.bar.width - 6 - (x + f.poleWidth / 2);
+      const flag = createFlag(
+        this.scene,
+        kind,
+        label,
+        side,
+        x,
+        feet[i] ?? 0,
+        cloths[i] ?? 0,
+        kind === 'checkpoint' ? f.checkpointFont : f.font,
+        kind === 'checkpoint' ? f.checkpointWidth : Math.min(f.clothMaxWidth, room),
       );
-      marks.forEach((mark, i) => {
-        const kind = mark.kind as FlagKind;
-        const label =
-          kind === 'checkpoint'
-            ? formatNumber(mark.value)
-            : t(kind === 'record' ? 'climbMap.record' : 'climbMap.today', {
-                n: formatNumber(mark.value),
-              });
-        const room =
-          side === 1
-            ? this.stripWidth / 2 - cfg.bar.inset - cfg.bar.width - 6 - (x + f.poleWidth / 2)
-            : f.checkpointWidth;
-        const flag = createFlag(
-          this.scene,
-          kind,
-          label,
-          side,
-          x,
-          feet[i] ?? 0,
-          cloths[i] ?? 0,
-          kind === 'checkpoint' ? f.checkpointFont : f.font,
-          Math.min(f.clothMaxWidth, room),
-        );
-        this.strip.add(flag.holder);
-        this.fadings.push({ holder: flag.holder, span: { top: flag.top, bottom: flag.foot } });
-        const placed: PlacedFlag = { flag, kind, side, height: mark.height, shown: !animated };
-        if (animated) this.hideFlag(placed);
-        this.flags.push(placed);
-      });
-    }
+      this.strip.add(flag.holder);
+      this.fadings.push({ holder: flag.holder, span: { top: flag.top, bottom: flag.foot } });
+      const placed: PlacedFlag = { flag, kind, side, height: mark.height, shown: !animated };
+      if (animated) this.hideFlag(placed);
+      this.flags.push(placed);
+    });
   }
 
   /** The scroll bar: a dark track and a light thumb on the right edge; the thumb carries its track in its data. */

@@ -25,7 +25,7 @@ export type CloudStatus = 'unsupported' | 'off' | 'waiting' | 'saved' | 'update'
 export interface CloudState {
   readonly data: Readonly<Save>;
   readonly progressMark: number;
-  adopt(copy: Pick<CloudCopy, 'rev' | 'id' | 'save'>): void;
+  adopt(copy: Pick<CloudCopy, 'rev' | 'id' | 'save'>, settings?: 'device' | 'cloud'): void;
   markCloudSent(rev: number, id: string, mark: number): void;
   keepReplaced(save: Readonly<Save>): Promise<boolean>;
 }
