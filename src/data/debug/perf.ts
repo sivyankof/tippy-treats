@@ -293,6 +293,8 @@ export const PERF_BUDGET = {
   workWorstMs: 50,
   /** Most draw calls of one frame while two zones cross-fade (the transition segments). */
   fadeDrawsMax: 60,
+  /** Mean draw calls of the cross-fade frames over the other frames of the same transition window, at most. */
+  fadeDrawsOverCalm: 6,
   /** Mean time between frames, ms (about 55 fps). */
   intervalMeanMs: 18,
   /** Share of the shared atlas page height that stays free at the peak of the shelves; with less (or with a second page) the benchmark is over the budget. */
