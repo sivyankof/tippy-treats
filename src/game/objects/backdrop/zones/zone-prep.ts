@@ -86,3 +86,39 @@ export class PrepQueue {
     this.clear();
   }
 }
+
+/** How `QuietFrames` tells a busy frame: the numbers of `BACKDROP.prep.quiet`. */
+export interface QuietSpec {
+  /** A frame is busy when its work so far is above `ratio` times the usual plus `slackMs`. */
+  ratio: number;
+  slackMs: number;
+  /** After this many busy frames in a row the next one is let through anyway, so the work never stalls. */
+  maxSkips: number;
+  /** Share (0..1) each frame moves the usual work towards its own. */
+  smoothing: number;
+}
+
+/**
+ * Tells the frames that are no busier than usual so far (a landing, a lick or a new text is not
+ * one of them), so work that can wait one frame goes into the quiet ones. Asked once every frame
+ * at the same point of the frame with the work done by then; keeps a smoothed usual value of it.
+ */
+export class QuietFrames {
+  private usualMs = -1;
+  private skipped = 0;
+
+  constructor(private readonly spec: QuietSpec) {}
+
+  /** True when work may be added to this frame (`elapsedMs`: the frame's work so far). */
+  allow(elapsedMs: number): boolean {
+    const usual = this.usualMs < 0 ? elapsedMs : this.usualMs;
+    this.usualMs = usual + (elapsedMs - usual) * this.spec.smoothing;
+    const quiet = elapsedMs <= usual * this.spec.ratio + this.spec.slackMs;
+    if (quiet || this.skipped >= this.spec.maxSkips) {
+      this.skipped = 0;
+      return true;
+    }
+    this.skipped++;
+    return false;
+  }
+}

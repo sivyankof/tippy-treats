@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { zoneIndexOf } from '../../../../core/zones/zones';
 import { SPACE_ZONE_INDEX } from '../../../../data/zones/zones';
-import { PrepQueue, prepTarget, sameTarget } from './zone-prep';
+import { PrepQueue, prepTarget, QuietFrames, sameTarget } from './zone-prep';
 
 const zoneAt = (height: number): number => zoneIndexOf(height + 1);
 
@@ -98,5 +98,37 @@ describe('PrepQueue', () => {
     const second = timedSteps([1, 1, 1], []);
     queue.add(second.steps);
     expect(queue.work(4, second.now)).toBe(3);
+  });
+});
+
+describe('QuietFrames', () => {
+  const spec = { ratio: 1.5, slackMs: 1, maxSkips: 3, smoothing: 0.1 };
+
+  it('lets usual frames through and holds a busy one back', () => {
+    const quiet = new QuietFrames(spec);
+    for (let i = 0; i < 20; i++) expect(quiet.allow(2)).toBe(true);
+    // 2 * 1.5 + 1 = 4 ms is still usual; a landing frame at 9 ms is not.
+    expect(quiet.allow(4)).toBe(true);
+    expect(quiet.allow(9)).toBe(false);
+    expect(quiet.allow(2)).toBe(true);
+  });
+
+  it('lets a frame through after `maxSkips` busy ones in a row', () => {
+    const quiet = new QuietFrames(spec);
+    for (let i = 0; i < 20; i++) quiet.allow(2);
+    expect([quiet.allow(20), quiet.allow(20), quiet.allow(20)]).toEqual([false, false, false]);
+    expect(quiet.allow(20)).toBe(true);
+    expect(quiet.allow(20)).toBe(false);
+  });
+
+  it('follows a device whose frames are all slower', () => {
+    const quiet = new QuietFrames(spec);
+    quiet.allow(2);
+    for (let i = 0; i < 60; i++) quiet.allow(6);
+    expect(quiet.allow(7)).toBe(true);
+  });
+
+  it('takes the first frame as the usual one', () => {
+    expect(new QuietFrames(spec).allow(30)).toBe(true);
   });
 });

@@ -5,7 +5,9 @@ import { LOGICAL_SIZE } from '../../../data/app/screen';
 import { clamp01, lerp, oscillate01, sineWave, smoothstep } from '../../../util/math';
 import { effectsMode } from '../../app/effects-mode';
 import { scatter } from '../../objects/creatures/creature-art/primitives';
-import { PrepQueue } from '../../objects/backdrop/zones/zone-prep';
+import { PrepQueue, QuietFrames } from '../../objects/backdrop/zones/zone-prep';
+import { BACKDROP } from '../../../data/backdrop/backdrop';
+import { frameElapsedMs } from '../../app/frame-work';
 import { collectBakeSteps } from '../../ui/common/bake-texture';
 import { bakeCloudFigure, cloudTopBaked, verticalRoom, type VerticalRoom } from './cloud-figure';
 import { FLYING_FX_DEPTH } from '../tower/flying-fx-depth';
@@ -611,6 +613,8 @@ export class CloudCover {
   };
   /** The slices of the nebula bake, run within a small budget each frame from run load. */
   private readonly nebulaPrep = new PrepQueue();
+  /** The nebula is baked in the frames no busier than usual, like the coming zone. */
+  private readonly nebulaQuiet = new QuietFrames(BACKDROP.prep.quiet);
   /** The first frame of the run has passed (a run that starts in Space bakes the nebula at it). */
   private started = false;
   /** What a covering bank is told while the dev hold keeps it on screen. */
@@ -656,10 +660,12 @@ export class CloudCover {
   private prepNebula(input: Readonly<CloudInput>): void {
     const first = !this.started;
     this.started = true;
+    // Asked every frame, so it knows the usual frame also while nothing waits.
+    const quiet = this.nebulaQuiet.allow(frameElapsedMs());
     if (this.nebulaPrep.pending === 0) return;
     const due = input.nebula && (input.covering || input.etaMs <= cfg.leadMs);
     if (due || (first && input.nebula)) this.nebulaPrep.flush();
-    else this.nebulaPrep.work(nebula.bake.budgetMs, () => performance.now());
+    else if (quiet) this.nebulaPrep.work(nebula.bake.budgetMs, () => performance.now());
   }
 
   /** How much a cloud hides the layer, 0..1 (a see-through cloud hides no more than it shows). */

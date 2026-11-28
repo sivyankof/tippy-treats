@@ -22,7 +22,7 @@ import { bindHudInput } from '../ui/run/hud-input';
 import { EffectBadges } from '../ui/creatures/effect-badges';
 import { MasterCaptions } from '../ui/creatures/master-captions';
 import { TempoChip } from '../ui/tower/tempo-chip';
-import { ZoneBanner } from '../ui/zones/zone-plate';
+import { createZoneBanner, ZoneBanner } from '../ui/zones/zone-plate';
 import { LAP_BANNER } from '../../data/zones/zone-plate';
 import { LAP_PLATE } from '../../data/zones/space-planets';
 import { flyingLap } from '../../core/zones/space-laps';
@@ -112,7 +112,7 @@ export class HudScene extends Phaser.Scene {
       this.masterCaptions.prepare(team);
     }
     this.tempoChip = new TempoChip(this);
-    this.zoneBanner = new ZoneBanner(this);
+    this.zoneBanner = createZoneBanner(this);
     this.lapBanner = new ZoneBanner(this, LAP_BANNER, 'ui_lap_banner');
     this.demoLabel = createOutlinedText(this, 0, 0, '', HUD_LAYOUT.demoLabelFont, PALETTE.gold);
     this.zoneWatch = new ZoneChangeWatch();

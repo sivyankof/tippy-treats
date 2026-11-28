@@ -88,9 +88,15 @@ export const BACKDROP = {
   /**
    * The coming change is got ready ahead (docs/06, "Смена зоны"): from `leadLayers` layers before
    * it, the next zone's pictures are baked and the zone is built hidden (in Space: the next lap's
-   * planet), in steps worked off at about `budgetMs` of work per frame.
+   * planet), in steps worked off at about `budgetMs` of work per frame. Only frames no busier than
+   * usual so far take steps (`quiet`, see `QuietFrames`; the nebula of the cloud cover too): a
+   * landing frame does not bake as well.
    */
-  prep: { leadLayers: 6, budgetMs: 4 },
+  prep: {
+    leadLayers: 6,
+    budgetMs: 4,
+    quiet: { ratio: 1.5, slackMs: 1, maxSkips: 8, smoothing: 0.05 },
+  },
   /**
    * The old zone during the cross-fade (docs/06, "Смена зоны"): drawn once into two pictures, the
    * back one (sky, far plane, layers below `frontFrom` and what stands on them) and the front one

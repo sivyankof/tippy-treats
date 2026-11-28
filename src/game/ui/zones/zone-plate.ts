@@ -1,13 +1,15 @@
 import * as Phaser from 'phaser';
 import { PALETTE } from '../../../data/common/palette';
 import { ZONE_BANNER, type PlateSpec } from '../../../data/zones/zone-plate';
-import { ZONES } from '../../../data/zones/zones';
+import { ZONES, type ZoneId } from '../../../data/zones/zones';
 import { t } from '../../../i18n';
 import { playFx } from '../../audio/fx-sound';
 import { DEG_TO_RAD, sineWave } from '../../../util/math';
 import { fitText } from '../menu/widgets/fit-text';
 import { createOutlinedText } from '../common/outlined-text';
 import { createVolumeImage, faceOffsetY, lookOf } from '../style/volume';
+
+const zoneName = (id: ZoneId): string => t(`zone.${id}.name`);
 
 /**
  * A plate with a short text over the HUD scene: a card plate of the kit with an accent rim. It does
@@ -18,13 +20,23 @@ export class ZoneBanner {
   private readonly width: number;
   private readonly height: number;
   private readonly root: Phaser.GameObjects.Container;
+  /** The label written when the plate is about to show a text it has no label of its own for. */
   private readonly label: Phaser.GameObjects.Text;
+  /** Labels written when the plate is made, one per text known ahead (the zone names). */
+  private readonly written = new Map<string, Phaser.GameObjects.Text>();
+  /** The label on the plate now. */
+  private shown: Phaser.GameObjects.Text;
   private hangTimer: Phaser.Time.TimerEvent | null = null;
 
+  /**
+   * `texts`: what the plate will show, written now, while the run is built, so showing one later
+   * neither draws a text nor sends it to the video chip.
+   */
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly spec: PlateSpec = ZONE_BANNER,
     textureKey = 'ui_zone_banner',
+    texts: readonly string[] = [],
   ) {
     const { width, height } = spec;
     this.width = width;
@@ -34,8 +46,14 @@ export class ZoneBanner {
       rim: PALETTE.accent,
     });
     this.label = createOutlinedText(scene, 0, faceOffsetY('card'), '', spec.fontSize);
+    this.shown = this.label;
+    for (const text of texts) {
+      if (this.written.has(text)) continue;
+      const label = createOutlinedText(scene, 0, faceOffsetY('card'), text, spec.fontSize);
+      this.written.set(text, this.fit(label).setVisible(false));
+    }
     this.root = scene.add
-      .container(0, -height, [plate, this.label])
+      .container(0, -height, [plate, this.label, ...this.written.values()])
       .setVisible(false)
       .setRotation(spec.tiltDeg * DEG_TO_RAD);
   }
@@ -51,7 +69,7 @@ export class ZoneBanner {
     const zone = ZONES[zoneIndex];
     if (!zone) return;
     playFx('zoneChange');
-    this.showText(t(`zone.${zone.id}.name`));
+    this.showText(zoneName(zone.id));
   }
 
   /** Announces lap `lap` of Space. */
@@ -66,7 +84,7 @@ export class ZoneBanner {
    */
   prepare(zoneIndex: number): void {
     const zone = ZONES[zoneIndex];
-    if (zone) this.prepareText(t(`zone.${zone.id}.name`));
+    if (zone) this.prepareText(zoneName(zone.id));
   }
 
   /** The same for lap `lap` of Space. */
@@ -75,17 +93,31 @@ export class ZoneBanner {
   }
 
   private prepareText(text: string): void {
-    if (!this.root.visible && this.label.text !== text) this.setLabel(text);
+    if (this.root.visible || this.written.has(text)) return;
+    if (this.label.text !== text) this.setLabel(text);
   }
 
   private setLabel(text: string): void {
-    fitText(this.label.setText(text), this.width - this.spec.labelPad * 2);
+    this.fit(this.label.setText(text));
+  }
+
+  private fit(label: Phaser.GameObjects.Text): Phaser.GameObjects.Text {
+    return fitText(label, this.width - this.spec.labelPad * 2);
+  }
+
+  /** Puts the label of `text` on the plate: its own when it was written ahead. */
+  private useLabel(text: string): void {
+    const label = this.written.get(text) ?? this.label;
+    if (label === this.label && label.text !== text) this.setLabel(text);
+    if (label === this.shown) return;
+    this.shown.setVisible(false);
+    this.shown = label.setVisible(true);
   }
 
   private showText(text: string): void {
     const { height } = this;
     const spec = this.spec;
-    if (this.label.text !== text) this.setLabel(text);
+    this.useLabel(text);
     this.hangTimer?.remove();
     this.scene.tweens.killTweensOf(this.root);
     this.root.setVisible(true).setY(-height);
@@ -116,4 +148,10 @@ export class ZoneBanner {
       onComplete: () => this.root.setVisible(false),
     });
   }
+}
+
+/** The zone plate of a run: zone 1 is never announced, the names of the others are written as it is made. */
+export function createZoneBanner(scene: Phaser.Scene): ZoneBanner {
+  const names = ZONES.slice(1).map((zone) => zoneName(zone.id));
+  return new ZoneBanner(scene, ZONE_BANNER, 'ui_zone_banner', names);
 }

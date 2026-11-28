@@ -29,8 +29,14 @@ export function setFrameWorkListener(next: FrameWorkListener | null): void {
  * to vsync distance and does not move with the work time. Also tells the mode when a scene is created and
  * when the page comes back from the background, so their first frames are not judged.
  */
+let stepStartMs = 0;
+
+/** The work of the frame being made so far, ms: from the start of its game step to now. */
+export function frameElapsedMs(): number {
+  return performance.now() - stepStartMs;
+}
+
 export function bindFrameWork(game: Phaser.Game): void {
-  let stepStartMs = 0;
   let frameMs = 0;
   game.events.on(Phaser.Core.Events.PRE_STEP, (time: number) => {
     frameMs = time;
