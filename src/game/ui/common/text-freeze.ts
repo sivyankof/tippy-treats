@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { TEXT_FREEZE } from '../../../data/common/text-freeze';
 import { drawGraphicsToCanvas } from '../../common/graphics-to-canvas';
 import { freezeSpecOf } from './graphics-freeze';
-import { sameLook, type Look } from './text-look';
+import { sameLook, textKey, type Look } from './text-look';
 import { RectPacker } from '../../../util/rect-packer';
 
 /** What the freezer takes over: a text, or a picture of a texture that is its own (not a cell of the shared atlas). */
@@ -21,7 +21,23 @@ interface Entry {
 }
 
 function contentOf(t: Frozen): string {
-  if (t instanceof Phaser.GameObjects.Text) return t.text;
+  if (t instanceof Phaser.GameObjects.Text) {
+    const { style } = t;
+    const metrics = style.getTextMetrics();
+    return textKey({
+      text: t.text,
+      fontFamily: style.fontFamily,
+      fontSize: style.fontSize,
+      color: String(style.color),
+      stroke: String(style.stroke),
+      strokeThickness: style.strokeThickness,
+      shadow: `${style.shadowColor}|${style.shadowOffsetX}|${style.shadowOffsetY}|${style.shadowBlur}`,
+      canvasWidth: t.canvas.width,
+      canvasHeight: t.canvas.height,
+      ascent: metrics.ascent,
+      descent: metrics.descent,
+    });
+  }
   if (t instanceof Phaser.GameObjects.Graphics) return `g${freezeSpecOf(t)?.rev ?? 0}`;
   return `${t.texture.key}|${t.frame.name}`;
 }
@@ -41,6 +57,9 @@ function lookOf(t: Frozen): Look {
     flipY: flat ? false : t.flipY,
     originX: flat ? 0 : t.originX,
     originY: flat ? 0 : t.originY,
+    scrollFactorX: t.scrollFactorX,
+    scrollFactorY: t.scrollFactorY,
+    depth: t.depth,
   };
 }
 
@@ -328,6 +347,8 @@ export class TextFreezer {
         flat ? object.scaleY / picture.res : (object.scaleY * object.height) / picture.h,
       )
       .setRotation(object.rotation)
+      .setScrollFactor(object.scrollFactorX, object.scrollFactorY)
+      .setDepth(object.depth)
       .setAlpha(object.alpha)
       .setVisible(object.visible)
       .setFlip(!flat && object.flipX, !flat && object.flipY);

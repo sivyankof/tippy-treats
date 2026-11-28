@@ -13,6 +13,41 @@ export interface Look {
   flipY: boolean;
   originX: number;
   originY: number;
+  scrollFactorX: number;
+  scrollFactorY: number;
+  depth: number;
+}
+
+/** What of a text decides how its picture looks: the words, the style and the size of the canvas it was drawn on. */
+export interface TextKeyParts {
+  text: string;
+  fontFamily: string;
+  fontSize: string | number;
+  color: string;
+  stroke: string;
+  strokeThickness: number;
+  shadow: string;
+  canvasWidth: number;
+  canvasHeight: number;
+  ascent: number;
+  descent: number;
+}
+
+/** One string for `TextKeyParts`: it differs whenever the text was drawn differently. */
+export function textKey(p: TextKeyParts): string {
+  return [
+    p.text,
+    p.fontFamily,
+    p.fontSize,
+    p.color,
+    p.stroke,
+    p.strokeThickness,
+    p.shadow,
+    p.canvasWidth,
+    p.canvasHeight,
+    p.ascent,
+    p.descent,
+  ].join('\u0001');
 }
 
 export function sameLook(a: Look, b: Look): boolean {
@@ -28,6 +63,9 @@ export function sameLook(a: Look, b: Look): boolean {
     a.flipX === b.flipX &&
     a.flipY === b.flipY &&
     a.originX === b.originX &&
-    a.originY === b.originY
+    a.originY === b.originY &&
+    a.scrollFactorX === b.scrollFactorX &&
+    a.scrollFactorY === b.scrollFactorY &&
+    a.depth === b.depth
   );
 }
