@@ -7,6 +7,7 @@ import { SPACE_ZONE_INDEX, ZONES, type ZoneId } from '../../../../data/zones/zon
 import type { RunLook } from '../../../../core/weather/run-look';
 import { flyingLap } from '../../../../core/zones/space-laps';
 import { addDynamicTexture } from '../../../app/dynamic-texture';
+import { frameElapsedMs } from '../../../fx/app/frame-clock';
 import { DEPTH } from '../../../common/depth';
 import { markPerfPart } from '../../../perf/perf-marks';
 import { collectBakeSteps } from '../../../ui/common/bake-texture';
@@ -31,7 +32,13 @@ import { haloZoneMult, zoneMixOf } from '../zones/zone-mix';
 import { weatherShareOf } from '../weather/weather-share';
 import { skyStops } from '../weather/weather-palette';
 import { gradientColorAt } from './sky-gradient';
-import { PrepQueue, prepTarget, sameTarget, type PrepTarget } from '../zones/zone-prep';
+import {
+  PrepQueue,
+  prepTarget,
+  QuietFrames,
+  sameTarget,
+  type PrepTarget,
+} from '../zones/zone-prep';
 import {
   bakeSky,
   ZoneScenery,
@@ -92,6 +99,8 @@ export class Backdrop {
   private readonly ctx: FrameCtx;
   /** The steps that bake and build what the coming change shows, a few per frame. */
   private readonly prepQueue = new PrepQueue();
+  /** Only the frames that are no busier than usual work the queue off. */
+  private readonly quiet = new QuietFrames(BACKDROP.prep.quiet);
   private prep: Prep | null = null;
   private lastNowMs: number;
   private scrollY = 0;
@@ -313,7 +322,10 @@ export class Backdrop {
       if (this.fade.previous === null) this.stills.end();
       else this.stills.update(scrollY, now);
     }
-    this.prepQueue.work(BACKDROP.prep.budgetMs, () => performance.now());
+    // Asked every frame, so it knows the usual frame also while nothing waits.
+    if (this.quiet.allow(frameElapsedMs()) && this.prepQueue.pending > 0) {
+      this.prepQueue.work(BACKDROP.prep.budgetMs, () => performance.now());
+    }
     this.counter.update(ctx.timeMs);
   }
 
@@ -392,7 +404,7 @@ export class Backdrop {
     // A zone shown later starts where the camera is now; those of the first frame are set by `update`.
     scenery.startAt(this.scrollY);
     scenery.setAlpha(this.fade.alphaOf(index));
-    scenery.update(this.ctx, this.scrollY);
+    // No update here: `update` of this very frame comes after (`follow` runs before it) and updates every live zone.
     this.sceneries.set(index, scenery);
     this.liveIndices.push(index);
   }

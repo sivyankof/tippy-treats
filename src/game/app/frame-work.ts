@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { ANIM } from '../../data/common/anim';
 import { effectsMode } from './effects-mode';
 import { FrameWorkStats } from '../fx/app/frame-work-stats';
+import { frameStartMs, markFrameStart } from '../fx/app/frame-clock';
 
 const { statsFrames, statsPercentile, statsRefreshFrames } = ANIM.fx.auto;
 
@@ -30,14 +31,13 @@ export function setFrameWorkListener(next: FrameWorkListener | null): void {
  * when the page comes back from the background, so their first frames are not judged.
  */
 export function bindFrameWork(game: Phaser.Game): void {
-  let stepStartMs = 0;
   let frameMs = 0;
   game.events.on(Phaser.Core.Events.PRE_STEP, (time: number) => {
     frameMs = time;
-    stepStartMs = performance.now();
+    markFrameStart(performance.now());
   });
   game.events.on(Phaser.Core.Events.POST_RENDER, () => {
-    const workMs = performance.now() - stepStartMs;
+    const workMs = performance.now() - frameStartMs();
     frameWorkStats.add(workMs);
     effectsMode.noteFrame(workMs, frameMs);
     listener?.(workMs, frameMs);

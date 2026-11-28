@@ -50,8 +50,8 @@ export function picturePixel(
 }
 
 /**
- * Runs `record` and returns the bakes it asked for instead of doing them, one step per
- * texture, so a caller can spread a big set of textures over several frames.
+ * Runs `record` and returns the bakes it asked for instead of doing them, two steps per
+ * texture (`bakeTexture`), so a caller can spread a big set of textures over several frames.
  */
 export function collectBakeSteps(record: () => void): BakeStep[] {
   const steps: BakeStep[] = [];
@@ -76,7 +76,9 @@ export function deferStep(step: BakeStep): void {
 
 /**
  * Draws with a hidden Graphics once and stores the result as a texture.
- * Does nothing when the key already exists (inside `collectBakeSteps` it is only recorded). Sizes are rounded up to whole pixels.
+ * Does nothing when the key already exists. Inside `collectBakeSteps` it is only recorded, as two
+ * steps: the drawing into a canvas, then the texture made from it (the upload to the video chip),
+ * so a frame that runs one of them pays about half. Sizes are rounded up to whole pixels.
  * (0, 0) of the texture is its top-left corner; use translateCanvas to move the origin.
  * `finish` may then edit the pixels of the canvas (erase a piece) before the texture is made.
  */
@@ -90,43 +92,65 @@ export function bakeTexture(
 ): void {
   if (scene.textures.exists(key)) return;
   if (sink) {
-    const steps = sink;
-    steps.push(() => {
-      const previous = sink;
-      sink = null;
-      try {
-        bakeTexture(scene, key, width, height, draw, finish);
-      } finally {
-        sink = previous;
-      }
-    });
+    let canvas: HTMLCanvasElement | null = null;
+    sink.push(
+      () => {
+        if (scene.textures.exists(key)) return;
+        // A bake the drawing asks for runs at once, not into the steps.
+        const previous = sink;
+        sink = null;
+        try {
+          canvas = drawPicture(scene, key, width, height, draw, finish);
+        } finally {
+          sink = previous;
+        }
+      },
+      () => {
+        if (canvas) storePicture(scene, key, canvas);
+        canvas = null;
+      },
+    );
     return;
   }
+  storePicture(scene, key, drawPicture(scene, key, width, height, draw, finish));
+}
+
+/** The picture of a bake in a canvas of its own. */
+function drawPicture(
+  scene: Phaser.Scene,
+  key: string,
+  width: number,
+  height: number,
+  draw: (g: Phaser.GameObjects.Graphics) => void,
+  finish?: (context: CanvasRenderingContext2D) => void,
+): HTMLCanvasElement {
   const g = scene.add.graphics().setVisible(false);
   try {
     // The picture goes into a canvas first and the texture is made from the finished canvas,
     // so the GPU gets one upload instead of an empty one and a second after the drawing.
     const w = Math.ceil(width);
     const h = Math.ceil(height);
-    let canvas: HTMLCanvasElement;
-    if (clipGuardActive()) {
-      // The probe runs `finish` itself, so the measured picture is the kept one.
-      canvas = drawProbed(g, key, w, h, draw, finish);
-    } else {
-      draw(g);
-      canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      drawGraphicsToCanvas(g, canvas, w, h);
-      // `finish` edits the finished pixels (cuts a piece out of the picture).
-      const context = finish ? canvas.getContext('2d') : null;
-      if (finish && context) finish(context);
-    }
-    // Small pictures drawn many times per frame share an atlas page (see shared-atlas.ts).
-    if (!sharedStore?.(scene, key, canvas)) scene.textures.addCanvas(key, canvas);
+    // The probe runs `finish` itself, so the measured picture is the kept one.
+    if (clipGuardActive()) return drawProbed(g, key, w, h, draw, finish);
+    draw(g);
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    drawGraphicsToCanvas(g, canvas, w, h);
+    // `finish` edits the finished pixels (cuts a piece out of the picture).
+    const context = finish ? canvas.getContext('2d') : null;
+    if (finish && context) finish(context);
+    return canvas;
   } finally {
     g.destroy();
   }
+}
+
+/** Makes the texture `key` of a drawn picture, unless another bake has made it meanwhile. */
+function storePicture(scene: Phaser.Scene, key: string, canvas: HTMLCanvasElement): void {
+  if (scene.textures.exists(key)) return;
+  // Small pictures drawn many times per frame share an atlas page (see shared-atlas.ts).
+  if (!sharedStore?.(scene, key, canvas)) scene.textures.addCanvas(key, canvas);
 }
 
 /**

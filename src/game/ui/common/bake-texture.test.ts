@@ -28,18 +28,30 @@ function fakeScene(): { scene: Phaser.Scene; keys: Set<string> } {
 }
 
 describe('collectBakeSteps', () => {
-  it('records bakes instead of doing them, one step per texture', () => {
+  it('records bakes instead of doing them, a drawing and an upload step per texture', () => {
     const { scene, keys } = fakeScene();
     const steps = collectBakeSteps(() => {
       bakeTexture(scene, 'a', 4, 4, () => undefined);
       bakeTexture(scene, 'b', 4, 4, () => undefined);
     });
-    expect(steps).toHaveLength(2);
+    expect(steps).toHaveLength(4);
     expect(keys.size).toBe(0);
     steps[0]?.();
-    expect([...keys]).toEqual(['a']);
+    expect(keys.size).toBe(0);
     steps[1]?.();
+    expect([...keys]).toEqual(['a']);
+    steps[2]?.();
+    steps[3]?.();
     expect([...keys]).toEqual(['a', 'b']);
+  });
+
+  it('skips the recorded steps of a texture someone else baked meanwhile', () => {
+    const { scene, keys } = fakeScene();
+    const steps = collectBakeSteps(() => bakeTexture(scene, 'a', 4, 4, () => undefined));
+    steps[0]?.();
+    bakeTexture(scene, 'a', 4, 4, () => undefined);
+    expect(() => steps[1]?.()).not.toThrow();
+    expect([...keys]).toEqual(['a']);
   });
 
   it('bakes at once outside a collection and skips textures that exist', () => {
