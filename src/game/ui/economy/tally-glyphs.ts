@@ -1,7 +1,7 @@
 import type * as Phaser from 'phaser';
 import { PALETTE } from '../../../data/common/palette';
 import { TREASURE } from '../../../data/economy/treasure-anim';
-import { getLang, setLang, type Lang } from '../../../i18n';
+import { forBothLangs } from '../../../i18n';
 import { outlinedGlyphStyle, prepareGlyphs, type GlyphStyle } from '../common/glyph-text';
 import { numberGlyphTexts } from '../common/number-glyphs';
 
@@ -11,14 +11,9 @@ export const TALLY_GLYPH_STYLE: GlyphStyle = outlinedGlyphStyle(
   PALETTE.textLight,
 );
 
-const BOTH_LANGS: readonly Lang[] = ['ru', 'en'];
-
 /** Bakes the digits of the counters in both languages (for the art sheet). */
 export function bakeTallyGlyphs(scene: Phaser.Scene): void {
-  const lang = getLang();
-  for (const l of BOTH_LANGS) {
-    setLang(l);
+  forBothLangs(() => {
     prepareGlyphs(scene, TALLY_GLYPH_STYLE, numberGlyphTexts());
-  }
-  setLang(lang);
+  });
 }
