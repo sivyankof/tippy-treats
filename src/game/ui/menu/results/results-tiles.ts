@@ -34,20 +34,31 @@ export function createScoreTile(scene: Phaser.Scene, result: RunResult, width: n
   );
 }
 
-/** The tiles side by side, centred on the row. */
+/**
+ * The tiles side by side, centred on the row. The plates of the flat tiles (all of one picture) are
+ * lifted out and drawn together before the flat tiles' contents, so they are one draw call, not one each.
+ */
 export function createTileRow(
   scene: Phaser.Scene,
   tiles: readonly StatTile[],
   width: number,
 ): Phaser.GameObjects.Container {
   const row = scene.add.container(0, 0);
+  const lifted: Phaser.GameObjects.GameObject[] = [];
+  const flat: StatTile[] = [];
   tiles.forEach((tile, i) => {
     tile.setX(
       -(width * tiles.length + cfg.gap * (tiles.length - 1)) / 2 +
         width / 2 +
         i * (width + cfg.gap),
     );
-    row.add(tile);
+    if (tile.input) {
+      row.add(tile);
+      return;
+    }
+    flat.push(tile);
+    lifted.push(tile.plate.setX(tile.x));
   });
+  row.add([...lifted, ...flat]);
   return row;
 }

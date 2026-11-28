@@ -7,8 +7,10 @@ export const TEXT_FREEZE = {
   settleMs: 400,
   /** Time between two looks at the texts of the screen while it waits to settle, ms. */
   scanMs: 100,
-  /** The screen is frozen at the latest this long after the first look, with the texts that have settled, ms. */
+  /** The texts waiting to be frozen are frozen at the latest this long after they were first seen, with the texts that have settled, ms. */
   maxWaitMs: 3000,
+  /** Most times a screen is frozen (again), so texts that never settle cannot make sheets for ever. */
+  maxFreezes: 6,
   /** Width of the sheet, px. */
   sheetWidth: 2048,
   /** Tallest the sheet may grow, px; texts that do not fit stay as they are. */

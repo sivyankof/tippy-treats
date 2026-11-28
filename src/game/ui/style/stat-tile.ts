@@ -5,7 +5,7 @@ import { attachPressFeedback, type PressFeedback } from '../common/button';
 import { bakeTexture } from '../common/bake-texture';
 import { createOutlinedText } from '../common/outlined-text';
 import { fitText, onFontRefresh } from '../menu/widgets/fit-text';
-import { createPlate, faceOffsetY } from './volume';
+import { createPlate, faceOffsetY, type VolumePlate } from './volume';
 
 const cfg = MENU.style.tile;
 
@@ -53,6 +53,8 @@ export interface StatTileOptions {
  * that turns ▲ while what it opened is open (`setOpen`). (0, 0) is the centre of the tile body.
  */
 export class StatTile extends Phaser.GameObjects.Container {
+  /** The plate under the content; a row may lift it out to draw the plates of its tiles together. */
+  readonly plate: VolumePlate;
   readonly value: Phaser.GameObjects.Text;
   private readonly label: Phaser.GameObjects.Text;
   private readonly mark: Phaser.GameObjects.Image | null = null;
@@ -64,7 +66,7 @@ export class StatTile extends Phaser.GameObjects.Container {
     super(scene, 0, 0);
     const { width, height, onTap } = options;
     const button = onTap !== undefined;
-    const plate = createPlate(
+    const plate = (this.plate = createPlate(
       scene,
       button ? 'tileButton' : 'tile',
       0,
@@ -72,7 +74,7 @@ export class StatTile extends Phaser.GameObjects.Container {
       width,
       height,
       button ? { fill: cfg.buttonFill, rim: cfg.buttonRim } : { fill: cfg.fill },
-    );
+    ));
     // A button tile's face is lifted by its step; its content goes up with it.
     const lift = button ? faceOffsetY('tileButton') : 0;
     this.room = width - options.padX * 2;

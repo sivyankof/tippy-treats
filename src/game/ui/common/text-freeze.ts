@@ -56,33 +56,46 @@ let sheetSerial = 0;
 export class TextFreezer {
   private readonly entries = new Map<Phaser.GameObjects.Text, Entry>();
   private lastScanMs = -Infinity;
-  private firstScanMs: number | null = null;
-  private frozen = false;
+  /** When the texts now waiting to be frozen were first seen, ms; null while none wait. */
+  private waitingSinceMs: number | null = null;
+  private freezes = 0;
   private sheetKey: string | null = null;
 
   constructor(private readonly scene: Phaser.Scene) {}
 
+  /** Some text is drawn from the sheet now. */
+  get frozen(): boolean {
+    return this.sheetKey !== null;
+  }
+
   update(nowMs: number): void {
-    if (this.frozen) {
-      this.follow();
+    if (this.sheetKey) this.follow();
+    if (nowMs - this.lastScanMs < TEXT_FREEZE.scanMs || this.freezes >= TEXT_FREEZE.maxFreezes)
+      return;
+    this.lastScanMs = nowMs;
+    this.scan(nowMs);
+    const waiting = [...this.entries.values()].filter((e) => !e.image);
+    if (waiting.length === 0) {
+      this.waitingSinceMs = null;
       return;
     }
-    if (nowMs - this.lastScanMs < TEXT_FREEZE.scanMs) return;
-    this.lastScanMs = nowMs;
-    this.firstScanMs ??= nowMs;
-    this.scan(nowMs);
-    const settled = [...this.entries.values()].filter(
-      (e) => nowMs - e.since >= TEXT_FREEZE.settleMs,
-    );
-    const allSettled = settled.length === this.entries.size;
-    const waitedLong = nowMs - this.firstScanMs >= TEXT_FREEZE.maxWaitMs;
-    if (settled.length > 0 && (allSettled || waitedLong)) this.freeze(settled);
+    this.waitingSinceMs ??= nowMs;
+    const settled = waiting.filter((e) => nowMs - e.since >= TEXT_FREEZE.settleMs);
+    const waitedLong = nowMs - this.waitingSinceMs >= TEXT_FREEZE.maxWaitMs;
+    if (settled.length > 0 && (settled.length === waiting.length || waitedLong)) {
+      this.freeze(settled);
+      this.waitingSinceMs = null;
+    }
   }
 
   /** Gives every text back and frees the sheet. */
   destroy(): void {
     for (const entry of this.entries.values()) this.thaw(entry);
     this.entries.clear();
+    this.dropSheet();
+  }
+
+  private dropSheet(): void {
     if (this.sheetKey && this.scene.textures.exists(this.sheetKey)) {
       this.scene.textures.remove(this.sheetKey);
     }
@@ -97,30 +110,48 @@ export class TextFreezer {
         if (object instanceof Phaser.GameObjects.Container) visit(object.list);
         else if (object instanceof Phaser.GameObjects.Text && freezable(object)) {
           seen.add(object);
-          const look = lookOf(object);
           const entry = this.entries.get(object);
           if (!entry) {
-            this.entries.set(object, { text: object, look, since: nowMs, image: null, filter: 0 });
-          } else if (!sameLook(entry.look, look)) {
-            entry.look = look;
-            entry.since = nowMs;
+            this.entries.set(object, {
+              text: object,
+              look: lookOf(object),
+              since: nowMs,
+              image: null,
+              filter: 0,
+            });
+          } else if (!entry.image) {
+            const look = lookOf(object);
+            if (!sameLook(entry.look, look)) {
+              entry.look = look;
+              entry.since = nowMs;
+            }
           }
         }
       }
     };
     visit(this.scene.children.list);
-    for (const text of [...this.entries.keys()]) if (!seen.has(text)) this.entries.delete(text);
+    for (const [text, entry] of [...this.entries]) {
+      if (seen.has(text)) continue;
+      entry.image?.destroy();
+      this.entries.delete(text);
+    }
   }
 
+  /** Puts `chosen` and every text frozen before on a new sheet; the old sheet goes. */
   private freeze(chosen: readonly Entry[]): void {
+    const all = [...this.entries.values()].filter((e) => e.image || chosen.includes(e));
+    for (const entry of all) this.thaw(entry);
+    this.dropSheet();
+    this.freezes++;
     const { sheetWidth, sheetMaxHeight, gap, shelfStep } = TEXT_FREEZE;
     const packer = new ShelfPacker(sheetWidth, sheetMaxHeight, shelfStep);
     const placed: Array<{ entry: Entry; x: number; y: number; w: number; h: number }> = [];
-    for (const entry of chosen) {
+    for (const entry of all) {
       const canvas = entry.text.canvas;
       const box = packer.alloc(canvas.width + gap * 2, canvas.height + gap * 2);
-      if (box)
+      if (box) {
         placed.push({ entry, x: box.x + gap, y: box.y + gap, w: canvas.width, h: canvas.height });
+      }
     }
     if (placed.length === 0) return;
     const sheet = document.createElement('canvas');
@@ -144,9 +175,6 @@ export class TextFreezer {
       text.cameraFilter = ~0;
       this.mirror(entry);
     });
-    // The texts that were not frozen are not watched any more.
-    for (const [text, entry] of [...this.entries]) if (!entry.image) this.entries.delete(text);
-    this.frozen = true;
   }
 
   /** Puts `image` right after `text` in the list the text is in. */
@@ -159,8 +187,9 @@ export class TextFreezer {
   /** Every frame: an image follows its text; a text that changed words, or was destroyed, is let go. */
   private follow(): void {
     for (const [text, entry] of [...this.entries]) {
+      if (!entry.image) continue;
       if (!text.active || !text.scene) {
-        entry.image?.destroy();
+        entry.image.destroy();
         this.entries.delete(text);
       } else if (text.text !== entry.look.text) {
         this.thaw(entry);
