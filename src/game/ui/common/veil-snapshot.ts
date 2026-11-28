@@ -20,6 +20,9 @@ const BELOW = 1;
  */
 const SNAPSHOT_CAMERA_ID = 1 << 30;
 
+/** The `cameraFilter` of an object hidden from every camera (what the freezer gives its originals). */
+const ALL_CAMERAS = ~0;
+
 /** Whether a game object draws something (zones and other invisible helpers are left as they are). */
 function isDrawable(object: Phaser.GameObjects.GameObject): object is Drawable {
   const candidate = object as Partial<Drawable> & { renderWebGL?: unknown };
@@ -103,8 +106,9 @@ class VeilSnapshot {
     // Read-only in the typings only: Phaser itself writes the id of every camera.
     (picture.camera as { id: number }).id = SNAPSHOT_CAMERA_ID;
     picture.clear();
-    // A top-level object is drawn without the camera test: one the freezer stands in for stays out.
-    picture.draw(replaced.filter((object) => object.cameraFilter === 0));
+    // A top-level object is drawn without the camera test: one the freezer stands in for (hidden from
+    // every camera) stays out.
+    picture.draw(replaced.filter((object) => object.cameraFilter !== ALL_CAMERAS));
     picture.render();
     this.image = this.scene.add
       .image(0, 0, this.key)
