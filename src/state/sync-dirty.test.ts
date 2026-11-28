@@ -141,6 +141,8 @@ const KEEPS_CLEAN: Record<string, Case | 'private'> = {
   // Changes that are not the progress.
   load: { act: (s) => s.load() },
   flush: { act: (s) => s.flush() },
+  lendSave: { act: (s) => s.lendSave(s.data) },
+  returnSave: { act: (s) => s.returnSave() },
   beginSession: { act: (s) => s.beginSession() },
   noteInterstitialShown: { act: (s) => s.noteInterstitialShown() },
   noteRemoveAdsOffered: { act: (s) => s.noteRemoveAdsOffered() },

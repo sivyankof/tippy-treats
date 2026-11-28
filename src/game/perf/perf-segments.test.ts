@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { zoneIndexOf } from '../../core/zones/zones';
-import { PERF_SEGMENTS, PERF_TRANSITION, type PerfSegmentDef } from '../../data/debug/perf';
+import {
+  PERF_BUDGET,
+  PERF_MENU,
+  PERF_SEGMENTS,
+  PERF_TRANSITION,
+  type PerfSegmentDef,
+} from '../../data/debug/perf';
 
 describe('transition segments', () => {
   const transitions: PerfSegmentDef[] = PERF_SEGMENTS.filter((segment) =>
@@ -21,6 +27,33 @@ describe('transition segments', () => {
       expect(segment.start).toBe(boundary - PERF_TRANSITION.layersBefore);
       expect(zoneIndexOf(segment.start + 1)).toBe(zoneIndexOf(boundary));
       expect(segment.endAfterFade).toBe(true);
+    }
+  });
+});
+
+describe('menu segments', () => {
+  const all: readonly PerfSegmentDef[] = PERF_SEGMENTS;
+  const menus = all.filter((segment) => segment.menu);
+
+  it('come last, one per screen state, in the menu class', () => {
+    expect(menus.map((segment) => segment.id)).toEqual([
+      'home',
+      'home-settings',
+      'home-journal',
+      'shop',
+      'collection',
+    ]);
+    expect(PERF_SEGMENTS.slice(-menus.length)).toEqual(menus);
+    for (const segment of menus) expect(segment.drawClass).toBe('menu');
+  });
+
+  it('give a window time to settle after the screen, and hold every screen to a draw limit', () => {
+    for (const segment of menus) {
+      const settle =
+        PERF_MENU.screenSettleMs + (segment.menu?.window ? PERF_MENU.windowSettleMs : 0);
+      expect(segment.warmupMs).toBe(settle);
+      expect(segment.drawsMax).toBeGreaterThan(0);
+      expect(segment.drawsMax).toBeLessThanOrEqual(PERF_BUDGET.drawCalls.menu);
     }
   });
 });

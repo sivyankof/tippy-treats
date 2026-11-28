@@ -196,6 +196,12 @@ describe('budget', () => {
     expect(budgetOver(stats({ drawCallsMean: null })).draws).toBe(false);
   });
 
+  it('holds a segment to its own draw limit when it has one', () => {
+    expect(budgetOver(stats({ id: 'home', drawCallsMean: 70 })).draws).toBe(false);
+    expect(budgetOver(stats({ id: 'home', drawCallsMean: 80 })).draws).toBe(true);
+    expect(budgetOver(stats({ id: 'shop', drawCallsMean: 130 })).draws).toBe(false);
+  });
+
   it('marks the values over and the row', () => {
     const lines = formatTable([stats({ meanMs: 9, worstMs: 60, intervalMeanMs: 20 })], 1).split(
       '\n',

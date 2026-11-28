@@ -4,6 +4,7 @@ import { MENU } from '../../../data/common/menu-layout';
 import { PALETTE } from '../../../data/common/palette';
 import { windowDuck } from '../../audio/music-cues';
 import { createDimOverlay } from '../common/dim-overlay';
+import { holdVeilSnapshot } from '../common/veil-snapshot';
 import { safeFrame } from '../common/safe-frame';
 import { createIconButton } from '../menu/widgets/icon-button';
 import { openPopup } from '../common/transition';
@@ -77,12 +78,15 @@ export class PopupWindow {
   /** Every open window turns the music down until it is gone (nested windows count). */
   private readonly releaseDuck = windowDuck.hold();
   private readonly releaseBack: () => void;
+  /** The screen under the veil stands as one picture until the window is gone (or closing, when the veil goes too). */
+  private readonly releaseSnapshot: () => void;
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly options: PopupOptions,
   ) {
     const { width, height } = scene.scale.gameSize;
+    this.releaseSnapshot = holdVeilSnapshot(scene);
     const closable = options.closable ?? true;
     const back = options.back ?? (closable ? 'close' : 'hold');
     this.releaseBack =
@@ -162,7 +166,10 @@ export class PopupWindow {
     this.closing = true;
     this.dim.disableInteractive();
     const keep = this.options.veil?.out === 'keep';
-    if (!keep) this.scene.tweens.add({ targets: this.dim, alpha: 0, duration: cfg.closeMs });
+    if (!keep) {
+      this.scene.tweens.add({ targets: this.dim, alpha: 0, duration: cfg.closeMs });
+      this.releaseSnapshot();
+    }
     this.scene.tweens.add({
       targets: this.root,
       scale: cfg.closeScale,
@@ -184,6 +191,7 @@ export class PopupWindow {
     this.gone = true;
     this.releaseDuck();
     this.releaseBack();
+    this.releaseSnapshot();
     this.scene.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
     this.scene.tweens.killTweensOf([this.dim, this.root]);

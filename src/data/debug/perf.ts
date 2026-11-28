@@ -29,7 +29,13 @@ export type PerfTrigger =
 export type PerfStartOn = 'ready' | 'miss' | 'results';
 
 /** Which draw call limit of `PERF.budget` a segment is held to. */
-export type PerfDrawClass = 'light' | 'heavy';
+export type PerfDrawClass = 'light' | 'heavy' | 'menu';
+
+/** A menu screen of the benchmark and the window opened over it (Home only), if any. */
+export interface PerfMenuSpec {
+  screen: 'home' | 'shop' | 'collection';
+  window?: 'settings' | 'journal';
+}
 
 export interface PerfSegmentDef {
   id: string;
@@ -58,6 +64,10 @@ export interface PerfSegmentDef {
   endOnResults?: boolean;
   /** The window closes `PERF.transition.tailMs` after the cross-fade of the zone change has ended (the transition segments). */
   endAfterFade?: boolean;
+  /** A menu segment: this screen (with this window over it) is shown instead of a run; `start`, `team`, `level` and `driver` do not apply. */
+  menu?: PerfMenuSpec;
+  /** Draw calls per frame this segment is held to instead of the limit of its class. */
+  drawsMax?: number;
   /** Worst frame work time this segment is held to instead of `PERF_BUDGET.workWorstMs`, ms. */
   workWorstMs?: number;
 }
@@ -90,6 +100,42 @@ function transitionSegment<B extends number>(boundary: B) {
     startOn: 'ready',
     endAfterFade: true,
     workWorstMs: PERF_TRANSITION.workWorstMs,
+  } as const satisfies PerfSegmentDef;
+}
+
+/** The menu segments: timing and the fixed save they show (lent to the game for the benchmark, never written). */
+export const PERF_MENU = {
+  /** The screen has opened and settles (its slide-in, the first frames) this long before anything else happens. */
+  screenSettleMs: 3000,
+  /** A window opened over Home settles this long before the window of measurement opens. */
+  windowSettleMs: 2000,
+  /** Length of the measured window. */
+  measureMs: 8000,
+  /** The save the menu segments show: a player a few levels in with three creatures on the team. */
+  fixture: {
+    bakerLevel: 6,
+    runs: 12,
+    coins: 1200,
+    berries: 5,
+    team: ['honey', 'frosty', 'sprinkle'] as readonly CreatureId[],
+    creatureLevel: 2,
+  },
+} as const;
+
+/** One menu segment: the screen (and window) settles for `warmupMs`, then the window of `PERF_MENU.measureMs` is measured. */
+function menuSegment<I extends string, D extends number>(id: I, menu: PerfMenuSpec, drawsMax: D) {
+  return {
+    id,
+    drawClass: 'menu',
+    start: 0,
+    team: NO_TEAM,
+    level: 1,
+    driver: { kind: 'idle' },
+    menu,
+    drawsMax,
+    warmupMs: PERF_MENU.screenSettleMs + (menu.window ? PERF_MENU.windowSettleMs : 0),
+    measureMs: PERF_MENU.measureMs,
+    startOn: 'ready',
   } as const satisfies PerfSegmentDef;
 }
 
@@ -275,6 +321,11 @@ export const PERF_SEGMENTS = [
   transitionSegment(60),
   transitionSegment(80),
   transitionSegment(100),
+  menuSegment('home', { screen: 'home' }, 75),
+  menuSegment('home-settings', { screen: 'home', window: 'settings' }, 70),
+  menuSegment('home-journal', { screen: 'home', window: 'journal' }, 50),
+  menuSegment('shop', { screen: 'shop' }, 135),
+  menuSegment('collection', { screen: 'collection' }, 120),
 ] as const satisfies readonly PerfSegmentDef[];
 
 export type PerfSegmentId = (typeof PERF_SEGMENTS)[number]['id'];
@@ -283,10 +334,15 @@ export function isPerfSegmentId(value: string): value is PerfSegmentId {
   return PERF_SEGMENTS.some((segment) => segment.id === value);
 }
 
+/** Draw calls per frame a menu segment is held to on average (docs/08, section 13). */
+const MENU_DRAWS_MAX = 135;
+
 /** The frame budget a segment is compared with (provisional numbers; one place to change them). */
 export const PERF_BUDGET = {
   /** Draw calls per frame on average, by the class of the segment. */
-  drawCalls: { light: 40, heavy: 60 } as Readonly<Record<PerfDrawClass, number>>,
+  drawCalls: { light: 40, heavy: 60, menu: MENU_DRAWS_MAX } as Readonly<
+    Record<PerfDrawClass, number>
+  >,
   /** Mean frame work time, ms. */
   workMeanMs: 8,
   /** Worst frame work time, ms (a segment may hold itself to less: `PerfSegmentDef.workWorstMs`). */

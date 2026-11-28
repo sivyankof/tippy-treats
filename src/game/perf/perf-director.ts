@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import type { EffectLevel } from '../../data/app/effect-levels';
-import { PERF, PERF_TRANSITION, type PerfSegmentDef } from '../../data/debug/perf';
+import { PERF, PERF_MENU, PERF_TRANSITION, type PerfSegmentDef } from '../../data/debug/perf';
 import { services } from '../../services';
 import { setFrameWorkListener } from '../app/frame-work';
 import { capRenderDensity } from '../app/render-density';
@@ -9,11 +9,13 @@ import { webglRendererOf, type WebGLRenderer } from '../app/webgl-renderer';
 import { chooseRunLook } from '../weather/run-look-choice';
 import { CLASSIC_RUN } from '../run/run-request';
 import type { GameScene } from '../scenes/game-scene';
-import { launchRun, resultsShown, SCENES } from '../app/scene-keys';
+import { launchRun, openScreen, resultsShown, SCENES, startRunFrom } from '../app/scene-keys';
+import { gameState } from '../../state';
 import { countDrawCalls } from './draw-calls';
 import { MissDriver } from './perf-drivers';
 import { PerfOverlay } from './perf-overlay';
-import { currentSegment, endPerfSession, perfSession } from './perf-session';
+import { currentSegment, endPerfSession, perfSession, runsExpected } from './perf-session';
+import { menuSceneKey, openMenuWindow, perfFixtureSave } from './perf-menus';
 import { hidePartsWhileDrawing } from './perf-parts';
 import {
   budgetVerdict,
@@ -91,6 +93,9 @@ class PerfDirector {
   /** A transition segment: the window has seen the zone cross-fade, and when it ended (`null`: not yet). */
   private sawFade = false;
   private fadeEndMs: number | null = null;
+  /** A menu segment: its screen has been asked for, and when its window opens (`null`: none or already open). */
+  private menuAsked = false;
+  private menuWindowAtMs: number | null = null;
 
   constructor(private readonly game: Phaser.Game) {
     const params = perfSession()?.params;
@@ -157,19 +162,22 @@ class PerfDirector {
     const session = perfSession();
     if (this.finished || !def || !session) return;
     if (this.phase === 'launch') {
-      if (session.runsStarted === session.index + 1 && this.runReady()) this.runIsReady(def, nowMs);
+      if (def.menu) this.menuLaunch(def, nowMs);
+      else if (session.runsStarted === runsExpected(session) && this.runReady())
+        this.runIsReady(def, nowMs);
       else if (nowMs - this.phaseStartMs > PERF.readyTimeoutMs)
         this.endSegment(nowMs, TIMEOUT_NOTE);
       return;
     }
     this.poke(def, nowMs);
+    if (def.menu) this.openMenuWindowWhenDue(def, nowMs);
     if (this.phase === 'warmup') {
       if (session.params.still) this.watchStill(def, nowMs);
       else this.warmUp(def, nowMs);
       return;
     }
     const total = this.drawTotal?.() ?? null;
-    const fading = this.gameScene.perfProbe()?.zoneFading ?? false;
+    const fading = def.menu ? false : (this.gameScene.perfProbe()?.zoneFading ?? false);
     this.samples.add(workMs, total === null ? null : total - this.lastDrawTotal, nowMs, fading);
     if (total !== null) this.lastDrawTotal = total;
     if (def.endAfterFade && this.fadeOver(fading, nowMs)) this.endSegment(nowMs, '');
@@ -190,6 +198,47 @@ class PerfDirector {
     if (!this.sawFade) return false;
     this.fadeEndMs ??= nowMs;
     return nowMs - this.fadeEndMs >= PERF_TRANSITION.tailMs;
+  }
+
+  /** The menu screen that is on show now, if one is. */
+  private activeScreen(): Phaser.Scene | null {
+    const keys: readonly string[] = [SCENES.game, SCENES.home, SCENES.shop, SCENES.collection];
+    return this.game.scene.getScenes(true).find((scene) => keys.includes(scene.scene.key)) ?? null;
+  }
+
+  /**
+   * A menu segment: the fixed save is lent (first time only), the screen is opened over whatever is
+   * on show, and when it is up the warm-up begins.
+   */
+  private menuLaunch(def: PerfSegmentDef, nowMs: number): void {
+    const menu = def.menu;
+    if (!menu) return;
+    const key = menuSceneKey(menu);
+    if (!this.menuAsked) {
+      const from = this.activeScreen();
+      if (from) {
+        gameState.lendSave(perfFixtureSave(gameState.data));
+        this.menuAsked = true;
+        openScreen(from, key);
+      }
+    } else if (this.game.scene.isActive(key)) {
+      this.phase = 'warmup';
+      this.phaseStartMs = nowMs;
+      this.readyMs = nowMs;
+      this.nextPokeMs = nowMs;
+      this.armAtMs = null;
+      this.opensAtMs = nowMs + def.warmupMs;
+      this.menuWindowAtMs = menu.window ? nowMs + PERF_MENU.screenSettleMs : null;
+      return;
+    }
+    if (nowMs - this.phaseStartMs > PERF.readyTimeoutMs) this.endSegment(nowMs, TIMEOUT_NOTE);
+  }
+
+  /** A menu segment with a window: opens it over its screen once the screen has settled. */
+  private openMenuWindowWhenDue(def: PerfSegmentDef, nowMs: number): void {
+    if (!def.menu || this.menuWindowAtMs === null || nowMs < this.menuWindowAtMs) return;
+    this.menuWindowAtMs = null;
+    openMenuWindow(this.game.scene.getScene(menuSceneKey(def.menu)), def.menu);
   }
 
   /** The run of this segment exists, its camera is up and the layers are flying. */
@@ -290,10 +339,16 @@ class PerfDirector {
     session.index++;
     this.phase = 'launch';
     this.phaseStartMs = nowMs;
+    this.menuAsked = false;
+    this.menuWindowAtMs = null;
     this.showLabel();
+    // A menu segment opens its screen over whatever is on show, when its launch phase begins.
+    if (currentSegment()?.menu) return;
     // The results screen of the last segment goes away with the run that made it.
     if (this.game.scene.isActive(SCENES.results)) this.game.scene.stop(SCENES.results);
-    launchRun(this.gameScene, CLASSIC_RUN);
+    const screen = this.activeScreen();
+    if (screen && screen.scene.key !== SCENES.game) startRunFrom(screen, CLASSIC_RUN);
+    else launchRun(this.gameScene, CLASSIC_RUN);
   }
 
   private finish(): void {
@@ -304,6 +359,7 @@ class PerfDirector {
     const fx = perfSession()?.params.fx ?? 'full';
     const header = `${this.header(fx)} ${formatAtlas(atlasPeak())}`;
     endPerfSession();
+    gameState.returnSave();
     const atlas = atlasPeak();
     const verdict = budgetVerdict(this.rows, this.automated);
     const budget = atlasOk(atlas) ? verdict : { ok: false, over: [...verdict.over, 'atlas'] };
