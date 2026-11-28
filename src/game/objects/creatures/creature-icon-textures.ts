@@ -9,6 +9,8 @@ import { iconPlacement } from './creature-icon-fit';
 import { LayerView } from '../tower/layer-view';
 import { devWarn } from '../../common/dev-warn';
 import { addDynamicTexture } from '../../app/dynamic-texture';
+import { readDynamicTexture } from '../../app/read-dynamic-texture';
+import { addSharedPicture } from '../../ui/common/shared-atlas';
 
 /** Width of the layer a creature's icon is drawn from. */
 export function iconLayerWidth(id: CreatureId): number {
@@ -62,7 +64,27 @@ function bakeIcon(scene: Phaser.Scene, view: LayerView, id: CreatureId, grown = 
   const icon = addDynamicTexture(scene.textures, key, size, size);
   if (!icon) throw new Error(`creature icon: no texture for ${id}`);
   drawIcon(icon, view, id, grown);
+  if (!grown && moveToAtlas(scene, icon, key)) return;
   watchContext(scene, key);
+}
+
+/**
+ * Puts the finished icon on the shared atlas under the same key, so a screen that shows it keeps one
+ * texture for the whole frame. The pixels are read back from the GPU here, at load; the atlas keeps
+ * them for a lost context, so the icon needs no redraw. False when they cannot be read (the icon stays
+ * a dynamic texture). When the atlas has no room the pixels become a texture of their own.
+ */
+function moveToAtlas(
+  scene: Phaser.Scene,
+  icon: Phaser.Textures.DynamicTexture,
+  key: string,
+): boolean {
+  const pixels = readDynamicTexture(scene.sys.game.renderer, icon);
+  if (!pixels) return false;
+  scene.textures.remove(key);
+  const { size } = CREATURE_ICON;
+  if (!addSharedPicture(scene, key, pixels, size, size)) scene.textures.addCanvas(key, pixels);
+  return true;
 }
 
 function drawIcon(
