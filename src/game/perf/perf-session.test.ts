@@ -27,16 +27,15 @@ describe('perf session', () => {
   it('counts the runs of the segments played so far, not the menu screens', () => {
     const session = beginPerfSession({
       fx: 'full',
-      only: ['calm', 'home', 'shop', 'edge'],
+      only: ['calm', 'edge', 'home', 'shop'],
       still: null,
     });
-    const expected = (): number => {
+    const expected = [0, 1, 2, 3].map((index) => {
+      session.index = index;
       return runsExpected(session);
-    };
-    expect([0, 1, 2, 3].map((index) => ((session.index = index), expected()))).toEqual([
-      1, 1, 1, 2,
-    ]);
-    session.index = 1;
+    });
+    expect(expected).toEqual([1, 2, 2, 2]);
+    session.index = 2;
     perfRunSetup(CLASSIC_RUN);
     expect(session.runsStarted).toBe(0);
     session.index = 0;

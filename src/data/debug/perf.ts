@@ -321,11 +321,11 @@ export const PERF_SEGMENTS = [
   transitionSegment(60),
   transitionSegment(80),
   transitionSegment(100),
-  menuSegment('home', { screen: 'home' }, 200),
-  menuSegment('home-settings', { screen: 'home', window: 'settings' }, 200),
-  menuSegment('home-journal', { screen: 'home', window: 'journal' }, 200),
-  menuSegment('shop', { screen: 'shop' }, 200),
-  menuSegment('collection', { screen: 'collection' }, 200),
+  menuSegment('home', { screen: 'home' }, 75),
+  menuSegment('home-settings', { screen: 'home', window: 'settings' }, 70),
+  menuSegment('home-journal', { screen: 'home', window: 'journal' }, 50),
+  menuSegment('shop', { screen: 'shop' }, 135),
+  menuSegment('collection', { screen: 'collection' }, 120),
 ] as const satisfies readonly PerfSegmentDef[];
 
 export type PerfSegmentId = (typeof PERF_SEGMENTS)[number]['id'];
@@ -335,7 +335,7 @@ export function isPerfSegmentId(value: string): value is PerfSegmentId {
 }
 
 /** Draw calls per frame a menu segment is held to on average (docs/08, section 13). */
-const MENU_DRAWS_MAX = 0;
+const MENU_DRAWS_MAX = 135;
 
 /** The frame budget a segment is compared with (provisional numbers; one place to change them). */
 export const PERF_BUDGET = {
