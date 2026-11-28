@@ -21,6 +21,11 @@ export const SHARED_ATLAS = {
   /** A picture larger than this on either side keeps a texture of its own. */
   maxSide: 1024,
   /**
+   * After a picture leaves a page, the free places of the page are worked out again a few pictures
+   * per frame (`RectPacker.tidy`), so the frame that bakes the next picture does not pay for all of them.
+   */
+  tidyCellsPerFrame: 24,
+  /**
    * Texture keys starting with one of these go to the atlas. The far backdrop pictures `bd_mountains` (768 x 540) and
    * `bd_planet_*` (440 x 440) are left out on purpose: together they needed one tall band (544 px, 13% of the page
    * height) the page ran out of at the peak; each costs one more draw call in its zone and nothing else.

@@ -120,6 +120,48 @@ describe('RectPacker', () => {
   });
 });
 
+describe('RectPacker tidy', () => {
+  /** The same random run on two packers: one tidies a few boxes at a time between the steps. */
+  function run(tidyEach: number | null): { x: number; y: number }[] {
+    const p = new RectPacker(512, 512);
+    let seed = 11;
+    const next = (n: number): number => (seed = (seed * 48271) % 2147483647) % n;
+    const live: { x: number; y: number }[] = [];
+    const spots: { x: number; y: number }[] = [];
+    for (let step = 0; step < 300; step++) {
+      if (live.length > 0 && next(3) === 0) p.free(live.splice(next(live.length), 1)[0]!);
+      if (tidyEach !== null) while (!p.tidy(tidyEach));
+      const box = p.alloc(10 + next(120), 10 + next(60));
+      if (box) {
+        live.push(box);
+        spots.push(box);
+      }
+    }
+    return spots;
+  }
+
+  it('hands out the same places whether it tidies in small steps or at once', () => {
+    expect(run(3)).toEqual(run(100000));
+  });
+
+  it('carves in a box handed out while it is halfway, and starts again after a free', () => {
+    const p = new RectPacker(90, 90);
+    const a = p.alloc(30, 30)!;
+    p.alloc(30, 30);
+    p.alloc(30, 30);
+    p.free(a);
+    expect(p.tidy(1)).toBe(false);
+    const d = p.alloc(20, 20)!;
+    expect(d).toEqual({ x: 0, y: 0 });
+    while (!p.tidy(1));
+    // The tidied list knows the box handed out halfway: a full-width box goes below the first row.
+    expect(p.alloc(90, 30)).toEqual({ x: 0, y: 30 });
+    p.free(d);
+    expect(p.tidy(1)).toBe(false);
+    expect(p.tidy(100)).toBe(true);
+  });
+});
+
 describe('tallestFirst', () => {
   it('puts the tallest first and keeps the order of equals', () => {
     const items = [

@@ -118,12 +118,20 @@ function watchContext(scene: Phaser.Scene, pages: Page[]): void {
   });
 }
 
+/** Every frame the pages go on working out their free places after pictures left them (`RectPacker.tidy`). */
+function tidyEachFrame(scene: Phaser.Scene, pages: readonly Page[]): void {
+  scene.sys.game.events.on(Phaser.Core.Events.POST_STEP, () => {
+    for (const page of pages) page.packer.tidy(SHARED_ATLAS.tidyCellsPerFrame);
+  });
+}
+
 function openPage(scene: Phaser.Scene, pages: Page[]): Page {
   const renderer = scene.sys.game.renderer;
   const manager = scene.sys.textures;
   if (!watched.has(manager)) {
     watched.add(manager);
     watchContext(scene, pages);
+    tidyEachFrame(scene, pages);
   }
   const height = (pageHeight ??= firstPageHeight(renderer));
   if (height > SHARED_ATLAS.fallbackPageHeight) {

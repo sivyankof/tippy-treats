@@ -24,14 +24,17 @@ function overlaps(a: Rect, b: Rect): boolean {
  * a list of rectangles that may overlap. A box goes to the topmost, then leftmost free rectangle
  * it fits, so a gap left by a freed box is filled before the used height grows, and boxes of any
  * height stack in the room beside taller ones. A freed box joins a free neighbour of the same
- * height or width. The free list is made maximal again from the boxes in place only when a box
- * would otherwise raise the used height (or not fit at all), since that costs a pass over every box.
+ * height or width. The free list is made maximal again from the boxes in place, which costs a pass
+ * over every box: a few boxes at a time in `tidy` (the caller runs it in quiet frames), and at once
+ * only when a box would otherwise raise the used height (or not fit at all) before the tidying is done.
  */
 export class RectPacker {
   private readonly used: Rect[] = [];
   private gaps: Rect[];
   /** Whether a free rectangle may be smaller than the room it lies in (after a `free`). */
   private fragmented = false;
+  /** A maximal free list being made a few boxes at a time (`tidy`); `null` when none is. */
+  private stage: { gaps: Rect[]; boxes: Rect[]; next: number } | null = null;
 
   constructor(
     readonly width: number,
@@ -58,7 +61,8 @@ export class RectPacker {
     if (!spot) return null;
     const placed: Rect = { x: spot.x, y: spot.y, w: width, h: height };
     this.used.push(placed);
-    this.carve(placed);
+    this.gaps = carve(this.gaps, placed);
+    this.stage?.boxes.push(placed);
     return { x: placed.x, y: placed.y };
   }
 
@@ -70,12 +74,37 @@ export class RectPacker {
     this.used.splice(at, 1);
     this.gaps.push(this.joinedWithNeighbours(freed));
     this.fragmented = true;
+    // The box may already be carved out of a list being made: it starts again.
+    this.stage = null;
+  }
+
+  /**
+   * Goes on making the free list maximal again after a `free`, carving at most `maxBoxes` boxes;
+   * true once nothing is left to do. A box handed out in between is carved in too.
+   */
+  tidy(maxBoxes: number): boolean {
+    if (!this.fragmented) return true;
+    const stage = (this.stage ??= {
+      gaps: [{ x: 0, y: 0, w: this.width, h: this.height }],
+      boxes: [...this.used],
+      next: 0,
+    });
+    const end = Math.min(stage.boxes.length, stage.next + Math.max(1, maxBoxes));
+    for (; stage.next < end; stage.next++) {
+      const box = stage.boxes[stage.next];
+      if (box) stage.gaps = carve(stage.gaps, box);
+    }
+    if (stage.next < stage.boxes.length) return false;
+    this.gaps = stage.gaps;
+    this.fragmented = false;
+    this.stage = null;
+    return true;
   }
 
   /** `rect` grown by the free rectangles that share a whole side with it (they leave the list). */
   private joinedWithNeighbours(rect: Rect): Rect {
     let joined = rect;
-    for (let again = true; again; ) {
+    for (let again = true; again;) {
       again = false;
       for (let i = 0; i < this.gaps.length; i++) {
         const g = this.gaps[i];
@@ -109,39 +138,42 @@ export class RectPacker {
     return best;
   }
 
-  /** Takes `placed` out of every free rectangle it touches. */
-  private carve(placed: Rect): void {
-    const left: Rect[] = [];
-    const rest: Rect[] = [];
-    for (const g of this.gaps) {
-      if (!overlaps(g, placed)) {
-        left.push(g);
-        continue;
-      }
-      if (placed.x > g.x) rest.push({ x: g.x, y: g.y, w: placed.x - g.x, h: g.h });
-      const right = placed.x + placed.w;
-      if (right < g.x + g.w) rest.push({ x: right, y: g.y, w: g.x + g.w - right, h: g.h });
-      if (placed.y > g.y) rest.push({ x: g.x, y: g.y, w: g.w, h: placed.y - g.y });
-      const bottom = placed.y + placed.h;
-      if (bottom < g.y + g.h) rest.push({ x: g.x, y: bottom, w: g.w, h: g.y + g.h - bottom });
-    }
-    this.gaps = left;
-    for (const piece of rest) this.addMaximal(piece);
-  }
-
-  /** Adds `piece` unless a free rectangle holds it, and drops the free rectangles it holds. */
-  private addMaximal(piece: Rect): void {
-    if (this.gaps.some((g) => contains(g, piece))) return;
-    this.gaps = this.gaps.filter((g) => !contains(piece, g));
-    this.gaps.push(piece);
-  }
-
   /** Makes the free list maximal again: every gap one rectangle, from the boxes in place. */
   private rebuild(): void {
-    this.gaps = [{ x: 0, y: 0, w: this.width, h: this.height }];
-    for (const r of this.used) this.carve(r);
+    let gaps: Rect[] = [{ x: 0, y: 0, w: this.width, h: this.height }];
+    for (const r of this.used) gaps = carve(gaps, r);
+    this.gaps = gaps;
     this.fragmented = false;
+    this.stage = null;
   }
+}
+
+/** `gaps` with `placed` taken out of every free rectangle it touches. */
+function carve(gaps: readonly Rect[], placed: Rect): Rect[] {
+  let left: Rect[] = [];
+  const rest: Rect[] = [];
+  for (const g of gaps) {
+    if (!overlaps(g, placed)) {
+      left.push(g);
+      continue;
+    }
+    if (placed.x > g.x) rest.push({ x: g.x, y: g.y, w: placed.x - g.x, h: g.h });
+    const right = placed.x + placed.w;
+    if (right < g.x + g.w) rest.push({ x: right, y: g.y, w: g.x + g.w - right, h: g.h });
+    if (placed.y > g.y) rest.push({ x: g.x, y: g.y, w: g.w, h: placed.y - g.y });
+    const bottom = placed.y + placed.h;
+    if (bottom < g.y + g.h) rest.push({ x: g.x, y: bottom, w: g.w, h: g.y + g.h - bottom });
+  }
+  for (const piece of rest) left = addMaximal(left, piece);
+  return left;
+}
+
+/** `gaps` with `piece` added unless a free rectangle holds it, and without the ones it holds. */
+function addMaximal(gaps: Rect[], piece: Rect): Rect[] {
+  if (gaps.some((g) => contains(g, piece))) return gaps;
+  const kept = gaps.filter((g) => !contains(piece, g));
+  kept.push(piece);
+  return kept;
 }
 
 /**
