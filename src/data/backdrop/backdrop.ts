@@ -5,6 +5,8 @@ export const BD_TEX = {
   puff: 'bd_puff',
   /** The still picture of the whole backdrop that stands in for it behind the results screen. */
   still: 'bd_still',
+  /** The picture the old zone is drawn into for the cross-fade of a zone change (back and front layers, two frames). */
+  fadeStill: 'bd_fade_still',
   star: 'bd_star4',
   kitchen: {
     wallpaper: 'bd_k_wallpaper',
@@ -89,6 +91,13 @@ export const BACKDROP = {
    * planet), in steps worked off at about `budgetMs` of work per frame.
    */
   prep: { leadLayers: 6, budgetMs: 4 },
+  /**
+   * The old zone during the cross-fade (docs/06, "Смена зоны"): drawn once into two pictures, the
+   * back one (sky, far plane, layers below `frontFrom` and what stands on them) and the front one
+   * (the rest). Each follows the camera and the drift of its layers; `marginPx` (logical px) is
+   * drawn beyond every edge of the screen so the shift never shows an edge.
+   */
+  fadeStill: { frontFrom: 2, marginPx: 96 },
   /** The sky is a thin strip of `skyBands` rows stretched over the screen (the filter blends the rows). */
   skyBands: 64,
   skyBandHeight: 4,

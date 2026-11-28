@@ -62,4 +62,13 @@ describe('ZoneFade', () => {
     expect(fade.alphaOf(0)).toBe(0);
     expect(fade.alphaOf(2)).toBe(0);
   });
+  it('ends a running fade at once', () => {
+    const fade = new ZoneFade(0, 1500);
+    fade.goTo(1);
+    fade.update(300);
+    fade.finish();
+    expect(fade.previous).toBeNull();
+    expect(fade.alphaOf(1)).toBe(1);
+    expect(fade.alphaOf(0)).toBe(0);
+  });
 });

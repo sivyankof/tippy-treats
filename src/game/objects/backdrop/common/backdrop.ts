@@ -25,6 +25,7 @@ import { shopArt } from '../zones/shop-zone';
 import { showcaseArt } from '../zones/showcase-zone';
 import { spaceArt } from '../space/space-zone';
 import { starsArt } from '../zones/stars-zone';
+import { FadeStills } from '../zones/fade-stills';
 import { ZoneFade } from '../zones/zone-fade';
 import { haloZoneMult, zoneMixOf } from '../zones/zone-mix';
 import { weatherShareOf } from '../weather/weather-share';
@@ -80,6 +81,10 @@ interface Prep {
  */
 export class Backdrop {
   private readonly fade: ZoneFade;
+  /** The old zone of a running cross-fade, as two finished pictures. */
+  private readonly stills: FadeStills;
+  /** The frame of a change draws the old zone into the stills; the new zone starts to show in the next one. */
+  private fadeHeld = false;
   private readonly sceneries = new Map<number, ZoneScenery>();
   /** The keys of `sceneries`, kept as an array so the per-frame zone sums do not make an iterator each time. */
   private readonly liveIndices: number[] = [];
@@ -114,6 +119,7 @@ export class Backdrop {
     this.lap = flyingLap(state.height);
     this.placedLayers = state.height;
     this.fade = new ZoneFade(state.zoneIndex, BACKDROP.fadeMs);
+    this.stills = new FadeStills(scene, () => this.endFade());
     this.lastNowMs = scene.time.now;
     this.ctx = newFrameCtx(width, height, travellerClearBand(height), scene.time.now);
     this.counter = new Counter(scene, trayTopY, width);
@@ -134,7 +140,30 @@ export class Backdrop {
   private setZone(zoneIndex: number): void {
     if (zoneIndex === this.fade.current) return;
     this.ensure(zoneIndex);
+    this.stillOldZone(this.fade.current);
     this.fade.goTo(zoneIndex);
+    this.fadeHeld = true;
+  }
+
+  /**
+   * The zone that starts to fade out is drawn into the stills and its objects go: until the fade
+   * ends the stills stand in for it (it keeps its share of the weather through `liveIndices`).
+   */
+  private stillOldZone(index: number): void {
+    const scenery = this.sceneries.get(index);
+    if (!scenery) return;
+    this.stills.prepare(this.ctx.width, this.ctx.height);
+    if (!this.stills.capture(scenery, zoneIdOf(index), this.scrollY, this.scene.time.now)) return;
+    scenery.destroy();
+    this.sceneries.delete(index);
+  }
+
+  /** Ends a running cross-fade at once: the new zone stands whole, the stills go. */
+  private endFade(): void {
+    if (!this.stills.active) return;
+    this.fade.finish();
+    this.fadeHeld = false;
+    this.stills.release();
   }
 
   private setLap(lap: number): void {
@@ -157,6 +186,7 @@ export class Backdrop {
     if (!target) return;
     const prep: Prep = { target, scenery: null };
     this.prep = prep;
+    if (target.kind === 'zone') this.prepareStills();
     if (target.kind === 'lap') {
       this.prepQueue.add(
         collectBakeSteps(() =>
@@ -174,6 +204,11 @@ export class Backdrop {
         if (def) prep.scenery = this.assemble(target.index, def);
       },
     ]);
+  }
+
+  /** The pictures the old zone of the coming change is drawn into, for the current screen size. */
+  private prepareStills(): void {
+    this.prepQueue.add(this.stills.prepareSteps(this.ctx.width, this.ctx.height));
   }
 
   /** The zone built ahead for this change, with the work still left done now; `null` when none was. */
@@ -241,6 +276,10 @@ export class Backdrop {
     this.ctx.clearBand = travellerClearBand(height);
     for (const scenery of this.sceneries.values()) scenery.resize(width, height);
     this.prep?.scenery?.resize(width, height);
+    // The stills have the old size: a running fade ends, the pictures of a coming change are made anew.
+    this.endFade();
+    this.stills.release();
+    if (this.prep?.target.kind === 'zone') this.prepareStills();
     // The still has the old size; the zones draw again and lay out for the new one.
     this.unfreeze();
   }
@@ -261,17 +300,24 @@ export class Backdrop {
     ctx.deltaMs = Math.min(Math.max(now - this.lastNowMs, 0), ANIM.fx.maxSimMs);
     ctx.timeMs = now;
     this.lastNowMs = now;
-    this.fade.update(ctx.deltaMs);
-    for (const [index, scenery] of this.sceneries) {
+    if (this.fadeHeld) this.fadeHeld = false;
+    else this.fade.update(ctx.deltaMs);
+    for (let i = this.liveIndices.length - 1; i >= 0; i--) {
+      const index = this.liveIndices[i] ?? -1;
+      const scenery = this.sceneries.get(index);
       const alpha = this.fade.alphaOf(index);
       if (alpha === 0 && index !== this.fade.current) {
-        scenery.destroy();
+        scenery?.destroy();
         this.sceneries.delete(index);
-        this.liveIndices.splice(this.liveIndices.indexOf(index), 1);
+        this.liveIndices.splice(i, 1);
         continue;
       }
-      scenery.setAlpha(alpha);
-      scenery.update(ctx, scrollY);
+      scenery?.setAlpha(alpha);
+      scenery?.update(ctx, scrollY);
+    }
+    if (this.stills.active) {
+      if (this.fade.previous === null) this.stills.release();
+      else this.stills.update(scrollY, now);
     }
     this.prepQueue.work(BACKDROP.prep.budgetMs, () => performance.now());
     this.counter.update(ctx.timeMs);
@@ -288,26 +334,27 @@ export class Backdrop {
     const zones = [...this.sceneries.values()]
       .filter((scenery) => scenery.root.visible)
       .sort((a, b) => a.root.depth - b.root.depth);
-    const first = zones[0];
+    // A cross-fade that still runs is drawn as it shows: the stills of the old zone under the new one.
+    const parts = [...this.stills.images(), ...zones.map((scenery) => scenery.root)].sort(
+      (a, b) => a.depth - b.depth,
+    );
+    const first = parts[0];
     if (!first) return;
     const textures = this.scene.textures;
     if (textures.exists(BD_TEX.still)) textures.remove(BD_TEX.still);
     const picture = addDynamicTexture(textures, BD_TEX.still, width, height);
     if (!picture) return;
-    picture.draw(
-      zones.map((scenery) => scenery.root),
-      0,
-      0,
-    );
+    picture.draw(parts, 0, 0);
     picture.render();
     this.still = this.scene.add
       .image(0, 0, BD_TEX.still)
       .setOrigin(0)
       .setScrollFactor(0)
-      .setDepth(first.root.depth)
+      .setDepth(first.depth)
       .setDisplaySize(width, height);
     markPerfPart(this.still, 'bg');
     for (const scenery of zones) scenery.root.setVisible(false);
+    this.stills.setVisible(false);
     this.frozen = zones;
     this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.release, this);
     this.scene.sys.game.renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, this.refreeze, this);
@@ -330,6 +377,7 @@ export class Backdrop {
     this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.release, this);
     this.scene.textures.remove(BD_TEX.still);
     for (const scenery of this.frozen) scenery.root.setVisible(true);
+    this.stills.setVisible(true);
     this.frozen = [];
   }
 

@@ -43,6 +43,11 @@ export class ZoneFade {
     this.elapsedMs = 0;
   }
 
+  /** Ends a running fade at once: the zone it heads for stands fully visible. */
+  finish(): void {
+    this.from = null;
+  }
+
   update(deltaMs: number): void {
     if (this.from === null) return;
     this.elapsedMs += deltaMs;

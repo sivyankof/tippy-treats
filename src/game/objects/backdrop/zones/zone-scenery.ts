@@ -16,6 +16,7 @@ import { fillLayerFrame, layerSwayAt } from '../life/layer-anchor';
 import type { GuestSource } from '../life/guest-source';
 import type { FrameCtx, Life } from '../life/life';
 import { fillDitheredRows, gradientBands } from '../common/sky-gradient';
+import type { StillPart } from './fade-still-motion';
 import { layerTintsOf, skyStops, skySuffix } from '../weather/weather-palette';
 
 /** Pictures of the four parallax layers (back to front) and the living elements between them. */
@@ -35,6 +36,12 @@ export interface SceneryDef {
   farSlot?: number;
   /** Alpha of the four parallax layers when the art needs other values than the zone's (an opaque night awning). */
   layerAlpha?: readonly number[];
+}
+
+type Showable = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Visible;
+
+function isShowable(object: Phaser.GameObjects.GameObject): object is Showable {
+  return 'visible' in object && 'setVisible' in object;
 }
 
 /** What a zone's art may depend on besides the zone itself: the lap of Space and the look of the run. */
@@ -129,6 +136,8 @@ export class ZoneScenery {
   private originScrollY = 0;
   private readonly tints: NonNullable<(typeof BACKDROP.layerTint)[ZoneId]> | null;
   private readonly breathePhase: number;
+  /** The children of `root` in the back and in the front still of a cross-fade, in draw order. */
+  private readonly stillParts: Record<StillPart, readonly Phaser.GameObjects.GameObject[]>;
 
   constructor(
     scene: Phaser.Scene,
@@ -177,14 +186,18 @@ export class ZoneScenery {
     const children: Phaser.GameObjects.GameObject[] = [this.sky];
     const farSlot = def.farSlot ?? BACKDROP_FAR.slot[zone];
     if (farSlot < 0) children.push(...this.far.objects);
+    let frontStart = -1;
     this.layers.forEach((layer, i) => {
+      if (i === BACKDROP.fadeStill.frontFrom) frontStart = children.length;
       children.push(layer);
       if (i === farSlot) children.push(...this.far.objects);
       for (const { slot, life } of def.lives) {
         if (slot === i) children.push(...life.objects);
       }
     });
+    if (frontStart < 0) frontStart = children.length;
     for (const life of this.skyLives) children.push(...life.objects);
+    this.stillParts = { back: children.slice(0, frontStart), front: children.slice(frontStart) };
     for (const child of children)
       markPerfPart(child, this.far.objects.includes(child) ? 'far' : 'bg');
     this.root = new Phaser.GameObjects.Container(scene, 0, 0, children);
@@ -226,6 +239,71 @@ export class ZoneScenery {
     });
     for (const life of this.skyLives) life.update(ctx);
     for (const life of this.lives) life.update(ctx);
+  }
+
+  /**
+   * Draws one half of the zone as it stands now into `target`, `rowY` logical px down, with `margin`
+   * logical px beyond every edge of the screen (the half's 0,0 is the screen's -margin,-margin): the screen-wide layers and
+   * the sky are stretched over the margin for the draw, the other half is hidden for it. Everything
+   * is put back before it returns.
+   */
+  drawStill(
+    target: Phaser.Textures.DynamicTexture,
+    part: StillPart,
+    margin: number,
+    rowY: number,
+  ): void {
+    const hidden = this.stillParts[part === 'back' ? 'front' : 'back'];
+    const hiddenWas: boolean[] = [];
+    for (const object of hidden) {
+      if (!isShowable(object)) continue;
+      hiddenWas.push(object.visible);
+      object.setVisible(false);
+    }
+    const tiles = this.stillParts[part].filter(
+      (object): object is Phaser.GameObjects.TileSprite =>
+        object instanceof Phaser.GameObjects.TileSprite,
+    );
+    const tilesWere = tiles.map((tile) => ({
+      x: tile.x,
+      y: tile.y,
+      width: tile.width,
+      height: tile.height,
+      tileX: tile.tilePositionX,
+      tileY: tile.tilePositionY,
+    }));
+    for (const tile of tiles) {
+      // Same picture under every screen pixel: the tile moves out by the margin and its texture back.
+      tile.setPosition(tile.x - margin, tile.y - margin);
+      tile.setSize(tile.width + 2 * margin, tile.height + 2 * margin);
+      tile.tilePositionX -= margin / tile.tileScaleX;
+      tile.tilePositionY -= margin / tile.tileScaleY;
+    }
+    const skyScale = { x: this.sky.scaleX, y: this.sky.scaleY };
+    if (part === 'back') {
+      const { width, height } = tiles[0] ?? { width: 0, height: 0 };
+      const grow = (size: number): number => (size > 0 ? size / (size - 2 * margin) : 1);
+      this.sky.setScale(skyScale.x * grow(width), skyScale.y * grow(height));
+    }
+    const alpha = this.root.alpha;
+    const visible = this.root.visible;
+    this.root.setAlpha(1).setVisible(true);
+    target.draw(this.root, margin, margin + rowY);
+    target.render();
+    this.root.setAlpha(alpha).setVisible(visible);
+    this.sky.setScale(skyScale.x, skyScale.y);
+    tiles.forEach((tile, i) => {
+      const was = tilesWere[i];
+      if (!was) return;
+      tile.setPosition(was.x, was.y);
+      tile.setSize(was.width, was.height);
+      tile.tilePositionX = was.tileX;
+      tile.tilePositionY = was.tileY;
+    });
+    let i = 0;
+    for (const object of hidden) {
+      if (isShowable(object)) object.setVisible(hiddenWas[i++] ?? true);
+    }
   }
 
   /** The sky is slightly larger than the screen and breathes, so the gradient is never still. */
