@@ -267,7 +267,7 @@ export class TextFreezer {
     visit(this.scene.children.list);
     for (const [object, entry] of [...this.entries]) {
       if (seen.has(object)) continue;
-      entry.image?.destroy();
+      this.thaw(entry);
       this.entries.delete(object);
     }
   }
@@ -325,10 +325,8 @@ export class TextFreezer {
   private follow(): void {
     for (const [object, entry] of [...this.entries]) {
       if (!entry.image) continue;
-      if (!object.active || !object.scene) {
-        entry.image.destroy();
-        this.entries.delete(object);
-      } else if (contentOf(object) !== entry.look.content) {
+      // Destroyed, pooled (inactive) or drawn anew: given back, so a pooled object shows again when reused.
+      if (!object.scene || !object.active || contentOf(object) !== entry.look.content) {
         this.thaw(entry);
         this.entries.delete(object);
       } else if (!sameLook(entry.look, lookOf(object))) this.mirror(entry);
