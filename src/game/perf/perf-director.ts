@@ -138,6 +138,13 @@ class PerfDirector {
       maxTextureUnits: webgl?.maxTextures ?? 0,
       hidden: params?.hidden ?? [],
       context: webgl?.gl?.getContextAttributes() ?? null,
+      asked: {
+        antialias: this.game.config.antialiasGL,
+        stencil: this.game.config.stencil,
+        // Phaser always asks the context for a depth buffer (`WebGLRenderer`, `contextCreation`).
+        depth: true,
+        powerPreference: this.game.config.powerPreference,
+      },
       automated: this.automated,
       look: chooseRunLook({ seed: PERF.seed, perf: params ?? {} }),
     });

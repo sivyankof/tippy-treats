@@ -320,18 +320,40 @@ export interface PerfHeader {
     depth?: boolean;
     powerPreference?: string;
   } | null;
+  /**
+   * What the game asked of the context (the Phaser config: `antialiasGL`, `stencil`, `powerPreference`;
+   * Phaser always asks for depth). Where the browser gave something else, the line says so.
+   */
+  asked?: {
+    antialias: boolean;
+    stencil: boolean;
+    depth: boolean;
+    powerPreference: string;
+  };
   /** Automated browser: the frame intervals are printed for reference and do not count. */
   automated: boolean;
   /** Weather and start place of the runs (`&weather=`, `&place=`); absent leaves them out of the line. */
   look?: { weather: string; place: string };
 }
 
-/** `gl=aa:1,stencil:1,depth:1,power:default` of the attributes the context really has. */
-export function formatContext(context: PerfHeader['context']): string {
+const flag = (value: boolean | undefined): string =>
+  value === undefined ? '?' : value ? '1' : '0';
+
+/**
+ * `gl=aa:1,stencil:1,depth:1,power:default` of the attributes the context really has, then
+ * `ask=stencil:1` with every attribute the game asked for and did not get (nothing when it got all).
+ */
+export function formatContext(context: PerfHeader['context'], asked?: PerfHeader['asked']): string {
   if (!context) return 'gl=-';
-  const flag = (value: boolean | undefined): string =>
-    value === undefined ? '?' : value ? '1' : '0';
-  return `gl=aa:${flag(context.antialias)},stencil:${flag(context.stencil)},depth:${flag(context.depth)},power:${context.powerPreference ?? '?'}`;
+  const got = `gl=aa:${flag(context.antialias)},stencil:${flag(context.stencil)},depth:${flag(context.depth)},power:${context.powerPreference ?? '?'}`;
+  if (!asked) return got;
+  const missed = [
+    asked.antialias !== context.antialias ? `aa:${flag(asked.antialias)}` : '',
+    asked.stencil !== context.stencil ? `stencil:${flag(asked.stencil)}` : '',
+    asked.depth !== context.depth ? `depth:${flag(asked.depth)}` : '',
+    asked.powerPreference !== context.powerPreference ? `power:${asked.powerPreference}` : '',
+  ].filter((part) => part !== '');
+  return missed.length > 0 ? `${got} ask=${missed.join(',')}` : got;
 }
 
 /** One line: effects level, canvas and CSS size, density, texture units and the hidden parts. */
@@ -348,7 +370,7 @@ export function formatHeader(header: PerfHeader): string {
     `density=${density.toFixed(2)}`,
     `cap=${header.densityCap ?? '-'}`,
     `units=${header.textureUnits}/${header.maxTextureUnits}`,
-    formatContext(header.context),
+    formatContext(header.context, header.asked),
     `hidden=${hidden}`,
     ...(header.look ? [`weather=${header.look.weather}`, `place=${header.look.place}`] : []),
     header.automated ? 'intervals: reference (automated)' : 'intervals: counted (device)',

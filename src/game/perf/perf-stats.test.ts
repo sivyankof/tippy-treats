@@ -4,6 +4,7 @@ import {
   isAutomatedBrowser,
   budgetVerdict,
   formatBudgetLine,
+  formatContext,
   formatHeader,
   formatTable,
   percentile,
@@ -306,6 +307,21 @@ describe('formatHeader', () => {
       automated: true,
     });
     expect(line).toContain('units=1/16 gl=aa:0,stencil:0,depth:1,power:low-power hidden=-');
+  });
+
+  it('names what the game asked for and did not get, and nothing when it got all of it', () => {
+    const context = { antialias: true, stencil: false, depth: true, powerPreference: 'default' };
+    const asked = { antialias: true, stencil: true, depth: true, powerPreference: 'default' };
+    expect(formatContext(context, asked)).toBe(
+      'gl=aa:1,stencil:0,depth:1,power:default ask=stencil:1',
+    );
+    expect(formatContext({ ...context, stencil: true }, asked)).toBe(
+      'gl=aa:1,stencil:1,depth:1,power:default',
+    );
+    expect(
+      formatContext(context, { ...asked, antialias: false, powerPreference: 'low-power' }),
+    ).toBe('gl=aa:1,stencil:0,depth:1,power:default ask=aa:0,stencil:1,power:low-power');
+    expect(formatContext(null, asked)).toBe('gl=-');
   });
 
   it('names the weather and the place when it is given them', () => {
