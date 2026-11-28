@@ -18,6 +18,12 @@ export const HEIGHT_GLYPH_STYLE = volumeGlyphStyle(HUD_LAYOUT.heightFont, {
   refText: '0123456789',
 });
 
+/** Digits of the score number in the run HUD: gold face, volume look. */
+export const SCORE_GLYPH_STYLE = volumeGlyphStyle(HUD_LAYOUT.scoreFont, {
+  face: 'gold',
+  refText: '0123456789',
+});
+
 /** The digits the countdown after a pause shows, as one string ("321"). */
 export const COUNTDOWN_DIGITS = Array.from({ length: ANIM.hud.countdownSteps }, (_, i) =>
   String(ANIM.hud.countdownSteps - i),
@@ -47,6 +53,7 @@ export function bakeRunVolumeGlyphs(scene: Phaser.Scene): void {
   for (const l of BOTH_LANGS) {
     setLang(l);
     prepareGlyphs(scene, HEIGHT_GLYPH_STYLE, numberGlyphTexts());
+    prepareGlyphs(scene, SCORE_GLYPH_STYLE, numberGlyphTexts());
     const hint = t('tutorial.tap');
     bakeGlyphLine(scene, tapGlyphStyle(hint), hint, tapLabelKey(l));
   }
