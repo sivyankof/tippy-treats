@@ -24,6 +24,14 @@ describe('ScreenCover', () => {
     expect([a.visible, b.visible, cover.covering]).toEqual([true, true, false]);
   });
 
+  it('restores a part to what `wasVisible` says, not to what it showed when hidden', () => {
+    const cover = new ScreenCover();
+    const held = part(false);
+    cover.hide([held], () => true);
+    cover.restore();
+    expect(held.visible).toBe(true);
+  });
+
   it('keeps a part hidden that was hidden before', () => {
     const cover = new ScreenCover();
     const shy = part(false);

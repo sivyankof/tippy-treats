@@ -20,12 +20,15 @@ function isHideable(item: unknown): item is Hideable {
 export class ScreenCover {
   private held: Array<[Hideable, boolean]> = [];
 
-  /** Hides `items` (the ones that cannot be hidden are left alone); a second call before `restore` does nothing. */
-  hide(items: readonly unknown[]): void {
+  /** Hides `items` (the ones that cannot be hidden are left alone; `wasVisible` tells what an item showed before, when `visible` is not the truth); a second call before `restore` does nothing. */
+  hide(
+    items: readonly unknown[],
+    wasVisible: (item: Hideable) => boolean = (item) => item.visible,
+  ): void {
     if (this.held.length > 0) return;
     for (const item of items) {
       if (!isHideable(item)) continue;
-      this.held.push([item, item.visible]);
+      this.held.push([item, wasVisible(item)]);
       item.setVisible(false);
     }
   }
