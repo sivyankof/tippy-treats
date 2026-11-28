@@ -1,6 +1,6 @@
 import type * as Phaser from 'phaser';
 import { framebufferToCanvasPixels } from './framebuffer-rows';
-import { asWebGLRenderer } from './webgl-renderer';
+import { asWebGLRenderer } from '../webgl-renderer';
 
 /**
  * The pixels of a dynamic texture as a canvas of its own size, or null when they cannot be read (no

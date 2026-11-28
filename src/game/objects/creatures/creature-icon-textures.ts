@@ -9,7 +9,7 @@ import { iconPlacement } from './creature-icon-fit';
 import { LayerView } from '../tower/layer-view';
 import { devWarn } from '../../common/dev-warn';
 import { addDynamicTexture } from '../../app/dynamic-texture';
-import { readDynamicTexture } from '../../app/read-dynamic-texture';
+import { readDynamicTexture } from '../../app/readback/read-dynamic-texture';
 import { addSharedPicture } from '../../ui/common/shared-atlas';
 
 /** Width of the layer a creature's icon is drawn from. */
