@@ -37,6 +37,10 @@ export interface FadeStats {
   frames: number;
   /** Most draw calls of one of them, `null` when they could not be counted. */
   drawsMax: number | null;
+  /** Mean draw calls of them, `null` when they could not be counted. */
+  drawsMean: number | null;
+  /** Mean draw calls of the other frames of the window (the quiet run around the change); `null` when there were none or they were not counted. */
+  calmDrawsMean: number | null;
   /** Worst work time of one of them, ms. */
   worstMs: number;
 }
@@ -55,6 +59,7 @@ export class SegmentSamples {
   private endMs = 0;
   private fadeFrames = 0;
   private fadeDrawsMax = 0;
+  private fadeDrawsSum = 0;
   private fadeDrawsKnown = true;
   private fadeWorstMs = 0;
 
@@ -67,7 +72,10 @@ export class SegmentSamples {
       this.fadeFrames++;
       this.fadeWorstMs = Math.max(this.fadeWorstMs, workMs);
       if (drawCalls === null) this.fadeDrawsKnown = false;
-      else this.fadeDrawsMax = Math.max(this.fadeDrawsMax, drawCalls);
+      else {
+        this.fadeDrawsMax = Math.max(this.fadeDrawsMax, drawCalls);
+        this.fadeDrawsSum += drawCalls;
+      }
     }
     if (this.count === this.work.length) {
       const bigger = new Float64Array(this.work.length * 2);
@@ -97,6 +105,7 @@ export class SegmentSamples {
     let gapSum = 0;
     for (const value of gaps) gapSum += value;
     const wallMs = this.startMs === null ? 0 : this.endMs - this.startMs;
+    const calmFrames = this.count - this.fadeFrames;
     return {
       id,
       frames: this.count,
@@ -115,6 +124,11 @@ export class SegmentSamples {
           : {
               frames: this.fadeFrames,
               drawsMax: this.fadeDrawsKnown ? this.fadeDrawsMax : null,
+              drawsMean: this.fadeDrawsKnown ? this.fadeDrawsSum / this.fadeFrames : null,
+              calmDrawsMean:
+                this.drawsKnown && calmFrames > 0
+                  ? (this.draws - this.fadeDrawsSum) / calmFrames
+                  : null,
               worstMs: this.fadeWorstMs,
             },
     };
@@ -127,7 +141,7 @@ export interface BudgetOver {
   mean: boolean;
   worst: boolean;
   interval: boolean;
-  /** A frame of the zone cross-fade drew more than `PERF_BUDGET.fadeDrawsMax`. */
+  /** The zone cross-fade drew too much: one frame over `PERF_BUDGET.fadeDrawsMax`, or its mean over the quiet frames of the window by more than `PERF_BUDGET.fadeDrawsOverCalm`. */
   fadeDraws: boolean;
 }
 
@@ -200,8 +214,18 @@ export function budgetOver(row: SegmentStats, automated = false): BudgetOver {
     mean: row.meanMs > PERF_BUDGET.workMeanMs,
     worst: row.worstMs > worstLimit(row.id),
     interval: !automated && row.intervalMeanMs > PERF_BUDGET.intervalMeanMs,
-    fadeDraws: (row.fade?.drawsMax ?? 0) > PERF_BUDGET.fadeDrawsMax,
+    fadeDraws: fadeDrawsOver(row.fade),
   };
+}
+
+function fadeDrawsOver(fade: FadeStats | null | undefined): boolean {
+  if (!fade) return false;
+  if ((fade.drawsMax ?? 0) > PERF_BUDGET.fadeDrawsMax) return true;
+  return (
+    fade.drawsMean !== null &&
+    fade.calmDrawsMean !== null &&
+    fade.drawsMean > fade.calmDrawsMean + PERF_BUDGET.fadeDrawsOverCalm
+  );
 }
 
 export function budgetVerdict(rows: readonly SegmentStats[], automated = false): BudgetVerdict {
@@ -243,11 +267,18 @@ export function formatTable(
   return lines.join('\n');
 }
 
-/** The note of a window with a zone cross-fade: `fade N frames, draws max D, worst W ms` (`!` after a value over the budget). */
+/**
+ * The note of a window with a zone cross-fade: `fade N frames, draws mean M max D, calm C, worst W ms`
+ * (`!` after the draws when they are over the budget).
+ */
 function fadeNote(fade: FadeStats | null | undefined, decimals: number, over: boolean): string {
   if (!fade) return '';
-  const draws = fade.drawsMax === null ? '-' : `${fade.drawsMax}${over ? '!' : ''}`;
-  return `fade ${fade.frames} frames, draws max ${draws}, worst ${fade.worstMs.toFixed(decimals)} ms`;
+  const one = (value: number | null): string => (value === null ? '-' : value.toFixed(1));
+  const draws =
+    fade.drawsMax === null
+      ? '-'
+      : `mean ${one(fade.drawsMean)} max ${fade.drawsMax}${over ? '!' : ''}, calm ${one(fade.calmDrawsMean)}`;
+  return `fade ${fade.frames} frames, draws ${draws}, worst ${fade.worstMs.toFixed(decimals)} ms`;
 }
 
 /** What a benchmark was drawn on: the line above its table. */
