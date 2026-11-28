@@ -18,8 +18,9 @@ function takeAndRebuild(scene: Phaser.Scene, copy: CloudCopy, how: TakeHow): voi
       // The settings of the copy are in the save now: the language and the switches follow at once.
       if (how === 'found') {
         applySavedSettings();
-        // Switches that came on in the copy ask the system like the ones turned on by hand.
-        if (notificationsAnyOn()) void askNotifPermission();
+        // The copy's player already answered the game's own question: this device asks the system now.
+        // Otherwise the question on Home comes first, as on any device (docs/04, section 7).
+        if (gameState.data.consent.notifAsked && notificationsAnyOn()) void askNotifPermission();
       }
       scene.input.enabled = true;
       if (scene.sys.isActive()) scene.scene.restart();
