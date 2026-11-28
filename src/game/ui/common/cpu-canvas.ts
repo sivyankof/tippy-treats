@@ -17,3 +17,22 @@ export function createCpuCanvas(
   canvas.height = height;
   return { canvas, context: canvas.getContext('2d', { willReadFrequently: true }) };
 }
+
+/** What `addCanvasPicture` needs of the texture manager (a test passes a stand-in). */
+export type PictureTextures<T> = {
+  create(key: string, source: HTMLCanvasElement, width: number, height: number): T | null;
+};
+
+/**
+ * A texture made from a finished canvas, without the copy of its pixels `addCanvas` keeps: a
+ * `CanvasTexture` reads the whole canvas back with `getImageData` when it is made, which for the
+ * 2048-px sheet of frozen texts was most of the frame. Use it for a picture that is drawn once
+ * and never read or redrawn; its frames are added by the caller.
+ */
+export function addCanvasPicture<T>(
+  textures: PictureTextures<T>,
+  key: string,
+  canvas: HTMLCanvasElement,
+): T | null {
+  return textures.create(key, canvas, canvas.width, canvas.height);
+}
