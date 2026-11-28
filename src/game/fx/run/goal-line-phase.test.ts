@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { LOGICAL_SIZE } from '../../../data/app/screen';
 import { CONTINUE_ANIM } from '../../../data/run/continue-anim';
 import { GOAL_LINE } from '../../../data/run/goal-line';
+import { HUD_LAYOUT } from '../../../data/run/hud-layout';
+import { ANIM } from '../../../data/common/anim';
+import { IDLE_MOTION } from '../../../data/common/idle-motion';
 import {
   appearView,
   lineHudAlpha,
   pennantOffset,
   pennantWaits,
+  waitingTop,
   passDurationMs,
   passView,
   pennantX,
@@ -98,7 +102,7 @@ describe('pennantX', () => {
 describe('pennantOffset', () => {
   const h = GOAL_LINE.plate.height;
   const above = -(h / 2 + CONTINUE_ANIM.flag.lineHeight);
-  const lowestTop = GOAL_LINE.hud.clearY + GOAL_LINE.hud.gap;
+  const lowestTop = waitingTop();
 
   it('stands above a line low on the screen', () => {
     expect(pennantOffset(lowestTop + h * 3, h)).toBe(above);
@@ -134,5 +138,27 @@ describe('lineHudAlpha', () => {
     expect(lineHudAlpha(clearY)).toBe(0);
     expect(lineHudAlpha(clearY + lineFadeBand / 2)).toBeCloseTo(0.5);
     expect(lineHudAlpha(clearY + lineFadeBand * 2)).toBe(1);
+  });
+});
+
+describe('waiting pennant against the HUD', () => {
+  const { badgeRowY, badgeSize, wobblePlate, nextPlate, badgeRowBottom } = HUD_LAYOUT;
+  const tip = waitingTop() - GOAL_LINE.plate.tail.height;
+  const nextIconBottom =
+    badgeRowY + (badgeSize / 2) * ANIM.badges.nextPopScale + IDLE_MOTION.nextIcon.bobPx;
+
+  it('keeps the tip of the pointer clear of every plate of the HUD', () => {
+    const lowest = [
+      wobblePlate.y + wobblePlate.height,
+      nextPlate.y + nextPlate.height,
+      nextIconBottom,
+      badgeRowBottom,
+      ...HUD_LAYOUT.plates.map((plate) => plate.y + plate.height),
+    ];
+    for (const bottom of lowest) expect(tip).toBeGreaterThanOrEqual(bottom + GOAL_LINE.hud.tipGap);
+  });
+
+  it('puts the whole waiting body below the HUD, so it covers nothing and nothing covers it', () => {
+    expect(waitingTop() - GOAL_LINE.plate.tail.height).toBeGreaterThan(HUD_LAYOUT.badgeRowBottom);
   });
 });

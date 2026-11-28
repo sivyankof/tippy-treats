@@ -91,6 +91,11 @@ export function pennantX(side: 1 | -1, width: number): number {
     : flag.labelInset + width / 2;
 }
 
+/** Screen y of the top of a waiting pennant's body: the tip of its pointer stands `tipGap` under the HUD. */
+export function waitingTop(): number {
+  return GOAL_LINE.hud.clearY + GOAL_LINE.hud.tipGap + GOAL_LINE.plate.tail.height;
+}
+
 /**
  * Offset of the pennant's centre from its line at screen y `lineY`. It stands above the line; when
  * there is no room above it under the HUD (the goal is still high on the screen, or above it) the
@@ -99,7 +104,7 @@ export function pennantX(side: 1 | -1, width: number): number {
  */
 export function pennantOffset(lineY: number, plateHeight: number): number {
   const above = -(plateHeight / 2 + flag.lineHeight);
-  const lowestTop = GOAL_LINE.hud.clearY + GOAL_LINE.hud.gap;
+  const lowestTop = waitingTop();
   return Math.max(above, lowestTop + plateHeight / 2 - lineY);
 }
 

@@ -1,6 +1,7 @@
 import { HUD_LAYOUT } from './hud-layout';
 import { PALETTE } from '../common/palette';
 import { ANIM } from '../common/anim';
+import { IDLE_MOTION } from '../common/idle-motion';
 import { TREASURE } from '../economy/treasure-anim';
 
 /**
@@ -25,13 +26,22 @@ export const GOAL_LINE = {
     shadow: { offset: 5, spread: 3, steps: 3, alpha: 0.4 },
   },
   /**
-   * The line hides in the HUD band (above `clearY`), the pennant stays out from under the HUD: its top never goes above `clearY` (screen y, under the
-   * next creature chip, the lowest plate at its side) plus `gap`; a higher goal is labelled there.
+   * The line hides in the HUD band (above `clearY`), the pennant stays out from under the HUD: the tip of
+   * its pointer never goes above `clearY` plus `tipGap`; a higher goal is labelled there.
    */
   hud: {
-    clearY: HUD_LAYOUT.nextPlate.y + HUD_LAYOUT.nextPlate.height,
-    /** The pointer (`plate.tail.height`) of a waiting pennant ends about 8 screen px (22 logical) under the chip. */
-    gap: 46,
+    /**
+     * Screen y of the lowest thing the HUD reaches at the sides of the pennant: the counters hanging
+     * under the effect badges, or the next-creature icon at the peak of its pop and bob.
+     */
+    clearY: Math.max(
+      HUD_LAYOUT.badgeRowBottom,
+      HUD_LAYOUT.badgeRowY +
+        (HUD_LAYOUT.badgeSize / 2) * ANIM.badges.nextPopScale +
+        IDLE_MOTION.nextIcon.bobPx,
+    ),
+    /** Clear space between that line and the tip of the pointer of a waiting pennant (the sway of its wave and bob included). */
+    tipGap: 24,
     /** The dashes fade in over this many px under `clearY`; above it they are hidden, so they never cross the HUD digits. */
     lineFadeBand: 60,
   },
