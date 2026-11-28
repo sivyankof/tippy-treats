@@ -27,6 +27,8 @@ export interface TextKeyParts {
   stroke: string;
   strokeThickness: number;
   shadow: string;
+  /** Font style, alignment, background, padding and line spacing, in one string. */
+  layout: string;
   canvasWidth: number;
   canvasHeight: number;
   ascent: number;
@@ -43,6 +45,7 @@ export function textKey(p: TextKeyParts): string {
     p.stroke,
     p.strokeThickness,
     p.shadow,
+    p.layout,
     p.canvasWidth,
     p.canvasHeight,
     p.ascent,

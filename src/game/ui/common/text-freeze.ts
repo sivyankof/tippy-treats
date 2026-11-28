@@ -31,7 +31,8 @@ function contentOf(t: Frozen): string {
       color: String(style.color),
       stroke: String(style.stroke),
       strokeThickness: style.strokeThickness,
-      shadow: `${style.shadowColor}|${style.shadowOffsetX}|${style.shadowOffsetY}|${style.shadowBlur}`,
+      shadow: `${style.shadowColor}|${style.shadowOffsetX}|${style.shadowOffsetY}|${style.shadowBlur}|${style.shadowStroke}|${style.shadowFill}`,
+      layout: `${style.fontStyle}|${style.align}|${style.backgroundColor}|${t.padding.left},${t.padding.right},${t.padding.top},${t.padding.bottom}|${t.lineSpacing}`,
       canvasWidth: t.canvas.width,
       canvasHeight: t.canvas.height,
       ascent: metrics.ascent,
@@ -144,6 +145,8 @@ function pictureOf(scene: Phaser.Scene, t: Frozen): Picture | null {
 
 /** Whether the freezer may take `t` over: plain, nothing hangs on its drawing. */
 function freezable(t: Frozen): boolean {
+  // A pooled (inactive) object would be frozen and given back again and again.
+  if (!t.active) return false;
   if (t instanceof Phaser.GameObjects.Graphics) {
     return (
       freezeSpecOf(t) !== null && !t.input && !t.mask && t.blendMode === Phaser.BlendModes.NORMAL
@@ -326,14 +329,21 @@ export class TextFreezer {
     for (const [object, entry] of [...this.entries]) {
       if (!entry.image) continue;
       // Destroyed, pooled (inactive) or drawn anew: given back, so a pooled object shows again when reused.
-      if (!object.scene || !object.active || contentOf(object) !== entry.look.content) {
+      if (!object.scene || !object.active || !freezable(object)) {
         this.thaw(entry);
         this.entries.delete(object);
-      } else if (!sameLook(entry.look, lookOf(object))) this.mirror(entry);
+        continue;
+      }
+      // One look per frame: it carries the content key, which is not cheap for a text.
+      const look = lookOf(object);
+      if (look.content !== entry.look.content) {
+        this.thaw(entry);
+        this.entries.delete(object);
+      } else if (!sameLook(entry.look, look)) this.mirror(entry, look);
     }
   }
 
-  private mirror(entry: Entry): void {
+  private mirror(entry: Entry, look: Look = lookOf(entry.object)): void {
     const { object, image, picture } = entry;
     if (!image || !picture) return;
     const flat = object instanceof Phaser.GameObjects.Graphics;
@@ -346,11 +356,12 @@ export class TextFreezer {
       )
       .setRotation(object.rotation)
       .setScrollFactor(object.scrollFactorX, object.scrollFactorY)
-      .setDepth(object.depth)
       .setAlpha(object.alpha)
       .setVisible(object.visible)
       .setFlip(!flat && object.flipX, !flat && object.flipY);
-    entry.look = lookOf(object);
+    // Setting the depth always queues a sort of the whole display list: only when it changed.
+    if (image.depth !== object.depth) image.setDepth(object.depth);
+    entry.look = look;
   }
 
   private thaw(entry: Entry): void {
