@@ -68,6 +68,13 @@ describe('withCloudAdopted', () => {
     expect(adopted.settings).toEqual(here.settings);
   });
 
+  it('takes the settings of the copy when asked for (the window "Progress found")', () => {
+    const taken = withCloudAdopted(device(), { rev: 7, id: 'c7', save: cloudSave() }, 'cloud');
+    expect(taken.settings).toEqual(cloudSave().settings);
+    expect(taken.consent).toEqual(device().consent);
+    expect(taken.installId).toBe('device-a');
+  });
+
   it('takes the paid transactions of the copy, not a union', () => {
     expect(adopted.iap.processedTx).toEqual(['tx-there']);
   });
