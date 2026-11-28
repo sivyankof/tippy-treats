@@ -361,6 +361,12 @@ export const PERF = {
   densityCaps: [1, 1.5, 2, 3] as readonly number[],
   /** `&units=`: texture units per batch the renderer may be set to (Phaser takes 1 on phones by default). */
   textureUnits: [1, 2, 4, 8, 16] as readonly number[],
+  /** `&aa=`, `&stencil=`, `&power=`: the switches of the canvas context (debug builds only); the canvas is made once, so the menu keeps the choice under `storageKey` and reloads. */
+  render: {
+    storageKey: 'tippy.debug.render',
+    /** `&power=` names and the values of the context attribute they mean. */
+    powerNames: { default: 'default', high: 'high-performance', low: 'low-power' } as const,
+  },
 } as const;
 
 /** Parts of the run screen `&nobg`, `&nofar`, `&nohud` and `&notower` hide while the benchmark draws. */

@@ -132,6 +132,7 @@ class PerfDirector {
       textureUnits: webgl?.renderNodes?.maxParallelTextureUnits ?? 0,
       maxTextureUnits: webgl?.maxTextures ?? 0,
       hidden: params?.hidden ?? [],
+      context: webgl?.gl?.getContextAttributes() ?? null,
       automated: this.automated,
       look: chooseRunLook({ seed: PERF.seed, perf: params ?? {} }),
     });
