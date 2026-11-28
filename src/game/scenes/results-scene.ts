@@ -22,9 +22,11 @@ import { resultsFlow } from '../ui/menu/results/results-flow';
 import { presentedCreatures } from '../ui/menu/results/results-text';
 import type { ResultsXp } from '../ui/menu/results/results-xp';
 import { askForRatingOnResults } from '../ui/menu/results/results-rating';
+import { fxGuard } from '../common/fx-guard';
 import { cueMusic } from '../audio/music-cues';
 import { safeBand } from '../app/safe-area';
 import { frameOf, safeFrame } from '../ui/common/safe-frame';
+import { TextFreezer } from '../ui/common/text-freeze';
 
 /**
  * The end of a run: height, stats, coins, XP and the way on (docs/07-ui-screens.md, section 6).
@@ -56,6 +58,8 @@ export class ResultsScene extends Phaser.Scene {
   /** The HUD camera faded out on show; kept, because the HUD may shut down before this scene. */
   private hudCamera: Phaser.Cameras.Scene2D.Camera | null = null;
   private leaving = false;
+  /** Draws the texts from one sheet once the screen has settled. */
+  private freezer: TextFreezer | null = null;
   /** The share picture is being made: another tap waits for it. */
   private sharing = false;
   /** What the interstitial rules need to know about the run on screen. */
@@ -90,6 +94,8 @@ export class ResultsScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
       this.revealWanted = false;
+      this.freezer?.destroy();
+      this.freezer = null;
       this.hudCamera?.setAlpha(1);
       this.hudCamera = null;
     });
@@ -107,7 +113,7 @@ export class ResultsScene extends Phaser.Scene {
     this.revealWanted = true;
   }
 
-  override update(_time: number, delta: number): void {
+  override update(time: number, delta: number): void {
     if (!this.shown) {
       this.steps.shift()?.();
       if (this.revealWanted) this.show();
@@ -118,6 +124,7 @@ export class ResultsScene extends Phaser.Scene {
     this.xp?.update(delta);
     this.missions.update(delta);
     this.celebration?.update(delta);
+    if (this.freezer) fxGuard.call('results-text-freeze', this.freezer, this.freezer.update, time);
   }
 
   /** The dim veil and the header with the lines under the height. */
@@ -191,6 +198,7 @@ export class ResultsScene extends Phaser.Scene {
   private show(): void {
     for (let step = this.steps.shift(); step; step = this.steps.shift()) step();
     this.shown = true;
+    this.freezer = new TextFreezer(this);
     this.revealWanted = false;
     this.sys.setVisible(true);
     this.input.enabled = true;
