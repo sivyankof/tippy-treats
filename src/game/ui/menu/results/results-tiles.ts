@@ -52,7 +52,7 @@ export function createTileRow(
         width / 2 +
         i * (width + cfg.gap),
     );
-    if (tile.input) {
+    if (tile.button) {
       row.add(tile);
       return;
     }

@@ -55,6 +55,8 @@ export interface StatTileOptions {
 export class StatTile extends Phaser.GameObjects.Container {
   /** The plate under the content; a row may lift it out to draw the plates of its tiles together. */
   readonly plate: VolumePlate;
+  /** A button tile (it has `onTap`): its plate stays under its content, a flat tile's may be lifted out. */
+  readonly button: boolean;
   readonly value: Phaser.GameObjects.Text;
   private readonly label: Phaser.GameObjects.Text;
   private readonly mark: Phaser.GameObjects.Image | null = null;
@@ -66,6 +68,7 @@ export class StatTile extends Phaser.GameObjects.Container {
     super(scene, 0, 0);
     const { width, height, onTap } = options;
     const button = onTap !== undefined;
+    this.button = button;
     const plate = (this.plate = createPlate(
       scene,
       button ? 'tileButton' : 'tile',
