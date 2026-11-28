@@ -3,6 +3,7 @@ import type { CloudCopy } from '../../core/save/cloud-merge';
 import { gameState } from '../../state';
 import type { HomeAsk } from '../ui/menu/home/home-asks';
 import { openChoiceWindow, openFoundWindow } from '../ui/menu/cloud/cloud-windows';
+import { applySavedSettings } from '../app/apply-settings';
 import { cloudSync } from './cloud-actions';
 import type { TakeHow } from './cloud-sync';
 import { summarize } from './cloud-summary';
@@ -13,6 +14,8 @@ function takeAndRebuild(scene: Phaser.Scene, copy: CloudCopy, how: TakeHow): voi
   void cloudSync()
     .takeCloud(copy, how)
     .then(() => {
+      // The settings of the copy are in the save now: the language and the switches follow at once.
+      if (how === 'found') applySavedSettings();
       scene.input.enabled = true;
       if (scene.sys.isActive()) scene.scene.restart();
     });
@@ -45,7 +48,7 @@ export const cloudAsk: HomeAsk = {
     const cloud = summarize(copy.save, copy.savedAt);
     if (decision.kind === 'found') {
       openFoundWindow(scene, cloud, {
-        restore: () => takeAndRebuild(scene, copy, 'chosen'),
+        restore: () => takeAndRebuild(scene, copy, 'found'),
         startOver: keepHere,
       });
       return;

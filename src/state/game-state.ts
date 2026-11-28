@@ -87,7 +87,7 @@ import {
 } from './streak';
 import { withBakerLevel, withBakerLevelBumped, withCreaturesBumped } from './debug-grants';
 import { withProgressReset } from './reset';
-import { withCloudAdopted, withCloudSent } from './cloud/cloud-adopt';
+import { withCloudAdopted, withCloudSent, type AdoptSettings } from './cloud/cloud-adopt';
 import type { CloudCopy } from '../core/save/cloud-merge';
 import { serializeSave } from '../core/save/load';
 import { REPLACED_SAVE_PREFIX } from '../data/app/cloud';
@@ -871,9 +871,9 @@ export class GameState {
    * Takes the cloud copy instead of the local save (see `withCloudAdopted`) and writes it at once.
    * The caller then checks the purchases and builds Home again.
    */
-  adopt(copy: Pick<CloudCopy, 'rev' | 'id' | 'save'>): void {
+  adopt(copy: Pick<CloudCopy, 'rev' | 'id' | 'save'>, settings?: AdoptSettings): void {
     this.progressCount += 1;
-    this.store.replace(withCloudAdopted(this.store.save, copy));
+    this.store.replace(withCloudAdopted(this.store.save, copy, settings));
     this.store.flush();
   }
 
