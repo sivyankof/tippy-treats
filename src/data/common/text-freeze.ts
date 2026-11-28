@@ -19,6 +19,4 @@ export const TEXT_FREEZE = {
   sheetMaxHeight: 4096,
   /** Empty pixels kept around every copy so linear sampling never reads a neighbour. */
   gap: 2,
-  /** Shelf height step of the sheet packer, px. */
-  shelfStep: 8,
 } as const;

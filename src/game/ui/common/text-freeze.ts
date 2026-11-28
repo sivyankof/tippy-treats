@@ -3,7 +3,7 @@ import { TEXT_FREEZE } from '../../../data/common/text-freeze';
 import { drawGraphicsToCanvas } from '../../common/graphics-to-canvas';
 import { freezeSpecOf } from './graphics-freeze';
 import { sameLook, type Look } from './text-look';
-import { ShelfPacker } from '../../../util/shelf-packer';
+import { RectPacker } from '../../../util/rect-packer';
 
 /** What the freezer takes over: a text, or a picture of a texture that is its own (not a cell of the shared atlas). */
 type Frozen = Phaser.GameObjects.Text | Phaser.GameObjects.Image | Phaser.GameObjects.Graphics;
@@ -259,8 +259,8 @@ export class TextFreezer {
     for (const entry of all) this.thaw(entry);
     this.dropSheet();
     this.freezes++;
-    const { sheetWidth, sheetMaxHeight, gap, shelfStep } = TEXT_FREEZE;
-    const packer = new ShelfPacker(sheetWidth, sheetMaxHeight, shelfStep);
+    const { sheetWidth, sheetMaxHeight, gap } = TEXT_FREEZE;
+    const packer = new RectPacker(sheetWidth, sheetMaxHeight);
     const placed: Array<{ entry: Entry; picture: Picture; x: number; y: number }> = [];
     for (const entry of all) {
       const picture = pictureOf(this.scene, entry.object);
