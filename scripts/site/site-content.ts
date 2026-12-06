@@ -34,6 +34,39 @@ export const SITE_SHOTS = [
   '08-daily',
 ] as const;
 
+/** Pieces of the zone backdrops the pages draw their skies from (game texture keys, `site-art.ts`). */
+export const SITE_BACKDROPS = [
+  'bd_k_tiles',
+  'bd_k_shelves',
+  'bd_k_clock',
+  'bd_k_mug',
+  'bd_k_pot',
+  'bd_k_utensils',
+  'bd_far_kitchen',
+  'tr_cloud',
+  'bd_far_showcase',
+  'bd_s_awning',
+  'bd_s_treats',
+  'bd_s_cake',
+  'bd_r_far',
+  'bd_r_mid',
+  'bd_mountains',
+  'bd_r_bird',
+  'bd_c_far',
+  'bd_c_mid',
+  'bd_c_near',
+  'bd_c_balloon',
+  'bd_c_plane',
+  'bd_far_clouds',
+  'bd_far_stars',
+  'bd_t_moon',
+  'bd_t_sparkles',
+  'bd_p_nebula',
+  'bd_p_sparkles',
+  'bd_p_satellite',
+  'bd_planet_cookie',
+] as const;
+
 /** Sizes of the site pictures: path under site/ → [width, height] (written by site-art.ts). */
 export type SiteImages = Record<string, [number, number]>;
 
@@ -55,6 +88,9 @@ export interface LangText {
   play: { soon: string; big: string };
   footer: { privacy: string; terms: string; support: string; made: string };
   langName: string;
+  /** Accessible names of the living tower of the home page and of its run recording. */
+  towerAlt: string;
+  runAlt: string;
   shotAlt: Record<(typeof SITE_SHOTS)[number], string>;
   home: {
     title: string;
@@ -145,6 +181,8 @@ export const TEXT: Record<SiteLang, LangText> = {
       made: 'Tippy Treats is made and supported by an independent developer.',
     },
     langName: 'English',
+    towerAlt: 'Dessert creatures of the game stack into a wobbly tower',
+    runAlt: 'A real run of Tippy Treats',
     shotAlt: {
       '02-tap': 'A dessert layer flies over the tower: tap to drop it',
       '03-wobble': 'The tower of desserts wobbles and the faces panic',
@@ -443,6 +481,8 @@ export const TEXT: Record<SiteLang, LangText> = {
       made: 'Tippy Treats разрабатывает и поддерживает независимый разработчик.',
     },
     langName: 'Русский',
+    towerAlt: 'Существа-десерты из игры складываются в шаткую башню',
+    runAlt: 'Настоящий забег в Tippy Treats',
     shotAlt: {
       '02-tap': 'Слой-десерт летит над башней: коснись, чтобы уронить',
       '03-wobble': 'Башня из десертов качается, лица в панике',

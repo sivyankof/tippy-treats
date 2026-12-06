@@ -118,7 +118,11 @@ describe('links and pictures', () => {
 
   it('every local link and picture leads to a file of site/', () => {
     for (const [name, html] of pages) {
-      for (const ref of attr(html, /(?:href|src)="([^"]+)"/g)) {
+      const refs = [
+        ...attr(html, /(?:href|src|poster|data-src)="([^"]+)"/g),
+        ...attr(html, /url\(([^)'"]+)\)/g),
+      ];
+      for (const ref of refs) {
         if (/^(https?:|mailto:)/.test(ref)) continue;
         const path = posix.normalize(posix.join(posix.dirname(name), ref.split(/[?#]/)[0] ?? ''));
         const file = join(SITE_DIR, path);

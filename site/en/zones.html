@@ -22,59 +22,89 @@
     <meta property="og:image:alt" content="Tippy Treats" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="apple-itunes-app" content="app-id=6835430596" />
-    <meta name="theme-color" content="#fff6ec" />
+    <meta name="theme-color" content="#ffd9b8" />
     <link rel="icon" href="../img/icon-64.png" />
     <link rel="apple-touch-icon" href="../img/icon-192.png" />
+    <link rel="preload" href="../fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../style.css" />
+    <script>(function(r,w){r.classList.add('js');var d=w.innerWidth>=900,h=d?Math.min(w.innerHeight-150,760):w.innerHeight-400,x=d?Math.min(w.innerWidth*0.36,420):w.innerWidth-40,s=Math.max(0.24,Math.min(h/940,x/420,0.82));r.style.setProperty('--ts',s.toFixed(3));r.style.setProperty('--th',Math.round(940*s)+'px')})(document.documentElement,window)</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sivyankof.github.io/tippy-treats-site/en/"},{"@type":"ListItem","position":2,"name":"Zones","item":"https://sivyankof.github.io/tippy-treats-site/en/zones.html"}]}</script>
   </head>
   <body>
+    <div class="sky sky-climb" aria-hidden="true">
+      <div class="px" data-k="-0.08" style="--y:10%;--tw:512px;--th:512px;--dur:170s"><div class="drift" style="background-image:url(../img/bd/bd_c_near.webp)"></div></div>
+      <div class="px" data-k="0.35" style="--y:26%;--tw:512px;--th:512px;--dur:210s"><div class="drift" style="background-image:url(../img/bd/bd_c_far.webp)"></div></div>
+      <div class="px" data-k="0.18" style="--y:30%;--tw:512px;--th:512px;--dur:150s"><div class="drift rev" style="background-image:url(../img/bd/bd_c_mid.webp)"></div></div>
+      <div class="px cross" data-k="0.5" style="--y:22%;height:50px"><img src="../img/bd/bd_c_plane.webp" width="120" height="50" alt="" class="fly plane" loading="lazy" decoding="async" /></div>
+      <div class="px cross" data-k="0.3" style="--y:29%;height:190px"><img src="../img/bd/bd_c_balloon.webp" width="130" height="190" alt="" class="fly balloon" loading="lazy" decoding="async" /></div>
+      <div class="px" data-k="0.25" style="--y:41%;--tw:360px"><img src="../img/bd/tr_cloud.webp" width="560" height="202" alt="" class="bigcloud" loading="lazy" decoding="async" /></div>
+      <div class="px" data-k="0.32" style="--y:40%;--tw:512px;--th:512px;--dur:300s"><div class="drift" style="background-image:url(../img/bd/bd_r_far.webp)"></div></div>
+      <div class="px" data-k="0.2" style="--y:45%;--tw:768px;--th:540px;--dur:400s"><div class="drift" style="background-image:url(../img/bd/bd_mountains.webp)"></div></div>
+      <div class="px" data-k="0.12" style="--y:47%;--tw:512px;--th:512px;--dur:260s"><div class="drift rev" style="background-image:url(../img/bd/bd_r_mid.webp)"></div></div>
+      <div class="px" data-k="0.3" style="--y:56%;--tw:512px;--th:512px;--dur:190s"><div class="drift" style="background-image:url(../img/bd/bd_far_clouds.webp)"></div></div>
+      <div class="px" data-k="0.1" style="--y:62%;--tw:512px;--th:512px;--dur:140s"><div class="drift rev" style="background-image:url(../img/bd/bd_c_mid.webp)"></div></div>
+      <div class="px cross" data-k="0.4" style="--y:59%;height:30px"><img src="../img/bd/bd_r_bird.webp" width="60" height="30" alt="" class="fly bird" loading="lazy" decoding="async" /></div>
+      <div class="px tw" data-k="0.35" style="--y:74%;--tw:512px;--th:512px;--dur:500s"><div class="drift" style="background-image:url(../img/bd/bd_t_sparkles.webp)"></div></div>
+      <div class="px tw" data-k="0.15" style="--y:80%;--tw:512px;--th:512px;--dur:380s"><div class="drift rev" style="background-image:url(../img/bd/bd_p_sparkles.webp)"></div></div>
+      <div class="px" data-k="0.28" style="--y:76%;height:240px"><div class="moon"><img src="../img/bd/bd_t_moon.webp" width="150" height="150" alt="" loading="lazy" decoding="async" /></div></div>
+      <div class="px" data-k="0.2" style="--y:88%;--tw:512px;--th:512px;--dur:420s"><div class="drift rev" style="background-image:url(../img/bd/bd_p_nebula.webp)"></div></div>
+      <div class="px" data-k="-0.1" style="--y:92%;height:200px"><div class="planet"><img src="../img/bd/bd_planet_cookie.webp" width="150" height="150" alt="" loading="lazy" decoding="async" /></div></div>
+      <div class="px cross" data-k="0.3" style="--y:96%;height:70px"><img src="../img/bd/bd_p_satellite.webp" width="140" height="70" alt="" class="fly sat" loading="lazy" decoding="async" /></div>
+      <div class="sprinkles" id="sprinkles"></div>
+    </div>
+
     <header class="site-header">
-      <div class="wrap">
+      <div class="bar">
         <a class="brand" href="../en/"><img src="../img/icon-64.png" width="32" height="32" alt="" />Tippy Treats</a>
+        <nav class="site-nav" aria-label="Tippy Treats"><a href="../en/how-to-play.html">How to play</a><a href="../en/creatures/">Creatures</a><a href="../en/zones.html" aria-current="page">Zones</a><a href="../en/faq.html">FAQ</a></nav>
         <nav class="lang-switch" aria-label="Language"><a href="../en/zones.html" hreflang="en" lang="en" class="active" aria-current="page">EN</a><a href="../ru/zones.html" hreflang="ru" lang="ru">RU</a></nav>
+        <a class="btn small" href="https://apps.apple.com/app/id6835430596" rel="noopener" aria-label="Tippy Treats in the App Store">App Store</a>
       </div>
-      <nav class="site-nav" aria-label="Tippy Treats"><div class="wrap"><a href="../en/how-to-play.html">How to play</a><a href="../en/creatures/">Creatures</a><a href="../en/zones.html" aria-current="page">Zones</a><a href="../en/faq.html">FAQ</a></div></nav>
     </header>
 
     <main>
       <div class="wrap">
+<section class="panel wide">
+<img src="../img/shots/en-07-space.webp" width="520" height="1130" alt="A tall tower of desserts in the Space zone" class="shot side" />
 <nav class="crumbs" aria-label="breadcrumb"><a href="./">Home</a> › Zones</nav>
 <h1>Six zones: from the kitchen to outer space</h1>
 <p class="lead">Every 20 layers the tower climbs into a new zone: a new background, a new music layer and a new rule for the flying layer. Higher zones also give more points per layer.</p>
-<img src="../img/shots/en-07-space.webp" width="520" height="1130" alt="A tall tower of desserts in the Space zone" class="shot side" loading="lazy" decoding="async" />
-<ol class="zones">
-<li class="zone zone-kitchen"><h2>1. Kitchen</h2>
+</section>
+<ol class="zones wide">
+<li class="panel zone zone-kitchen reveal"><div class="zone-sky" aria-hidden="true"><img src="../img/bd/bd_far_kitchen.webp" width="300" height="300" alt="" loading="lazy" decoding="async" style="left:0;bottom:-40px;opacity:.7" /><img src="../img/bd/bd_k_clock.webp" width="52" height="87" alt="" loading="lazy" decoding="async" style="right:22%;top:14px" /><img src="../img/bd/bd_k_shelves.webp" width="200" height="200" alt="" loading="lazy" decoding="async" style="left:4%;top:70px" /><img src="../img/bd/bd_k_mug.webp" width="40" height="44" alt="" loading="lazy" decoding="async" style="left:14%;top:52px" /><img src="../img/bd/bd_k_pot.webp" width="84" height="71" alt="" loading="lazy" decoding="async" style="right:6%;bottom:6px" /></div><div class="zone-body"><h2>1. Kitchen</h2>
 <p class="range">Layers 1–20</p>
-<p>The warm-up zone with no special rule. A good place to learn the timing.</p></li>
-<li class="zone zone-showcase"><h2>2. Shop Window</h2>
+<p>The warm-up zone with no special rule. A good place to learn the timing.</p></div></li>
+<li class="panel zone zone-showcase reveal"><div class="zone-sky" aria-hidden="true"><img src="../img/bd/bd_far_showcase.webp" width="260" height="260" alt="" loading="lazy" decoding="async" style="left:-10px;bottom:-110px;opacity:.9" /><img src="../img/bd/bd_s_awning.webp" width="512" height="512" alt="" loading="lazy" decoding="async" style="left:0;top:-4px;width:100%;height:auto" /><img src="../img/bd/bd_s_treats.webp" width="220" height="220" alt="" loading="lazy" decoding="async" style="right:2%;bottom:-130px" /><img src="../img/bd/bd_s_cake.webp" width="70" height="51" alt="" class="drifty" loading="lazy" decoding="async" style="left:56%;bottom:10px" /></div><div class="zone-body"><h2>2. Shop Window</h2>
 <p class="range">Layers 21–40</p>
-<p>Layers come in from a random side, and every few layers one flies faster: it is outlined in red in advance.</p></li>
-<li class="zone zone-roof"><h2>3. Rooftop</h2>
+<p>Layers come in from a random side, and every few layers one flies faster: it is outlined in red in advance.</p></div></li>
+<li class="panel zone zone-roof reveal"><div class="zone-sky" aria-hidden="true"><img src="../img/bd/bd_mountains.webp" width="360" height="253" alt="" loading="lazy" decoding="async" style="left:0;bottom:-40px;opacity:.8" /><img src="../img/bd/bd_r_far.webp" width="300" height="300" alt="" loading="lazy" decoding="async" style="right:-20px;bottom:-140px" /><img src="../img/bd/bd_r_bird.webp" width="44" height="22" alt="" class="drifty" loading="lazy" decoding="async" style="left:30%;top:30px" /></div><div class="zone-body"><h2>3. Rooftop</h2>
 <p class="range">Layers 41–60</p>
-<p>The layer slows down near the edges and is quicker in the middle.</p></li>
-<li class="zone zone-clouds"><h2>4. Clouds</h2>
+<p>The layer slows down near the edges and is quicker in the middle.</p></div></li>
+<li class="panel zone zone-clouds reveal"><div class="zone-sky" aria-hidden="true"><img src="../img/bd/bd_c_far.webp" width="280" height="280" alt="" loading="lazy" decoding="async" style="left:-30px;top:-60px" /><img src="../img/bd/bd_c_mid.webp" width="300" height="300" alt="" loading="lazy" decoding="async" style="right:-40px;bottom:-110px" /><img src="../img/bd/bd_c_balloon.webp" width="70" height="102" alt="" class="drifty" loading="lazy" decoding="async" style="left:58%;top:12px" /></div><div class="zone-body"><h2>4. Clouds</h2>
 <p class="range">Layers 61–80</p>
-<p>Clouds drift across and hide the flying layer for a moment: aim by its shadow.</p></li>
-<li class="zone zone-stars"><h2>5. Stars</h2>
+<p>Clouds drift across and hide the flying layer for a moment: aim by its shadow.</p></div></li>
+<li class="panel zone zone-stars reveal"><div class="zone-sky" aria-hidden="true"><img src="../img/bd/bd_t_sparkles.webp" width="300" height="300" alt="" loading="lazy" decoding="async" style="left:0;top:0" /><img src="../img/bd/bd_t_sparkles.webp" width="280" height="280" alt="" loading="lazy" decoding="async" style="right:0;bottom:-120px" /><img src="../img/bd/bd_t_moon.webp" width="96" height="96" alt="" class="drifty" loading="lazy" decoding="async" style="right:12%;top:20px" /></div><div class="zone-body"><h2>5. Stars</h2>
 <p class="range">Layers 81–100</p>
-<p>A trick: sometimes a layer stops for a split second and turns back.</p></li>
-<li class="zone zone-space"><h2>6. Space</h2>
+<p>A trick: sometimes a layer stops for a split second and turns back.</p></div></li>
+<li class="panel zone zone-space reveal"><div class="zone-sky" aria-hidden="true"><img src="../img/bd/bd_p_nebula.webp" width="340" height="340" alt="" loading="lazy" decoding="async" style="left:-40px;top:-90px;opacity:.5" /><img src="../img/bd/bd_p_sparkles.webp" width="280" height="280" alt="" loading="lazy" decoding="async" style="right:0;top:-40px" /><img src="../img/bd/bd_planet_cookie.webp" width="96" height="96" alt="" class="drifty" loading="lazy" decoding="async" style="left:12%;top:26px" /><img src="../img/bd/bd_p_satellite.webp" width="80" height="40" alt="" loading="lazy" decoding="async" style="right:14%;top:60px" /></div><div class="zone-body"><h2>6. Space</h2>
 <p class="range">Layers 101 and up</p>
-<p>Every layer gets a random rule of the zones below; higher up, two at once. A see-through nebula drifts instead of clouds. Space goes on in laps of 20 layers, and from the second lap the maximum layer width shrinks a little with each lap.</p></li>
+<p>Every layer gets a random rule of the zones below; higher up, two at once. A see-through nebula drifts instead of clouds. Space goes on in laps of 20 layers, and from the second lap the maximum layer width shrinks a little with each lap.</p></div></li>
 </ol>
-<h2>Start from a checkpoint</h2>
-<p>Reach a zone from the ground in Classic and it opens as a checkpoint: a later run can start right there. Your record still counts the best height of any run.</p>
+<section class="panel reveal"><h2>Start from a checkpoint</h2>
+<p>Reach a zone from the ground in Classic and it opens as a checkpoint: a later run can start right there. Your record still counts the best height of any run.</p></section>
       </div>
     </main>
 
     <footer class="site-footer">
       <div class="wrap">
-        <p class="store-buttons"><a class="store-button" href="https://apps.apple.com/app/id6835430596" rel="noopener" aria-label="Tippy Treats in the App Store">Download on the App Store</a><span class="store-button off" aria-disabled="true">Google Play: coming soon</span></p>
-        <div class="footer-links"><a href="../privacy.html?lang=en">Privacy Policy</a><a href="../terms.html?lang=en">Terms of Use</a><a href="../support.html?lang=en">Support</a></div>
-        <p><a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a></p>
-        <p>Tippy Treats is made and supported by an independent developer.</p>
+        <div class="panel foot reveal">
+          <p class="store-buttons"><a class="btn" href="https://apps.apple.com/app/id6835430596" rel="noopener">Download on the App Store</a><span class="btn off" aria-disabled="true">Google Play: coming soon</span></p>
+          <div class="footer-links"><a href="../privacy.html?lang=en">Privacy Policy</a><a href="../terms.html?lang=en">Terms of Use</a><a href="../support.html?lang=en">Support</a></div>
+          <p><a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a></p>
+          <p>Tippy Treats is made and supported by an independent developer.</p>
+        </div>
       </div>
     </footer>
+    <script src="../site.js" defer></script>
   </body>
 </html>

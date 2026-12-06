@@ -97,9 +97,22 @@
     }
   }
 
+  // The menu of the search pages: each link leads to the page of the current language.
+  function localizeMenu(lang) {
+    var links = doc.querySelectorAll('a[data-page]');
+    for (var i = 0; i < links.length; i++) {
+      var link = links[i];
+      link.setAttribute(
+        'href',
+        (link.getAttribute('data-base') || '') + lang + '/' + link.getAttribute('data-page'),
+      );
+    }
+  }
+
   var lang = detectLang();
   showLang(lang);
   highlightSwitch(lang);
   carryLang(lang);
+  localizeMenu(lang);
   jumpToAnchor(lang);
 })();

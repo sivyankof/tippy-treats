@@ -132,6 +132,9 @@ const appStoreUrl = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 const playUrl = (lang: SiteLang): string =>
   `https://play.google.com/store/apps/details?id=${PLAY_PACKAGE}&hl=${lang}`;
 
+/** The look of a page's sky: the whole climb (home, zones), a day sky (other pages). */
+type SkyKind = 'climb' | 'day';
+
 /** A page of one language: its path under the language folder ('' for home). */
 interface PageSpec {
   lang: SiteLang;
@@ -140,6 +143,7 @@ interface PageSpec {
   desc: string;
   body: string;
   ld: object[];
+  sky: SkyKind;
   ogType?: string;
 }
 
@@ -147,31 +151,56 @@ function json(data: object): string {
   return `    <script type="application/ld+json">${JSON.stringify(data).replace(/<\//g, '<\\/')}</script>\n`;
 }
 
-function img(up: string, path: string, alt: string, cls = '', lazy = true): string {
-  const size = IMAGES[path];
-  if (!size) throw new Error(`no size for ${path}: run scripts/site/site-art.ts`);
-  const [w, h] = size;
+function size(path: string): [number, number] {
+  const found = IMAGES[path];
+  if (!found) throw new Error(`no size for ${path}: run scripts/site/site-art.ts`);
+  return found;
+}
+
+function img(up: string, path: string, alt: string, cls = '', lazy = true, width?: number): string {
+  const [w, h] = size(path);
+  const shown = width ?? w;
+  const shownH = Math.round((h * shown) / w);
   return (
-    `<img src="${up}${path}" width="${String(w)}" height="${String(h)}" alt="${esc(alt)}"` +
+    `<img src="${up}${path}" width="${String(shown)}" height="${String(shownH)}" alt="${esc(alt)}"` +
     `${cls ? ` class="${cls}"` : ''}${lazy ? ' loading="lazy" decoding="async"' : ''} />`
+  );
+}
+
+/** A creature that blinks: the open frame over the shut one (site.js toggles `blink`). */
+function blinker(up: string, id: CreatureId, alt: string, lazy = true): string {
+  const open = `img/creatures/${id}-open.webp`;
+  const shut = `img/creatures/${id}-blink.webp`;
+  return (
+    `<span class="blinker">${img(up, open, alt, 'o', lazy)}` +
+    `${img(up, shut, '', 'b', true).replace('alt=""', 'alt="" aria-hidden="true"')}</span>`
   );
 }
 
 function storeButtons(t: LangText, lang: SiteLang): string {
   const play = PLAY_LIVE
-    ? `<a class="store-button" href="${esc(playUrl(lang))}" rel="noopener">${esc(t.play.big)}</a>`
-    : `<span class="store-button off" aria-disabled="true">${esc(t.play.soon)}</span>`;
+    ? `<a class="btn" href="${esc(playUrl(lang))}" rel="noopener">${esc(t.play.big)}</a>`
+    : `<span class="btn off" aria-disabled="true">${esc(t.play.soon)}</span>`;
   return (
-    `<p class="store-buttons"><a class="store-button" href="${appStoreUrl}" rel="noopener" ` +
-    `aria-label="${esc(t.appStore.aria)}">${esc(t.appStore.big)}</a>${play}</p>`
+    `<p class="store-buttons"><a class="btn" href="${appStoreUrl}" rel="noopener">` +
+    `${esc(t.appStore.big)}</a>${play}</p>`
   );
 }
 
-function blocks(list: readonly Block[], level = 'h2'): string {
+/** Panels of text blocks; a creature peeks over each when `peeks` names them. */
+function panels(list: readonly Block[], up: string, peeks: readonly CreatureId[] = []): string {
   return list
-    .map(
-      (b) => `<${level}>${esc(b.h)}</${level}>\n` + b.p.map((p) => `<p>${esc(p)}</p>`).join('\n'),
-    )
+    .map((b, i) => {
+      const id = peeks[i];
+      const peek = id
+        ? `<span class="peek" data-blink style="--i:${String(i)}">${blinker(up, id, '')}</span>`
+        : '';
+      return (
+        `<section class="panel reveal${id ? ' peeked' : ''}">${peek}<h2>${esc(b.h)}</h2>\n` +
+        b.p.map((p) => `<p>${esc(p)}</p>`).join('\n') +
+        '</section>'
+      );
+    })
     .join('\n');
 }
 
@@ -190,17 +219,127 @@ function breadcrumbs(items: ReadonlyArray<[string, string]>): object {
   };
 }
 
-function page(spec: PageSpec): string {
-  const { lang, rel } = spec;
-  const t = TEXT[lang];
-  const depth = rel.split('/').length;
-  const up = '../'.repeat(depth);
-  const canonical = url(lang, rel);
-  const alternates =
-    SITE_LANGS.map(
-      (l) => `    <link rel="alternate" hreflang="${l}" href="${url(l, rel)}" />\n`,
-    ).join('') +
-    `    <link rel="alternate" hreflang="x-default" href="${rel ? url('en', rel) : SITE.base}" />\n`;
+/** A repeating band of a backdrop piece that drifts sideways; `k` is its parallax speed. */
+function band(
+  up: string,
+  key: string,
+  y: string,
+  k: number,
+  dur: number,
+  rev = false,
+  extra = '',
+): string {
+  const [w, h] = size(`img/bd/${key}.webp`);
+  return (
+    `<div class="px${extra}" data-k="${String(k)}" style="--y:${y};--tw:${String(w)}px;--th:${String(h)}px;--dur:${String(dur)}s">` +
+    `<div class="drift${rev ? ' rev' : ''}" style="background-image:url(${up}img/bd/${key}.webp)"></div></div>`
+  );
+}
+
+/** A single piece crossing the sky (plane, balloon, bird, satellite). */
+function flyer(up: string, key: string, cls: string, y: string, k: number): string {
+  const [w, h] = size(`img/bd/${key}.webp`);
+  return (
+    `<div class="px cross" data-k="${String(k)}" style="--y:${y};height:${String(h)}px">` +
+    `${img(up, `img/bd/${key}.webp`, '', `fly ${cls}`, true, w)}</div>`
+  );
+}
+
+/** The sky behind a page: the game's zones, layer by layer, at different parallax speeds. */
+function sky(kind: SkyKind, up: string): string {
+  const parts =
+    kind === 'climb'
+      ? [
+          band(up, 'bd_c_near', '10%', -0.08, 170),
+          band(up, 'bd_c_far', '26%', 0.35, 210),
+          band(up, 'bd_c_mid', '30%', 0.18, 150, true),
+          flyer(up, 'bd_c_plane', 'plane', '22%', 0.5),
+          flyer(up, 'bd_c_balloon', 'balloon', '29%', 0.3),
+          `<div class="px" data-k="0.25" style="--y:41%;--tw:360px">${img(up, 'img/bd/tr_cloud.webp', '', 'bigcloud', true, 560)}</div>`,
+          band(up, 'bd_r_far', '40%', 0.32, 300),
+          band(up, 'bd_mountains', '45%', 0.2, 400),
+          band(up, 'bd_r_mid', '47%', 0.12, 260, true),
+          band(up, 'bd_far_clouds', '56%', 0.3, 190),
+          band(up, 'bd_c_mid', '62%', 0.1, 140, true),
+          flyer(up, 'bd_r_bird', 'bird', '59%', 0.4),
+          band(up, 'bd_t_sparkles', '74%', 0.35, 500, false, ' tw'),
+          band(up, 'bd_p_sparkles', '80%', 0.15, 380, true, ' tw'),
+          `<div class="px" data-k="0.28" style="--y:76%;height:240px"><div class="moon">${img(up, 'img/bd/bd_t_moon.webp', '', '', true, 150)}</div></div>`,
+          band(up, 'bd_p_nebula', '88%', 0.2, 420, true),
+          `<div class="px" data-k="-0.1" style="--y:92%;height:200px"><div class="planet">${img(up, 'img/bd/bd_planet_cookie.webp', '', '', true, 150)}</div></div>`,
+          flyer(up, 'bd_p_satellite', 'sat', '96%', 0.3),
+        ]
+      : [
+          band(up, 'bd_c_near', '8%', -0.08, 170),
+          band(up, 'bd_c_far', '24%', 0.35, 210),
+          band(up, 'bd_c_mid', '38%', 0.18, 150, true),
+          flyer(up, 'bd_c_plane', 'plane', '30%', 0.5),
+          flyer(up, 'bd_c_balloon', 'balloon', '46%', 0.3),
+          `<div class="px" data-k="0.25" style="--y:58%;--tw:360px">${img(up, 'img/bd/tr_cloud.webp', '', 'bigcloud', true, 560)}</div>`,
+          band(up, 'bd_far_clouds', '70%', 0.3, 190),
+          band(up, 'bd_r_far', '86%', 0.2, 300),
+          band(up, 'bd_r_mid', '92%', 0.12, 260, true),
+        ];
+  return (
+    `    <div class="sky sky-${kind}" aria-hidden="true">\n      ${parts.join('\n      ')}\n` +
+    `      <div class="sprinkles" id="sprinkles"></div>\n    </div>\n`
+  );
+}
+
+/** The head of every page: tags for search engines and sharing, the font of the language, the style. */
+function head(o: {
+  lang: SiteLang;
+  title: string;
+  desc: string;
+  canonical: string;
+  alternates: string;
+  ogType: string;
+  up: string;
+  ld: object[];
+}): string {
+  const t = TEXT[o.lang];
+  const og = `img/og-${o.lang}.jpg`;
+  const [ogW, ogH] = size(og);
+  const other = SITE_LANGS.filter((l) => l !== o.lang).map((l) => TEXT[l].locale);
+  const font =
+    o.lang === 'ru' ? 'nunito-cyrillic-wght-normal.woff2' : 'nunito-latin-wght-normal.woff2';
+  return `  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${esc(o.title)}</title>
+    <meta name="description" content="${esc(o.desc)}" />
+    <link rel="canonical" href="${o.canonical}" />
+${o.alternates}    <meta property="og:title" content="${esc(o.title)}" />
+    <meta property="og:description" content="${esc(o.desc)}" />
+    <meta property="og:url" content="${o.canonical}" />
+    <meta property="og:type" content="${o.ogType}" />
+    <meta property="og:site_name" content="Tippy Treats" />
+    <meta property="og:locale" content="${t.locale}" />
+${other.map((l) => `    <meta property="og:locale:alternate" content="${l}" />\n`).join('')}    <meta property="og:image" content="${SITE.base}${og}" />
+    <meta property="og:image:width" content="${String(ogW)}" />
+    <meta property="og:image:height" content="${String(ogH)}" />
+    <meta property="og:image:alt" content="Tippy Treats" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}" />
+    <meta name="theme-color" content="#ffd9b8" />
+    <link rel="icon" href="${o.up}img/icon-64.png" />
+    <link rel="apple-touch-icon" href="${o.up}img/icon-192.png" />
+    <link rel="preload" href="${o.up}fonts/${font}" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="${o.up}style.css" />
+    <script>${INLINE_HEAD}</script>
+${o.ld.map(json).join('')}  </head>`;
+}
+
+/**
+ * Runs before the first paint: marks JS on, and sizes the home tower for this window (the same
+ * sum as `towerScale` in site.js), so the first frame already has the final layout.
+ */
+const INLINE_HEAD =
+  "(function(r,w){r.classList.add('js');var d=w.innerWidth>=900,h=d?Math.min(w.innerHeight-150,760):w.innerHeight-400," +
+  'x=d?Math.min(w.innerWidth*0.36,420):w.innerWidth-40,s=Math.max(0.24,Math.min(h/940,x/420,0.82));' +
+  "r.style.setProperty('--ts',s.toFixed(3));r.style.setProperty('--th',Math.round(940*s)+'px')})(document.documentElement,window)";
+
+function header(t: LangText, lang: SiteLang, rel: string, up: string): string {
   const switcher = SITE_LANGS.map(
     (l) =>
       `<a href="${up}${l}/${rel}" hreflang="${l}" lang="${l}"` +
@@ -219,44 +358,48 @@ function page(spec: PageSpec): string {
         `<a href="${up}${lang}/${href}"${href === rel ? ' aria-current="page"' : ''}>${esc(label)}</a>`,
     )
     .join('');
-  const og = `img/og-${lang}.jpg`;
-  const [ogW, ogH] = IMAGES[og] ?? [0, 0];
-  const other = SITE_LANGS.filter((l) => l !== lang).map((l) => TEXT[l].locale);
+  return `    <header class="site-header">
+      <div class="bar">
+        <a class="brand" href="${up}${lang}/"><img src="${up}img/icon-64.png" width="32" height="32" alt="" />${esc(t.brand)}</a>
+        <nav class="site-nav" aria-label="Tippy Treats">${navLinks}</nav>
+        <nav class="lang-switch" aria-label="Language">${switcher}</nav>
+        <a class="btn small" href="${appStoreUrl}" rel="noopener" aria-label="${esc(t.appStore.aria)}">${esc(t.appStore.small)}</a>
+      </div>
+    </header>`;
+}
+
+function footer(t: LangText, lang: SiteLang, up: string): string {
   const legal = (page: 'privacy' | 'terms' | 'support', label: string): string =>
     `<a href="${up}${SITE.pages[page]}?lang=${lang}">${esc(label)}</a>`;
+  return `    <footer class="site-footer">
+      <div class="wrap">
+        <div class="panel foot reveal">
+          ${storeButtons(t, lang)}
+          <div class="footer-links">${legal('privacy', t.footer.privacy)}${legal('terms', t.footer.terms)}${legal('support', t.footer.support)}</div>
+          <p><a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a></p>
+          <p>${esc(t.footer.made)}</p>
+        </div>
+      </div>
+    </footer>`;
+}
+
+function page(spec: PageSpec): string {
+  const { lang, rel } = spec;
+  const t = TEXT[lang];
+  const depth = rel.split('/').length;
+  const up = '../'.repeat(depth);
+  const canonical = url(lang, rel);
+  const alternates =
+    SITE_LANGS.map(
+      (l) => `    <link rel="alternate" hreflang="${l}" href="${url(l, rel)}" />\n`,
+    ).join('') +
+    `    <link rel="alternate" hreflang="x-default" href="${rel ? url('en', rel) : SITE.base}" />\n`;
   return `<!doctype html>
 <html lang="${lang}">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${esc(spec.title)}</title>
-    <meta name="description" content="${esc(spec.desc)}" />
-    <link rel="canonical" href="${canonical}" />
-${alternates}    <meta property="og:title" content="${esc(spec.title)}" />
-    <meta property="og:description" content="${esc(spec.desc)}" />
-    <meta property="og:url" content="${canonical}" />
-    <meta property="og:type" content="${spec.ogType ?? 'website'}" />
-    <meta property="og:site_name" content="Tippy Treats" />
-    <meta property="og:locale" content="${t.locale}" />
-${other.map((l) => `    <meta property="og:locale:alternate" content="${l}" />\n`).join('')}    <meta property="og:image" content="${SITE.base}${og}" />
-    <meta property="og:image:width" content="${String(ogW)}" />
-    <meta property="og:image:height" content="${String(ogH)}" />
-    <meta property="og:image:alt" content="Tippy Treats" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}" />
-    <meta name="theme-color" content="#fff6ec" />
-    <link rel="icon" href="${up}img/icon-64.png" />
-    <link rel="apple-touch-icon" href="${up}img/icon-192.png" />
-    <link rel="stylesheet" href="${up}style.css" />
-${spec.ld.map(json).join('')}  </head>
+${head({ lang, title: spec.title, desc: spec.desc, canonical, alternates, ogType: spec.ogType ?? 'website', up, ld: spec.ld })}
   <body>
-    <header class="site-header">
-      <div class="wrap">
-        <a class="brand" href="${up}${lang}/"><img src="${up}img/icon-64.png" width="32" height="32" alt="" />${esc(t.brand)}</a>
-        <nav class="lang-switch" aria-label="Language">${switcher}</nav>
-      </div>
-      <nav class="site-nav" aria-label="Tippy Treats"><div class="wrap">${navLinks}</div></nav>
-    </header>
+${sky(spec.sky, up)}
+${header(t, lang, rel, up)}
 
     <main>
       <div class="wrap">
@@ -264,14 +407,8 @@ ${spec.body}
       </div>
     </main>
 
-    <footer class="site-footer">
-      <div class="wrap">
-        ${storeButtons(t, lang)}
-        <div class="footer-links">${legal('privacy', t.footer.privacy)}${legal('terms', t.footer.terms)}${legal('support', t.footer.support)}</div>
-        <p><a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a></p>
-        <p>${esc(t.footer.made)}</p>
-      </div>
-    </footer>
+${footer(t, lang, up)}
+    <script src="${up}site.js" defer></script>
   </body>
 </html>
 `;
@@ -300,11 +437,94 @@ function gameLd(lang: SiteLang): object {
   };
 }
 
+/** Creatures that peek over the panels: a different one for each panel of a page. */
+const HOME_PEEKS: readonly CreatureId[] = [
+  'honey',
+  'jelly',
+  'sprinkle',
+  'twins',
+  'frosty',
+  'rainbow',
+];
+const HOWTO_PEEKS: readonly CreatureId[] = [
+  'puff',
+  'caramel',
+  'ghost',
+  'brownie',
+  'crumb',
+  'lemon',
+  'jelly',
+];
+/** The four layers the tower of the home page starts with (bottom first) and the run's side guests. */
+const TOWER_BASE: readonly CreatureId[] = ['brownie', 'jelly', 'honey', 'sprinkle'];
+const RUN_SIDES: readonly CreatureId[] = ['honey', 'puff', 'jelly', 'rainbow'];
+
+/** Geometry of the tower stage (stage pixels, before the scale of `--ts`). */
+const TOWER = { plate: 840, step: 118, shadow: 31, width: 360 };
+
+function towerScene(lang: SiteLang): string {
+  const up = '../';
+  const t = TEXT[lang];
+  const heights = Object.fromEntries(
+    CREATURE_IDS.map((id) => [id, size(`img/creatures/${id}-open.webp`)]),
+  );
+  const layers = TOWER_BASE.map((id, k) => {
+    const [w, h] = size(`img/creatures/${id}-open.webp`);
+    const hh = Math.round((h * TOWER.width) / w);
+    const y = TOWER.plate - TOWER.step * k + TOWER.shadow - hh;
+    const x = [4, -5, 6, -3][k] ?? 0;
+    return (
+      `<div class="layer" style="transform:translate3d(${String(x)}px,${String(y)}px,0)">` +
+      `<div class="sq" style="transform-origin:50% ${String(hh - TOWER.shadow)}px">` +
+      `<img class="o" src="${up}img/creatures/${id}-open.webp" width="${String(TOWER.width)}" height="${String(hh)}" alt="" />` +
+      `<img class="b" src="${up}img/creatures/${id}-blink.webp" width="${String(TOWER.width)}" height="${String(hh)}" alt="" /></div></div>`
+    );
+  });
+  const [l0, l1, l2, l3] = layers;
+  return `<div class="tower-wrap" id="towerWrap" role="img" aria-label="${esc(t.towerAlt)}" data-img="${up}img/creatures/" data-sizes='${JSON.stringify(heights)}'>
+<div class="stage" id="stage"><i class="aura"></i><i class="bshadow"></i><div class="plate"><i></i></div><div class="stack" id="stack"><div class="g g0" id="g0">${l0 ?? ''}${l1 ?? ''}<div class="g g1" id="g1">${l2 ?? ''}${l3 ?? ''}<div class="g g2" id="g2"></div></div></div></div><div class="flyer" id="flyer"></div></div>
+</div>`;
+}
+
+/** The kitchen behind the tower: pieces of the game's kitchen backdrop in layers. */
+function kitchen(): string {
+  const up = '../';
+  const piece = (key: string, cls: string, width: number, k: number): string =>
+    `<div class="layer-k" data-k="${String(k)}">${img(up, `img/bd/${key}.webp`, '', cls, false, width)}</div>`;
+  return `<div class="kitchen" aria-hidden="true">
+<div class="layer-k tiles" data-k="0.06"></div>
+<div class="layer-k far" data-k="0.1" style="background:url(${up}img/bd/bd_far_kitchen.webp) 50% 40% / 380px auto repeat-x;opacity:.5"></div>
+${piece('bd_k_utensils', 'k-utensils', 120, 0.14)}
+${piece('bd_k_clock', 'k-clock', 64, 0.16)}
+${piece('bd_k_shelves', 'k-shelf-l', 220, 0.2)}
+${piece('bd_k_mug', 'k-mug', 46, 0.2)}
+${piece('bd_k_shelves', 'k-shelf-r', 220, 0.24)}
+${piece('bd_k_pot', 'k-pot', 92, 0.24)}
+</div>`;
+}
+
+function runSection(lang: SiteLang): string {
+  const up = '../';
+  const t = TEXT[lang];
+  const [w, h] = size(`media/run-${lang}.mp4`);
+  const side = (ids: readonly CreatureId[], cls: string, from: number): string =>
+    `<span class="run-side ${cls}" aria-hidden="true">${ids
+      .map(
+        (id, i) =>
+          `<span class="cr" data-blink style="--i:${String(from + i)};top:${String(10 + i * 52)}%">${blinker(up, id, '')}</span>`,
+      )
+      .join('')}</span>`;
+  return `<section class="run reveal">
+<div class="run-phone">${side(RUN_SIDES.slice(0, 2), 'l', 0)}<div class="run-frame"><video muted playsinline loop preload="none" width="${String(w)}" height="${String(h)}" poster="${up}media/run-${lang}.webp" data-src="${up}media/run-${lang}.mp4" aria-label="${esc(t.runAlt)}"></video></div>${side(RUN_SIDES.slice(2), 'r', 2)}</div>
+</section>`;
+}
+
 function homePage(lang: SiteLang): PageSpec {
   const t = TEXT[lang];
   const up = '../';
   const shots = SITE_SHOTS.map(
-    (s) => `<li>${img(up, `img/shots/${lang}-${s}.webp`, t.shotAlt[s], 'shot')}</li>`,
+    (s) =>
+      `<li><span class="phone">${img(up, `img/shots/${lang}-${s}.webp`, t.shotAlt[s], 'shot')}</span></li>`,
   ).join('\n');
   const more: Array<[string, string]> = [
     ['how-to-play.html', t.home.more.howTo],
@@ -312,33 +532,50 @@ function homePage(lang: SiteLang): PageSpec {
     ['zones.html', t.home.more.zones],
     ['faq.html', t.home.more.faq],
   ];
-  const cards = CREATURE_IDS.map((id) => creatureCard(lang, id, up)).join('\n');
-  const body = `<h1>${esc(t.home.h1)}</h1>
-${img(up, `img/og-${lang}.jpg`, t.home.h1, 'hero', false)}
+  const cards = CREATURE_IDS.map((id, i) => creatureCard(lang, id, up, i)).join('\n');
+  const body = `<section class="hero">
+${kitchen()}
+<div class="panel hero-card">
+<h1>${esc(t.home.h1)}</h1>
 ${storeButtons(t, lang)}
 ${t.home.lead.map((p) => `<p class="lead">${esc(p)}</p>`).join('\n')}
-${blocks(t.home.features)}
-<h2>${esc(t.home.shotsH)}</h2>
+</div>
+${towerScene(lang)}
+</section>
+${runSection(lang)}
+${panels(t.home.features, up, HOME_PEEKS)}
+<section class="panel reveal wide"><h2>${esc(t.home.shotsH)}</h2>
 <ul class="shots">
 ${shots}
 </ul>
-<h2>${esc(t.nav.creatures)}</h2>
+</section>
+<section class="panel reveal wide"><h2>${esc(t.nav.creatures)}</h2>
 <ul class="cards">
 ${cards}
 </ul>
-<h2>${esc(t.home.moreH)}</h2>
+</section>
+<section class="panel reveal wide"><h2>${esc(t.home.moreH)}</h2>
 <ul class="more">
 ${more.map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join('\n')}
-</ul>`;
-  return { lang, rel: '', title: t.home.title, desc: t.home.desc, body, ld: [gameLd(lang)] };
+</ul>
+</section>`;
+  return {
+    lang,
+    rel: '',
+    title: t.home.title,
+    desc: t.home.desc,
+    body,
+    ld: [gameLd(lang)],
+    sky: 'climb',
+  };
 }
 
-function creatureCard(lang: SiteLang, id: CreatureId, up: string): string {
+function creatureCard(lang: SiteLang, id: CreatureId, up: string, i: number): string {
   const g = GAME[lang].creature[id];
   const rarity = CREATURES[id].rarity;
   return (
-    `<li class="card rarity-${rarity}"><a href="${up}${lang}/creatures/${creatureSlug(id)}.html">` +
-    `${img(up, `img/creatures/${id}.webp`, `${g.name}, ${TEXT[lang].creatureDesserts[id]}`)}` +
+    `<li class="card rarity-${rarity}" data-blink style="--i:${String(i)}"><a href="${up}${lang}/creatures/${creatureSlug(id)}.html">` +
+    `<span class="pic"><i class="glow"></i><span class="breath">${blinker(up, id, `${g.name}, ${TEXT[lang].creatureDesserts[id]}`)}</span></span>` +
     `<span class="card-name">${esc(g.name)}</span>` +
     `<span class="card-power">${esc(abilityName(lang, id))}</span></a></li>`
   );
@@ -346,22 +583,23 @@ function creatureCard(lang: SiteLang, id: CreatureId, up: string): string {
 
 function howToPage(lang: SiteLang): PageSpec {
   const t = TEXT[lang];
-  const body = `<h1>${esc(t.howTo.h1)}</h1>
+  const up = '../';
+  const blocks = t.howTo.blocks;
+  const tips = blocks[blocks.length - 1];
+  const body = `<section class="panel wide">
+${img(up, `img/shots/${lang}-02-tap.webp`, t.shotAlt['02-tap'], 'shot side', false)}
+<h1>${esc(t.howTo.h1)}</h1>
 <p class="lead">${esc(t.howTo.lead)}</p>
-${img('../', `img/shots/${lang}-02-tap.webp`, t.shotAlt['02-tap'], 'shot side')}
-${t.howTo.blocks
-  .map((b, i) =>
-    i === t.howTo.blocks.length - 1
-      ? `<h2>${esc(b.h)}</h2>\n<ul>\n${b.p.map((p) => `<li>${esc(p)}</li>`).join('\n')}\n</ul>`
-      : blocks([b]),
-  )
-  .join('\n')}`;
+</section>
+${panels(blocks.slice(0, -1), up, HOWTO_PEEKS)}
+${tips ? `<section class="panel reveal peeked wide"><span class="peek" data-blink style="--i:7">${blinker(up, HOWTO_PEEKS[HOWTO_PEEKS.length - 1] ?? 'honey', '')}</span><h2>${esc(tips.h)}</h2>\n<ul>\n${tips.p.map((p) => `<li>${esc(p)}</li>`).join('\n')}\n</ul></section>` : ''}`;
   return {
     lang,
     rel: 'how-to-play.html',
     title: t.howTo.title,
     desc: t.howTo.desc,
     body,
+    sky: 'day',
     ld: [
       breadcrumbs([
         [t.nav.home, url(lang, '')],
@@ -375,22 +613,26 @@ function creaturesPage(lang: SiteLang): PageSpec {
   const t = TEXT[lang];
   const g = GAME[lang];
   const rarities = ['common', 'rare', 'epic', 'legendary'] as const;
+  let n = 0;
   const groups = rarities
     .map((r) => {
       const ids = CREATURE_IDS.filter((id) => CREATURES[id].rarity === r);
       return (
-        `<h2>${esc(g.rarity[r] ?? r)}</h2>\n<ul class="cards">\n` +
-        ids.map((id) => creatureCard(lang, id, '../../')).join('\n') +
-        '\n</ul>'
+        `<section class="panel reveal wide"><h2>${esc(g.rarity[r] ?? r)}</h2>\n<ul class="cards">\n` +
+        ids.map((id) => creatureCard(lang, id, '../../', n++)).join('\n') +
+        '\n</ul></section>'
       );
     })
     .join('\n');
-  const body = `<nav class="crumbs" aria-label="breadcrumb"><a href="../">${esc(t.nav.home)}</a> › ${esc(t.nav.creatures)}</nav>
+  const body = `<section class="panel wide">
+<nav class="crumbs" aria-label="breadcrumb"><a href="../">${esc(t.nav.home)}</a> › ${esc(t.nav.creatures)}</nav>
 <h1>${esc(t.creatures.h1)}</h1>
 <p class="lead">${esc(t.creatures.lead)}</p>
+</section>
 ${groups}
-<h2>${esc(t.creatures.teamsH)}</h2>
-${blocks(t.creatures.teams, 'h3')}`;
+<section class="panel reveal wide"><h2>${esc(t.creatures.teamsH)}</h2>
+${t.creatures.teams.map((b) => `<h3>${esc(b.h)}</h3>\n${b.p.map((p) => `<p>${esc(p)}</p>`).join('\n')}`).join('\n')}
+</section>`;
   const list = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -407,6 +649,7 @@ ${blocks(t.creatures.teams, 'h3')}`;
     title: t.creatures.title,
     desc: t.creatures.desc,
     body,
+    sky: 'day',
     ld: [
       breadcrumbs([
         [t.nav.home, url(lang, '')],
@@ -459,41 +702,46 @@ function creaturePage(lang: SiteLang, id: CreatureId, index: number): PageSpec {
   const next = CREATURE_IDS[(index + 1) % count] as CreatureId;
   const up = '../../';
   const power = powerText(lang, id);
-  const body = `<nav class="crumbs" aria-label="breadcrumb"><a href="../">${esc(t.nav.home)}</a> › <a href="./">${esc(t.nav.creatures)}</a> › ${esc(g.name)}</nav>
-<article class="creature rarity-${CREATURES[id].rarity}">
-${img(up, `img/creatures/${id}.webp`, `${g.name}, ${t.creatureDesserts[id]}`, 'creature-art', false)}
+  const body = `<article class="panel creature rarity-${CREATURES[id].rarity} wide">
+<nav class="crumbs" aria-label="breadcrumb"><a href="../">${esc(t.nav.home)}</a> › <a href="./">${esc(t.nav.creatures)}</a> › ${esc(g.name)}</nav>
+<div class="creature-stage" data-blink><i class="glow"></i><i class="glow"></i><div class="pedestal"><i></i></div><span class="breath">${blinker(up, id, `${g.name}, ${dessert}`, false)}</span></div>
 <h1>${esc(fill(c.h1, values))}</h1>
 <p class="lead">${esc(g.trait)}</p>
 <dl class="facts">
 <dt>${esc(c.rarity)}</dt><dd>${esc(rarity)}</dd>
-<dt>${esc(c.dessert)}</dt><dd>${esc(t.creatureDesserts[id])}</dd>
+<dt>${esc(c.dessert)}</dt><dd>${esc(dessert)}</dd>
 </dl>
-<h2>${esc(c.power)}: ${esc(values.ability)}</h2>
+</article>
+<section class="panel reveal"><h2>${esc(c.power)}: ${esc(values.ability)}</h2>
 <p>${esc(power.charAt(0).toUpperCase() + power.slice(1))}</p>
 <p>${esc(c.perfect)} ${esc(c.mastery)}</p>
-<h2>${esc(c.get)}</h2>
+</section>
+<section class="panel reveal"><h2>${esc(c.get)}</h2>
 <ul>
 ${CREATURES[id].unlock.map((u) => `<li>${esc(unlockText(lang, u))}</li>`).join('\n')}
 </ul>
-<h2>${esc(c.about)}</h2>
+</section>
+<section class="panel reveal"><h2>${esc(c.about)}</h2>
 <dl class="facts">
 <dt>${esc(c.character)}</dt><dd>${esc(g.bio.character)}</dd>
 <dt>${esc(c.likes)}</dt><dd>${esc(g.bio.likes)}</dd>
 <dt>${esc(c.dislikes)}</dt><dd>${esc(g.bio.dislikes)}</dd>
 </dl>
-</article>
-<nav class="pager" aria-label="${esc(t.nav.creatures)}">
+</section>
+<nav class="pager wide" aria-label="${esc(t.nav.creatures)}">
 <a href="${creatureSlug(prev)}.html" rel="prev">← ${esc(GAME[lang].creature[prev].name)}</a>
 <a href="./">${esc(c.all)}</a>
 <a href="${creatureSlug(next)}.html" rel="next">${esc(GAME[lang].creature[next].name)} →</a>
 </nav>`;
   const rel = `creatures/${creatureSlug(id)}.html`;
+  const same = dessert === g.name.toLowerCase();
   return {
     lang,
     rel,
-    title: fill(dessert === g.name.toLowerCase() ? c.titleSame : c.title, values),
-    desc: fill(dessert === g.name.toLowerCase() ? c.descSame : c.desc, values),
+    title: fill(same ? c.titleSame : c.title, values),
+    desc: fill(same ? c.descSame : c.desc, values),
     body,
+    sky: 'day',
     ogType: 'article',
     ld: [
       breadcrumbs([
@@ -505,6 +753,44 @@ ${CREATURES[id].unlock.map((u) => `<li>${esc(unlockText(lang, u))}</li>`).join('
   };
 }
 
+/** The picture of each zone: its sky (style.css) and pieces of its backdrop from the game. */
+function zoneScene(id: string): string {
+  const up = '../';
+  const p = (key: string, style: string, width: number, cls = ''): string =>
+    img(up, `img/bd/${key}.webp`, '', cls, true, width).replace('/>', `style="${style}" />`);
+  const scenes: Record<string, string> = {
+    kitchen:
+      p('bd_far_kitchen', 'left:0;bottom:-40px;opacity:.7', 300) +
+      p('bd_k_clock', 'right:22%;top:14px', 52) +
+      p('bd_k_shelves', 'left:4%;top:70px', 200) +
+      p('bd_k_mug', 'left:14%;top:52px', 40) +
+      p('bd_k_pot', 'right:6%;bottom:6px', 84),
+    showcase:
+      p('bd_far_showcase', 'left:-10px;bottom:-110px;opacity:.9', 260) +
+      p('bd_s_awning', 'left:0;top:-4px;width:100%;height:auto', 512) +
+      p('bd_s_treats', 'right:2%;bottom:-130px', 220) +
+      p('bd_s_cake', 'left:56%;bottom:10px', 70, 'drifty'),
+    roof:
+      p('bd_mountains', 'left:0;bottom:-40px;opacity:.8', 360) +
+      p('bd_r_far', 'right:-20px;bottom:-140px', 300) +
+      p('bd_r_bird', 'left:30%;top:30px', 44, 'drifty'),
+    clouds:
+      p('bd_c_far', 'left:-30px;top:-60px', 280) +
+      p('bd_c_mid', 'right:-40px;bottom:-110px', 300) +
+      p('bd_c_balloon', 'left:58%;top:12px', 70, 'drifty'),
+    stars:
+      p('bd_t_sparkles', 'left:0;top:0', 300) +
+      p('bd_t_sparkles', 'right:0;bottom:-120px', 280) +
+      p('bd_t_moon', 'right:12%;top:20px', 96, 'drifty'),
+    space:
+      p('bd_p_nebula', 'left:-40px;top:-90px;opacity:.5', 340) +
+      p('bd_p_sparkles', 'right:0;top:-40px', 280) +
+      p('bd_planet_cookie', 'left:12%;top:26px', 96, 'drifty') +
+      p('bd_p_satellite', 'right:14%;top:60px', 80),
+  };
+  return `<div class="zone-sky" aria-hidden="true">${scenes[id] ?? ''}</div>`;
+}
+
 function zonesPage(lang: SiteLang): PageSpec {
   const t = TEXT[lang];
   const z = t.zones;
@@ -514,24 +800,27 @@ function zonesPage(lang: SiteLang): PageSpec {
       i === ZONES.length - 1
         ? fill(z.layersFrom, { from })
         : fill(z.layers, { from, to: (i + 1) * ZONE_LAYERS });
-    return `<li class="zone zone-${id}"><h2>${String(i + 1)}. ${esc(zoneName(lang, id))}</h2>
+    return `<li class="panel zone zone-${id} reveal">${zoneScene(id)}<div class="zone-body"><h2>${String(i + 1)}. ${esc(zoneName(lang, id))}</h2>
 <p class="range">${esc(range)}</p>
-<p>${esc(z.rules[id])}</p></li>`;
+<p>${esc(z.rules[id])}</p></div></li>`;
   }).join('\n');
-  const body = `<nav class="crumbs" aria-label="breadcrumb"><a href="./">${esc(t.nav.home)}</a> › ${esc(t.nav.zones)}</nav>
+  const body = `<section class="panel wide">
+${img('../', `img/shots/${lang}-07-space.webp`, t.shotAlt['07-space'], 'shot side', false)}
+<nav class="crumbs" aria-label="breadcrumb"><a href="./">${esc(t.nav.home)}</a> › ${esc(t.nav.zones)}</nav>
 <h1>${esc(z.h1)}</h1>
 <p class="lead">${esc(z.lead)}</p>
-${img('../', `img/shots/${lang}-07-space.webp`, t.shotAlt['07-space'], 'shot side')}
-<ol class="zones">
+</section>
+<ol class="zones wide">
 ${items}
 </ol>
-${blocks(z.after)}`;
+${panels(z.after, '../')}`;
   return {
     lang,
     rel: 'zones.html',
     title: z.title,
     desc: z.desc,
     body,
+    sky: 'climb',
     ld: [
       breadcrumbs([
         [t.nav.home, url(lang, '')],
@@ -543,11 +832,13 @@ ${blocks(z.after)}`;
 
 function faqPage(lang: SiteLang): PageSpec {
   const t = TEXT[lang];
-  const body = `<nav class="crumbs" aria-label="breadcrumb"><a href="./">${esc(t.nav.home)}</a> › ${esc(t.nav.faq)}</nav>
+  const body = `<section class="panel wide">
+<nav class="crumbs" aria-label="breadcrumb"><a href="./">${esc(t.nav.home)}</a> › ${esc(t.nav.faq)}</nav>
 <h1>${esc(t.faq.h1)}</h1>
 <dl class="faq">
 ${t.faq.items.map((f) => `<dt>${esc(f.q)}</dt>\n<dd>${withMail(esc(f.a))}</dd>`).join('\n')}
-</dl>`;
+</dl>
+</section>`;
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -563,6 +854,7 @@ ${t.faq.items.map((f) => `<dt>${esc(f.q)}</dt>\n<dd>${withMail(esc(f.a))}</dd>`)
     title: t.faq.title,
     desc: t.faq.desc,
     body,
+    sky: 'day',
     ld: [
       ld,
       breadcrumbs([
@@ -573,46 +865,31 @@ ${t.faq.items.map((f) => `<dt>${esc(f.q)}</dt>\n<dd>${withMail(esc(f.a))}</dd>`)
   };
 }
 
-/** The root page: x-default, a choice of language; a visitor is taken to their language at once. */
+/** The root page: x-default, a choice of language (an old link with ?lang= goes on, go.js). */
 function rootPage(): string {
   const t = TEXT.en;
-  const alternates = SITE_LANGS.map(
-    (l) => `    <link rel="alternate" hreflang="${l}" href="${url(l, '')}" />\n`,
-  ).join('');
+  const alternates =
+    SITE_LANGS.map(
+      (l) => `    <link rel="alternate" hreflang="${l}" href="${url(l, '')}" />\n`,
+    ).join('') + `    <link rel="alternate" hreflang="x-default" href="${SITE.base}" />\n`;
   const choices = SITE_LANGS.map(
     (l) =>
-      `<li><a class="store-button" href="${l}/" hreflang="${l}" lang="${l}">${esc(TEXT[l].langName)}</a></li>`,
+      `<li><a class="btn" href="${l}/" hreflang="${l}" lang="${l}">${esc(TEXT[l].langName)}</a></li>`,
   ).join('\n');
+  const site = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Tippy Treats',
+    url: SITE.base,
+    inLanguage: [...SITE_LANGS],
+  };
   return `<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${esc(t.root.title)}</title>
-    <meta name="description" content="${esc(t.root.desc)}" />
-    <link rel="canonical" href="${SITE.base}" />
-${alternates}    <link rel="alternate" hreflang="x-default" href="${SITE.base}" />
-    <meta property="og:title" content="${esc(t.root.title)}" />
-    <meta property="og:description" content="${esc(t.root.desc)}" />
-    <meta property="og:url" content="${SITE.base}" />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="${SITE.base}img/og-en.jpg" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}" />
-    <link rel="icon" href="img/icon-64.png" />
-    <link rel="apple-touch-icon" href="img/icon-192.png" />
-    <link rel="stylesheet" href="style.css" />
-    <script src="go.js"></script>
-${json({
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'Tippy Treats',
-  url: SITE.base,
-  inLanguage: [...SITE_LANGS],
-})}  </head>
-  <body>
+${head({ lang: 'en', title: t.root.title, desc: t.root.desc, canonical: SITE.base, alternates, ogType: 'website', up: '', ld: [site] }).replace('    <script>', '    <script src="go.js"></script>\n    <script>')}
+  <body class="calm">
+    <div class="sky sky-calm" aria-hidden="true"></div>
     <main class="root-choice">
-      <div class="wrap">
+      <div class="panel">
         <img src="img/icon-192.png" width="96" height="96" alt="" class="root-icon" />
         <h1>Tippy Treats</h1>
         <p class="lead">${esc(t.root.desc)}</p>
@@ -630,16 +907,12 @@ ${choices}
 function sitemap(specs: readonly PageSpec[]): string {
   const rels = [...new Set(specs.map((s) => s.rel))];
   const entry = (loc: string, rel: string | null): string => {
+    const target = rel ?? '';
     const alts =
-      rel === null
-        ? SITE_LANGS.map(
-            (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${url(l, '')}" />\n`,
-          ).join('') +
-          `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE.base}" />\n`
-        : SITE_LANGS.map(
-            (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${url(l, rel)}" />\n`,
-          ).join('') +
-          `    <xhtml:link rel="alternate" hreflang="x-default" href="${rel ? url('en', rel) : SITE.base}" />\n`;
+      SITE_LANGS.map(
+        (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${url(l, target)}" />\n`,
+      ).join('') +
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${target ? url('en', target) : SITE.base}" />\n`;
     return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${UPDATED}</lastmod>\n${alts}  </url>\n`;
   };
   let out =

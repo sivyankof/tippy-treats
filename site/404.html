@@ -9,50 +9,125 @@
          scripts/site/site-guard.test.ts checks them against SITE.base). -->
     <meta name="robots" content="noindex" />
     <link rel="icon" href="/tippy-treats-site/img/icon-64.png" />
+    <link
+      rel="preload"
+      href="/tippy-treats-site/fonts/nunito-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="/tippy-treats-site/style.css" />
   </head>
-  <body>
+  <body class="calm">
+    <div class="sky sky-day" aria-hidden="true">
+      <img
+        src="/tippy-treats-site/img/bd/bd_c_near.webp"
+        width="512"
+        height="512"
+        alt=""
+        class="still-cloud c1"
+      />
+      <img
+        src="/tippy-treats-site/img/bd/bd_c_far.webp"
+        width="512"
+        height="512"
+        alt=""
+        class="still-cloud c2"
+      />
+      <img
+        src="/tippy-treats-site/img/bd/tr_cloud.webp"
+        width="560"
+        height="202"
+        alt=""
+        class="still-cloud c3"
+      />
+      <img
+        src="/tippy-treats-site/img/bd/bd_r_far.webp"
+        width="512"
+        height="512"
+        alt=""
+        class="still-cloud c4"
+      />
+    </div>
     <header class="site-header">
-      <div class="wrap">
-        <a class="brand" href="/tippy-treats-site/index.html">Tippy Treats</a>
+      <div class="bar">
+        <a class="brand" href="/tippy-treats-site/index.html"
+          ><img src="/tippy-treats-site/img/icon-64.png" width="32" height="32" alt="" />Tippy
+          Treats</a
+        >
+        <nav class="site-nav" aria-label="Tippy Treats">
+          <a
+            href="/tippy-treats-site/en/how-to-play.html"
+            data-page="how-to-play.html"
+            data-base="/tippy-treats-site/"
+            ><span data-lang="en" lang="en">How to play</span
+            ><span data-lang="ru" lang="ru">Как играть</span></a
+          >
+          <a
+            href="/tippy-treats-site/en/creatures/"
+            data-page="creatures/"
+            data-base="/tippy-treats-site/"
+            ><span data-lang="en" lang="en">Creatures</span
+            ><span data-lang="ru" lang="ru">Существа</span></a
+          >
+          <a
+            href="/tippy-treats-site/en/zones.html"
+            data-page="zones.html"
+            data-base="/tippy-treats-site/"
+            ><span data-lang="en" lang="en">Zones</span
+            ><span data-lang="ru" lang="ru">Зоны</span></a
+          >
+          <a
+            href="/tippy-treats-site/en/faq.html"
+            data-page="faq.html"
+            data-base="/tippy-treats-site/"
+            ><span data-lang="en" lang="en">FAQ</span
+            ><span data-lang="ru" lang="ru">Вопросы</span></a
+          >
+        </nav>
         <nav class="lang-switch" aria-label="Language switch">
           <a href="?lang=en" data-lang-link="en">EN</a>
           <a href="?lang=ru" data-lang-link="ru">RU</a>
         </nav>
+        <a class="btn small" href="https://apps.apple.com/app/id6835430596" rel="noopener"
+          >App Store</a
+        >
       </div>
     </header>
 
     <main>
       <div class="wrap">
-        <section data-lang="en" lang="en">
-          <h1>Page not found</h1>
-          <p>There is no such page here. The address may contain a typo.</p>
-          <footer class="page-footer">
-            <div class="footer-links">
-              <a href="/tippy-treats-site/en/">Tippy Treats</a>
-              <a href="/tippy-treats-site/en/creatures/">Creatures</a>
-              <a href="/tippy-treats-site/privacy.html">Privacy Policy</a>
-              <a href="/tippy-treats-site/terms.html">Terms of Use</a>
-              <a href="/tippy-treats-site/support.html">Support</a>
-            </div>
-            <p><a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a></p>
-          </footer>
-        </section>
+        <div class="panel doc">
+          <section data-lang="en" lang="en">
+            <h1>Page not found</h1>
+            <p>There is no such page here. The address may contain a typo.</p>
+            <footer class="page-footer">
+              <div class="footer-links">
+                <a href="/tippy-treats-site/en/">Tippy Treats</a>
+                <a href="/tippy-treats-site/en/creatures/">Creatures</a>
+                <a href="/tippy-treats-site/privacy.html">Privacy Policy</a>
+                <a href="/tippy-treats-site/terms.html">Terms of Use</a>
+                <a href="/tippy-treats-site/support.html">Support</a>
+              </div>
+              <p><a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a></p>
+            </footer>
+          </section>
 
-        <section data-lang="ru" lang="ru">
-          <h1>Страница не найдена</h1>
-          <p>Такой страницы здесь нет. Возможно, адрес набран с опечаткой.</p>
-          <footer class="page-footer">
-            <div class="footer-links">
-              <a href="/tippy-treats-site/ru/">Tippy Treats</a>
-              <a href="/tippy-treats-site/ru/creatures/">Существа</a>
-              <a href="/tippy-treats-site/privacy.html">Политика конфиденциальности</a>
-              <a href="/tippy-treats-site/terms.html">Условия использования</a>
-              <a href="/tippy-treats-site/support.html">Поддержка</a>
-            </div>
-            <p><a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a></p>
-          </footer>
-        </section>
+          <section data-lang="ru" lang="ru">
+            <h1>Страница не найдена</h1>
+            <p>Такой страницы здесь нет. Возможно, адрес набран с опечаткой.</p>
+            <footer class="page-footer">
+              <div class="footer-links">
+                <a href="/tippy-treats-site/ru/">Tippy Treats</a>
+                <a href="/tippy-treats-site/ru/creatures/">Существа</a>
+                <a href="/tippy-treats-site/privacy.html">Политика конфиденциальности</a>
+                <a href="/tippy-treats-site/terms.html">Условия использования</a>
+                <a href="/tippy-treats-site/support.html">Поддержка</a>
+              </div>
+              <p><a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a></p>
+            </footer>
+          </section>
+        </div>
       </div>
     </main>
 

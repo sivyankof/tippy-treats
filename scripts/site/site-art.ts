@@ -3,8 +3,11 @@
  *
  *   npx tsx scripts/site/site-art.ts [--assets ../tippy-treats-store-assets] [--url http://localhost:5200/]
  *
- * - `site/img/creatures/<id>.webp`: every creature drawn by the game itself (`window.tippyStore.creatureArt`,
- *   the same in-game painter as the App Store pictures) on a transparent background;
+ * - `site/img/creatures/<id>-open.webp` and `<id>-blink.webp`: every creature drawn by the game itself
+ *   (`window.tippyStore.creatureArt`, the same in-game painter as the App Store pictures) on a transparent
+ *   background, eyes open and eyes shut (the blink frame of the pages);
+ * - `site/img/bd/<key>.webp`: pieces of the zone backdrops (`SITE_BACKDROPS`), read from the textures the
+ *   game bakes for a run in each zone (clear weather);
  * - `site/img/shots/<lang>-<name>.webp`: the App Store screenshots of `npm run store:shots`, made small;
  * - `site/img/og-<lang>.jpg`: the Google Play feature graphic, the picture links show when shared;
  * - `site/img/icon-<size>.png`: the app icon of the store page.
@@ -20,7 +23,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CREATURE_IDS } from '../../src/data/creatures/creatures';
 import type { CreatureArtSpec } from '../../src/game/debug/store-stage';
-import { SITE_SHOTS, SITE_LANGS, type SiteImages } from './site-content';
+import { SITE_BACKDROPS, SITE_SHOTS, SITE_LANGS, type SiteImages } from './site-content';
 
 const require = createRequire(import.meta.url);
 const tools = require('../dev-tools.cjs') as typeof import('../dev-tools.cjs');
@@ -37,10 +40,15 @@ const WEBP_QUALITY = 0.82;
 const JPEG_QUALITY = 0.86;
 const ICON_SIZES = [64, 192] as const;
 const PAGE_TIMEOUT_MS = 120_000;
+/** Time a zone run gets to bake its backdrop before its textures are read. */
+const ZONE_SETTLE_MS = 6000;
 
 interface Page {
   goto(url: string, options?: { timeout?: number }): Promise<unknown>;
   evaluate<R, A>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
+  evaluate<R>(fn: () => R | Promise<R>): Promise<R>;
+  waitForTimeout(ms: number): Promise<void>;
+  close(): Promise<void>;
   waitForFunction(
     fn: () => boolean,
     arg?: unknown,
@@ -56,8 +64,26 @@ interface Playwright {
 }
 interface ArtWindow {
   tippyStore?: { creatureArt(spec: CreatureArtSpec): Promise<string> };
-  tippyGame?: { isBooted: boolean; scene: { getScenes(active: boolean): unknown[] } };
+  tippyGame?: {
+    isBooted: boolean;
+    scene: { getScenes(active: boolean): unknown[] };
+    textures: { getTextureKeys(): string[]; getBase64(key: string): string };
+  };
 }
+
+/** First layer of a run in each zone: the run bakes that zone's backdrop (docs/02-gameplay.md, section 8). */
+const ZONE_STARTS = [1, 25, 45, 65, 85, 105] as const;
+/** Faces of the two frames of a creature: eyes open and the happy squint used as a blink. */
+const FACES = { open: 'none', blink: 'joy' } as const;
+
+const gameReady = (): boolean => {
+  const w = window as unknown as ArtWindow;
+  return (
+    w.tippyStore !== undefined &&
+    w.tippyGame?.isBooted === true &&
+    w.tippyGame.scene.getScenes(true).length > 0
+  );
+};
 
 function option(name: string): string | null {
   const at = process.argv.indexOf(name);
@@ -117,35 +143,52 @@ async function main(): Promise<void> {
     try {
       const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
       await page.goto(base, { timeout: PAGE_TIMEOUT_MS });
-      await page.waitForFunction(
-        () => {
-          const w = window as unknown as ArtWindow;
-          return (
-            w.tippyStore !== undefined &&
-            w.tippyGame?.isBooted === true &&
-            w.tippyGame.scene.getScenes(true).length > 0
-          );
-        },
-        undefined,
-        { timeout: PAGE_TIMEOUT_MS },
-      );
+      await page.waitForFunction(gameReady, undefined, { timeout: PAGE_TIMEOUT_MS });
       for (const creature of CREATURE_IDS) {
-        const spec: CreatureArtSpec = {
-          creature,
-          level: 1,
-          grown: false,
-          face: 'joy',
-          widthPx: CREATURE_WIDTH,
-        };
-        const png = await page.evaluate(
-          (s) => (window as unknown as ArtWindow).tippyStore!.creatureArt(s),
-          spec,
-        );
-        const out = await encode(page, png, null, 'image/webp', WEBP_QUALITY);
-        const name = `img/creatures/${creature}.webp`;
-        writeDataUrl(join(ROOT, 'site', name), out.url);
-        images[name] = [out.width, out.height];
+        for (const [frame, face] of Object.entries(FACES)) {
+          const spec: CreatureArtSpec = {
+            creature,
+            level: 1,
+            grown: false,
+            face,
+            widthPx: CREATURE_WIDTH,
+          };
+          const png = await page.evaluate(
+            (s) => (window as unknown as ArtWindow).tippyStore!.creatureArt(s),
+            spec,
+          );
+          const out = await encode(page, png, null, 'image/webp', WEBP_QUALITY);
+          const name = `img/creatures/${creature}-${frame}.webp`;
+          writeDataUrl(join(ROOT, 'site', name), out.url);
+          images[name] = [out.width, out.height];
+        }
       }
+      const wanted = new Set<string>(SITE_BACKDROPS);
+      for (const start of ZONE_STARTS) {
+        const zone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+        await zone.goto(`${base}?start=${String(start)}&weather=clear&seed=7`, {
+          timeout: PAGE_TIMEOUT_MS,
+        });
+        await zone.waitForFunction(gameReady, undefined, { timeout: PAGE_TIMEOUT_MS });
+        await zone.waitForTimeout(ZONE_SETTLE_MS);
+        const keys = await zone.evaluate(() =>
+          (window as unknown as ArtWindow).tippyGame!.textures.getTextureKeys(),
+        );
+        for (const key of keys.filter((k) => wanted.has(k))) {
+          const png = await zone.evaluate(
+            (k) => (window as unknown as ArtWindow).tippyGame!.textures.getBase64(k),
+            key,
+          );
+          const out = await encode(zone, png, null, 'image/webp', WEBP_QUALITY);
+          const name = `img/bd/${key}.webp`;
+          writeDataUrl(join(ROOT, 'site', name), out.url);
+          images[name] = [out.width, out.height];
+          wanted.delete(key);
+        }
+        await zone.close();
+      }
+      if (wanted.size > 0)
+        throw new Error(`backdrops the game did not bake: ${[...wanted].join(', ')}`);
       for (const lang of SITE_LANGS) {
         for (const shot of SITE_SHOTS) {
           const source = join(assets, 'screenshots', 'ios', lang, `${shot}.png`);
