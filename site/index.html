@@ -3,51 +3,37 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tippy Treats</title>
+    <title>Tippy Treats · Choose your language · Выбери язык</title>
+    <meta name="description" content="Tippy Treats, a one-tap stacking game: stack living desserts into a wobbly tower and collect 12 cute dessert creatures. Choose your language." />
+    <link rel="canonical" href="https://sivyankof.github.io/tippy-treats-site/" />
+    <link rel="alternate" hreflang="en" href="https://sivyankof.github.io/tippy-treats-site/en/" />
+    <link rel="alternate" hreflang="ru" href="https://sivyankof.github.io/tippy-treats-site/ru/" />
+    <link rel="alternate" hreflang="x-default" href="https://sivyankof.github.io/tippy-treats-site/" />
+    <meta property="og:title" content="Tippy Treats · Choose your language · Выбери язык" />
+    <meta property="og:description" content="Tippy Treats, a one-tap stacking game: stack living desserts into a wobbly tower and collect 12 cute dessert creatures. Choose your language." />
+    <meta property="og:url" content="https://sivyankof.github.io/tippy-treats-site/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://sivyankof.github.io/tippy-treats-site/img/og-en.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="apple-itunes-app" content="app-id=6835430596" />
+    <link rel="icon" href="img/icon-64.png" />
+    <link rel="apple-touch-icon" href="img/icon-192.png" />
     <link rel="stylesheet" href="style.css" />
+    <script src="go.js"></script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Tippy Treats","url":"https://sivyankof.github.io/tippy-treats-site/","inLanguage":["en","ru"]}</script>
   </head>
   <body>
-    <header class="site-header">
+    <main class="root-choice">
       <div class="wrap">
-        <a class="brand" href="index.html">Tippy Treats</a>
-        <nav class="lang-switch" aria-label="Language switch">
-          <a href="?lang=en" data-lang-link="en">EN</a>
-          <a href="?lang=ru" data-lang-link="ru">RU</a>
-        </nav>
-      </div>
-    </header>
-
-    <main>
-      <div class="wrap">
-        <!-- Without lang.js both sections are visible one after another: expected -->
-        <section data-lang="en" lang="en">
-          <h1>Tippy Treats</h1>
-          <p>Tippy Treats is a mobile game about stacking a wobbling tower of treats.</p>
-          <footer class="page-footer">
-            <div class="footer-links">
-              <a href="privacy.html">Privacy Policy</a>
-              <a href="terms.html">Terms of Use</a>
-              <a href="support.html">Support</a>
-            </div>
-            <p><a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a></p>
-          </footer>
-        </section>
-
-        <section data-lang="ru" lang="ru">
-          <h1>Tippy Treats</h1>
-          <p>Tippy Treats — мобильная игра про шаткую башню из сладостей.</p>
-          <footer class="page-footer">
-            <div class="footer-links">
-              <a href="privacy.html">Политика конфиденциальности</a>
-              <a href="terms.html">Условия использования</a>
-              <a href="support.html">Поддержка</a>
-            </div>
-            <p><a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a></p>
-          </footer>
-        </section>
+        <img src="img/icon-192.png" width="96" height="96" alt="" class="root-icon" />
+        <h1>Tippy Treats</h1>
+        <p class="lead">Tippy Treats, a one-tap stacking game: stack living desserts into a wobbly tower and collect 12 cute dessert creatures. Choose your language.</p>
+        <p class="lead" lang="ru">Роняй живые десерты одним касанием и строй шаткую башню. Собери 12 милых существ-десертов. Выбери язык.</p>
+        <ul class="root-langs">
+<li><a class="store-button" href="en/" hreflang="en" lang="en">English</a></li>
+<li><a class="store-button" href="ru/" hreflang="ru" lang="ru">Русский</a></li>
+        </ul>
       </div>
     </main>
-
-    <script src="lang.js"></script>
   </body>
 </html>

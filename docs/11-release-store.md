@@ -122,7 +122,7 @@ iCloud (версия 1.1) в таблицу тоже не входит: копи
 
 ## 5. Страница в сторе
 
-Тексты страниц (название «Tippy Treats: Stack Tower» / «Tippy Treats: башня десертов», подзаголовок, описания, ключевые слова) лежат черновиками в обеих консолях, App Store Connect и Google Play Console; исходник черновика — `store-listing-draft.md` в папке `tippy-treats-store-assets` рядом с репозиторием.
+Тексты страниц (название, подзаголовок, ключевые слова, рекламный текст, описания Google Play) — `docs/store-listing.md`, единственный источник для App Store Connect и Google Play Console; лимиты держит тест `scripts/store/store-listing.test.ts`. Точка отсчёта поиска, соседи и выбор запросов — `docs/store-stats.md`. В App Store сейчас стоят «Tippy Treats: Stack Tower» / «Stack & Collect Cute Desserts» и «Tippy Treats: башня десертов» / «Башня из живых десертов»; описание App Store — по черновику `store-listing-draft.md` в папке `tippy-treats-store-assets` рядом с репозиторием.
 
 ### Скриншоты (порядок важен)
 
@@ -216,9 +216,8 @@ iCloud (версия 1.1) в таблицу тоже не входит: копи
 
 **Кадр магазина для ревью покупок** (`iap-review/shop.png`) снимается как есть, на английском. Цены в браузере приходят из заглушки магазина (`src/data/economy/iap-stub.ts`) и совпадают с таблицей раздела 5 документа 05, но это не цены из App Store. В кадр попадают стартовый набор и ягоды 80 и 500; «Без рекламы» и ягоды 1200 и 2800 ниже прокрутки. Для ревью каждой покупки в App Store Connect, возможно, понадобится свой кадр — снять с устройства из TestFlight, где цены придут из стора.
 
-### Ключевые слова (отправная точка, уточнить в инструменте ASO)
-`stack, tower, tap, cake, dessert, cute, creatures, collect, casual, one tap, offline, relax, timing`
-Не использовать названия чужих игр и брендов.
+### Ключевые слова
+`docs/store-listing.md`, три варианта под каждое название. Названия чужих игр и брендов не используются.
 
 ### Описание, первая строка
 «Tap to stack living desserts into a wobbly tower. Each creature has a power. How high can you go?»
@@ -278,4 +277,24 @@ iCloud (версия 1.1) в таблицу тоже не входит: копи
 
 Проверка без отправки: `node scripts/site/publish-site.cjs --dry-run`.
 
-**Публикация:** правка `site/` или `src/data/app/site.ts`, `npm run check`, коммит, затем `node scripts/site/publish-site.cjs`. Первая публикация — 2026-11-20 (дата начала действия политики и условий). После неё адреса из таблицы вписываются в сторы.
+**Публикация:** правка `site/` или `src/data/app/site.ts`, `npm run check`, коммит, затем `node scripts/site/publish-site.cjs`. Первая публикация — 2026-11-20 (дата начала действия политики и условий). После неё адреса из таблицы вписываются в сторы. Правка, которая не меняет текст политики и условий (например, новые теги в `<head>`), публикуется с `--keep-date`.
+
+### Поисковые страницы
+
+Сайт отвечает на запросы по названию игры и даёт доверие: страницы игры с текстом, картинками из игры и ссылкой на App Store. Содержательных запросов, как у справочника, у игры почти нет, поэтому главный рычаг находимости — тексты магазинов (`docs/store-listing.md`), а сайт держится небольшим.
+
+| Что | Адрес под `SITE.base` |
+|---|---|
+| Выбор языка (x-default, страница остаётся на месте, чтобы поисковики видели её саму; `go.js` переводит только старые ссылки с явным языком, `index.html?lang=ru` → `ru/`) | `/` |
+| Главная | `en/`, `ru/` |
+| Как играть | `en/how-to-play.html`, `ru/how-to-play.html` |
+| Существа: список и страница на каждое из 12 (имя файла — английское имя существа) | `en/creatures/`, `en/creatures/honey.html` и так далее |
+| Зоны | `en/zones.html`, `ru/zones.html` |
+| Вопросы и ответы | `en/faq.html`, `ru/faq.html` |
+| Карта сайта | `sitemap.xml` |
+
+- **Сборка.** Страницы пишет `npx tsx scripts/site/gen-site.ts` (`--check` ничего не пишет и падает, если `site/` расходится со сборкой; тест `scripts/site/site-pages.test.ts` делает то же в `npm run check`). Имена, характеры и способности существ и названия зон берутся из игры (`src/i18n`, `src/data`), остальные слова — `scripts/site/site-content.ts`. Политика, условия, поддержка, `404.html`, `lang.js` и `style.css` пишутся руками; стиль у всех страниц общий.
+- **Картинки** только из игры: существ рисует сама игра (`window.tippyStore.creatureArt`, как для картинок App Store), кадры — уменьшенные скриншоты App Store, картинка для ссылок — `feature-graphic` Google Play, значок — значок приложения. Их делает `npx tsx scripts/site/site-art.ts` (свой vite и headless Chromium, кодирование в WebP и JPEG — в браузере), размеры пишутся в `scripts/site/site-images.json`.
+- **На каждой странице:** `title` и `description`, `canonical`, `hreflang` на обе версии и `x-default` (у главных — корень, у остальных — английская версия), Open Graph с картинкой, баннер App Store (`apple-itunes-app`), разметка schema.org: на корне `WebSite`, на главных `VideoGame` + `MobileApplication` (без оценок: их на сайте нет), на остальных `BreadcrumbList`, в вопросах `FAQPage`. Внешних шрифтов, скриптов, счётчиков и личных данных нет. Кнопка Google Play выключена (`PLAY_LIVE` в `site-content.ts`) до выхода игры в Google Play.
+- **robots.txt.** Поисковики читают его только из корня хоста, поэтому карта сайта названа в `robots.txt` общего репозитория `sivyankof/sivyankof.github.io` (общий с Arcanum, там же `app-ads.txt`). Файл корня целиком лежит в `site-root/robots.txt` этого репозитория; заливка — по «ок» владельца, другие файлы корня не трогаются.
+- **Вне репозитория (владелец):** подтвердить сайт в Google Search Console и Яндекс Вебмастере (у корня хоста уже есть файлы подтверждения от Arcanum: префикс `https://sivyankof.github.io/tippy-treats-site/` добавляется как отдельный ресурс того же владельца) и отправить `sitemap.xml`.

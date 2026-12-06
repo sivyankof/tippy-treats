@@ -1,4 +1,5 @@
-/* Tippy Treats: public pages (privacy, terms, support, index).
+/* Tippy Treats: every page of the site (the search pages of scripts/site/gen-site.ts and the
+   hand-written privacy, terms, support and 404 pages).
    Colours come from src/data/common/palette.ts: the light theme is the cream panel
    with berry and gold accents, the dark theme is the chocolate app splash colour (#2b1d16).
    The dark theme is switched on only by the system prefers-color-scheme setting. */
@@ -53,7 +54,7 @@ body {
 }
 
 .wrap {
-  max-width: 680px;
+  max-width: 760px;
   margin: 0 auto;
   padding: 0 20px;
 }
@@ -77,7 +78,7 @@ a:focus-visible {
   background: var(--panel);
 }
 
-.site-header .wrap {
+.site-header > .wrap {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -103,7 +104,7 @@ a:focus-visible {
 
 .lang-switch a {
   display: inline-block;
-  padding: 4px 9px;
+  padding: 10px 12px;
   border-radius: 8px;
   font-size: 13px;
   font-weight: 700;
@@ -125,7 +126,7 @@ main {
   padding: 28px 0 8px;
 }
 
-section[data-lang] h1 {
+main h1 {
   font-family: 'Trebuchet MS', system-ui, sans-serif;
   font-size: 28px;
   line-height: 1.25;
@@ -133,20 +134,20 @@ section[data-lang] h1 {
   margin: 0 0 6px;
 }
 
-section[data-lang] h2 {
+main h2 {
   font-family: 'Trebuchet MS', system-ui, sans-serif;
   font-size: 20px;
   color: var(--head);
   margin: 32px 0 8px;
 }
 
-section[data-lang] h3 {
+main h3 {
   font-size: 17px;
   color: var(--head);
   margin: 22px 0 6px;
 }
 
-section[data-lang] p {
+main p {
   margin: 0 0 14px;
 }
 
@@ -156,27 +157,27 @@ section[data-lang] p {
   margin: 0 0 24px;
 }
 
-section[data-lang] ul,
-section[data-lang] dl {
+main ul,
+main dl {
   margin: 0 0 14px;
   padding-left: 0;
 }
 
-section[data-lang] ul {
+main ul {
   padding-left: 20px;
 }
 
-section[data-lang] li {
+main li {
   margin-bottom: 6px;
 }
 
-section[data-lang] dt {
+main dt {
   font-weight: 700;
   color: var(--head);
   margin-top: 16px;
 }
 
-section[data-lang] dd {
+main dd {
   margin: 4px 0 0;
 }
 
@@ -195,12 +196,305 @@ section[data-lang] dd {
   margin-bottom: 8px;
 }
 
+/* Search pages ------------------------------------------------------------------------- */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand img {
+  border-radius: 8px;
+}
+
+.site-nav {
+  border-top: 1px solid var(--line);
+}
+
+.site-nav .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.site-nav a {
+  display: inline-block;
+  padding: 8px 0;
+  text-decoration: none;
+}
+
+.site-nav a[aria-current] {
+  color: var(--head);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.lead {
+  font-size: 18px;
+}
+
+.crumbs {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.hero {
+  display: block;
+  width: 100%;
+  border-radius: 16px;
+  margin: 14px 0 6px;
+}
+
+.store-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 18px;
+}
+
+.store-button {
+  display: inline-block;
+  padding: 11px 18px;
+  border-radius: 12px;
+  background: var(--head);
+  color: var(--bg);
+  font-weight: 800;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.store-button:hover,
+.store-button:focus-visible {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.store-button.off {
+  background: transparent;
+  color: var(--muted);
+  border: 2px dashed var(--line);
+}
+
+.shots {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  list-style: none;
+  padding: 0 0 8px !important;
+  margin: 0 0 14px;
+  scroll-snap-type: x mandatory;
+}
+
+.shots li {
+  flex: 0 0 auto;
+  margin: 0;
+  scroll-snap-align: start;
+}
+
+.shot {
+  display: block;
+  width: 200px;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(59, 42, 74, 0.18);
+}
+
+.shot.side {
+  float: right;
+  width: 170px;
+  margin: 4px 0 14px 18px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0 !important;
+  margin: 0 0 14px;
+}
+
+.card {
+  margin: 0 !important;
+}
+
+.card a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: 2px solid var(--rarity, var(--line));
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+  text-align: center;
+}
+
+.card img {
+  width: 120px;
+  height: 84px;
+  object-fit: contain;
+  margin-bottom: 6px;
+}
+
+.card-name {
+  font-weight: 800;
+  color: var(--head);
+}
+
+.card-power {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.rarity-common {
+  --rarity: #5bb35b;
+}
+
+.rarity-rare {
+  --rarity: #4a90e2;
+}
+
+.rarity-epic {
+  --rarity: #9b59d0;
+}
+
+.rarity-legendary {
+  --rarity: #e0a800;
+}
+
+.creature-art {
+  display: block;
+  width: 240px;
+  margin: 8px auto 4px;
+}
+
+.creature h1 {
+  text-align: center;
+}
+
+.creature > .lead {
+  text-align: center;
+  color: var(--muted);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+}
+
+main .facts dt {
+  margin: 0;
+}
+
+main .facts dd {
+  margin: 0;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 30px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-weight: 700;
+}
+
+.zones {
+  list-style: none;
+  padding: 0 !important;
+}
+
+.zones li {
+  margin: 0 0 6px;
+}
+
+.zones h2 {
+  margin-top: 22px;
+}
+
+.range {
+  color: var(--muted);
+  font-size: 14px;
+  margin: -4px 0 6px !important;
+}
+
+.more li {
+  margin-bottom: 4px;
+}
+
+.site-footer {
+  clear: both;
+  margin-top: 40px;
+  padding: 20px 0 28px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.site-footer .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  line-height: 2.4;
+  margin-bottom: 8px;
+}
+
+.site-footer p {
+  margin: 0 0 6px;
+}
+
+.root-choice {
+  text-align: center;
+  padding-top: 48px;
+}
+
+.root-icon {
+  border-radius: 22px;
+}
+
+.root-langs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  list-style: none;
+  padding: 0 !important;
+}
+
 @media (max-width: 480px) {
   .brand {
     font-size: 20px;
   }
 
-  section[data-lang] h1 {
+  main h1 {
     font-size: 24px;
+  }
+
+  .shot.side {
+    float: none;
+    display: block;
+    width: 200px;
+    margin: 6px auto 14px;
+  }
+
+  .lead {
+    font-size: 17px;
   }
 }
