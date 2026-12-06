@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tippy Treats — башня десертов: игра на одно касание</title>
+    <meta name="description" content="Tippy Treats — игра про шаткую башню из живых десертов: роняй слои одним касанием, собирай 12 милых существ и поднимайся от кухни до космоса." />
+    <link rel="canonical" href="https://sivyankof.github.io/tippy-treats-site/ru/" />
+    <link rel="alternate" hreflang="en" href="https://sivyankof.github.io/tippy-treats-site/en/" />
+    <link rel="alternate" hreflang="ru" href="https://sivyankof.github.io/tippy-treats-site/ru/" />
+    <link rel="alternate" hreflang="x-default" href="https://sivyankof.github.io/tippy-treats-site/" />
+    <meta property="og:title" content="Tippy Treats — башня десертов: игра на одно касание" />
+    <meta property="og:description" content="Tippy Treats — игра про шаткую башню из живых десертов: роняй слои одним касанием, собирай 12 милых существ и поднимайся от кухни до космоса." />
+    <meta property="og:url" content="https://sivyankof.github.io/tippy-treats-site/ru/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tippy Treats" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:image" content="https://sivyankof.github.io/tippy-treats-site/img/og-ru.jpg" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="500" />
+    <meta property="og:image:alt" content="Tippy Treats" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="apple-itunes-app" content="app-id=6835430596" />
+    <meta name="theme-color" content="#ffd9b8" />
+    <link rel="icon" href="../img/icon-64.png" />
+    <link rel="apple-touch-icon" href="../img/icon-192.png" />
+    <link rel="preload" href="../fonts/nunito-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+    <script>(function(r,w){r.classList.add('js');function f(){var d=w.innerWidth>=900,h=d?Math.min(w.innerHeight-150,760):w.innerHeight-400,x=d?Math.min(w.innerWidth*0.36,420):w.innerWidth-40,s=Math.max(0.24,Math.min(h/940,x/420,0.82));r.style.setProperty('--ts',s.toFixed(3));r.style.setProperty('--th',Math.round(940*s)+'px')}f();w.tippyTowerSize=f})(document.documentElement,window)</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","MobileApplication"],"name":"Tippy Treats","alternateName":"Tippy Treats: башня десертов","description":"Tippy Treats — игра про шаткую башню из живых десертов: роняй слои одним касанием, собирай 12 милых существ и поднимайся от кухни до космоса.","url":"https://sivyankof.github.io/tippy-treats-site/ru/","image":"https://sivyankof.github.io/tippy-treats-site/img/icon-192.png","screenshot":["https://sivyankof.github.io/tippy-treats-site/img/shots/ru-02-tap.webp","https://sivyankof.github.io/tippy-treats-site/img/shots/ru-03-wobble.webp","https://sivyankof.github.io/tippy-treats-site/img/shots/ru-04-powers.webp","https://sivyankof.github.io/tippy-treats-site/img/shots/ru-05-collect.webp","https://sivyankof.github.io/tippy-treats-site/img/shots/ru-07-space.webp","https://sivyankof.github.io/tippy-treats-site/img/shots/ru-08-daily.webp"],"inLanguage":["en","ru"],"operatingSystem":"iOS","applicationCategory":"GameApplication","genre":["Казуальная","Аркада"],"gamePlatform":["iPhone","iPad"],"playMode":"SinglePlayer","installUrl":"https://apps.apple.com/app/id6835430596","sameAs":["https://apps.apple.com/app/id6835430596"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  </head>
+  <body>
+    <div class="sky sky-climb" aria-hidden="true">
+      <div class="px" data-k="-0.08" style="--y:10%;--tw:512px;--th:512px;--dur:170s"><div class="drift" style="background-image:url(../img/bd/bd_c_near.webp)"></div></div>
+      <div class="px" data-k="0.35" style="--y:26%;--tw:512px;--th:512px;--dur:210s"><div class="drift" style="background-image:url(../img/bd/bd_c_far.webp)"></div></div>
+      <div class="px" data-k="0.18" style="--y:30%;--tw:512px;--th:512px;--dur:150s"><div class="drift rev" style="background-image:url(../img/bd/bd_c_mid.webp)"></div></div>
+      <div class="px cross" data-k="0.5" style="--y:22%;height:50px"><img src="../img/bd/bd_c_plane.webp" width="120" height="50" alt="" class="fly plane" loading="lazy" decoding="async" /></div>
+      <div class="px cross" data-k="0.3" style="--y:29%;height:190px"><img src="../img/bd/bd_c_balloon.webp" width="130" height="190" alt="" class="fly balloon" loading="lazy" decoding="async" /></div>
+      <div class="px" data-k="0.25" style="--y:41%;--tw:360px"><img src="../img/bd/tr_cloud.webp" width="560" height="202" alt="" class="bigcloud" loading="lazy" decoding="async" /></div>
+      <div class="px" data-k="0.32" style="--y:40%;--tw:512px;--th:512px;--dur:300s"><div class="drift" style="background-image:url(../img/bd/bd_r_far.webp)"></div></div>
+      <div class="px" data-k="0.2" style="--y:45%;--tw:768px;--th:540px;--dur:400s"><div class="drift" style="background-image:url(../img/bd/bd_mountains.webp)"></div></div>
+      <div class="px" data-k="0.12" style="--y:47%;--tw:512px;--th:512px;--dur:260s"><div class="drift rev" style="background-image:url(../img/bd/bd_r_mid.webp)"></div></div>
+      <div class="px" data-k="0.3" style="--y:56%;--tw:512px;--th:512px;--dur:190s"><div class="drift" style="background-image:url(../img/bd/bd_far_clouds.webp)"></div></div>
+      <div class="px" data-k="0.1" style="--y:62%;--tw:512px;--th:512px;--dur:140s"><div class="drift rev" style="background-image:url(../img/bd/bd_c_mid.webp)"></div></div>
+      <div class="px cross" data-k="0.4" style="--y:59%;height:30px"><img src="../img/bd/bd_r_bird.webp" width="60" height="30" alt="" class="fly bird" loading="lazy" decoding="async" /></div>
+      <div class="px tw" data-k="0.35" style="--y:74%;--tw:512px;--th:512px;--dur:500s"><div class="drift" style="background-image:url(../img/bd/bd_t_sparkles.webp)"></div></div>
+      <div class="px tw" data-k="0.15" style="--y:80%;--tw:512px;--th:512px;--dur:380s"><div class="drift rev" style="background-image:url(../img/bd/bd_p_sparkles.webp)"></div></div>
+      <div class="px" data-k="0.28" style="--y:76%;height:240px"><div class="moon"><img src="../img/bd/bd_t_moon.webp" width="150" height="150" alt="" loading="lazy" decoding="async" /></div></div>
+      <div class="px" data-k="0.2" style="--y:88%;--tw:512px;--th:512px;--dur:420s"><div class="drift rev" style="background-image:url(../img/bd/bd_p_nebula.webp)"></div></div>
+      <div class="px" data-k="-0.1" style="--y:92%;height:200px"><div class="planet"><img src="../img/bd/bd_planet_cookie.webp" width="150" height="150" alt="" loading="lazy" decoding="async" /></div></div>
+      <div class="px cross" data-k="0.3" style="--y:96%;height:70px"><img src="../img/bd/bd_p_satellite.webp" width="140" height="70" alt="" class="fly sat" loading="lazy" decoding="async" /></div>
+      <div class="sprinkles" id="sprinkles"></div>
+    </div>
+
+    <header class="site-header">
+      <div class="bar">
+        <a class="brand" href="../ru/"><img src="../img/icon-64.png" width="32" height="32" alt="" />Tippy Treats</a>
+        <nav class="site-nav" aria-label="Tippy Treats"><a href="../ru/how-to-play.html">Как играть</a><a href="../ru/creatures/">Существа</a><a href="../ru/zones.html">Зоны</a><a href="../ru/faq.html">Вопросы</a></nav>
+        <nav class="lang-switch" aria-label="Language"><a href="../en/" hreflang="en" lang="en">EN</a><a href="../ru/" hreflang="ru" lang="ru" class="active" aria-current="page">RU</a></nav>
+        <a class="btn small" href="https://apps.apple.com/app/id6835430596" rel="noopener" aria-label="Tippy Treats в App Store">App Store</a>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+<section class="hero">
+<div class="kitchen" aria-hidden="true">
+<div class="layer-k tiles" data-k="0.06"></div>
+<div class="layer-k far" data-k="0.1" style="background:url(../img/bd/bd_far_kitchen.webp) 50% 40% / 380px auto repeat-x;opacity:.5"></div>
+<div class="layer-k" data-k="0.14"><img src="../img/bd/bd_k_utensils.webp" width="120" height="120" alt="" class="k-utensils" /></div>
+<div class="layer-k" data-k="0.16"><img src="../img/bd/bd_k_clock.webp" width="64" height="107" alt="" class="k-clock" /></div>
+<div class="layer-k" data-k="0.2"><img src="../img/bd/bd_k_shelves.webp" width="220" height="220" alt="" class="k-shelf-l" /></div>
+<div class="layer-k" data-k="0.2"><img src="../img/bd/bd_k_mug.webp" width="46" height="51" alt="" class="k-mug" /></div>
+<div class="layer-k" data-k="0.24"><img src="../img/bd/bd_k_shelves.webp" width="220" height="220" alt="" class="k-shelf-r" /></div>
+<div class="layer-k" data-k="0.24"><img src="../img/bd/bd_k_pot.webp" width="92" height="78" alt="" class="k-pot" /></div>
+</div>
+<div class="panel hero-card">
+<h1>Tippy Treats: шаткая башня из живых десертов</h1>
+<p class="store-buttons"><a class="btn" href="https://apps.apple.com/app/id6835430596" rel="noopener">Загрузить в App Store</a><span class="btn off" aria-disabled="true">Google Play: скоро</span></p>
+<p class="lead">Tippy Treats — игра на одно касание для iPhone и iPad. Корж торта едет по экрану, ты касаешься, он падает. Попал точно в центр — башня растёт ровно. Попал криво — свисающий край откусывается, следующий слой становится уже, а башня начинает качаться.</p>
+<p class="lead">Каждый слой — живой десерт с лицом: моргает, зевает, паникует, когда башня кренится, и радуется идеальному броску. Как высоко заберёшься ты?</p>
+</div>
+<div class="tower-wrap" id="towerWrap" role="img" aria-label="Существа-десерты из игры складываются в шаткую башню" data-img="../img/creatures/" data-sizes='{"honey":[480,262],"puff":[480,300],"jelly":[480,262],"caramel":[480,262],"frosty":[480,296],"brownie":[480,262],"sprinkle":[480,262],"crumb":[480,268],"ghost":[480,334],"twins":[480,262],"lemon":[480,296],"rainbow":[480,296]}'>
+<div class="stage" id="stage"><i class="aura"></i><i class="bshadow"></i><div class="plate"><i></i></div><div class="stack" id="stack"><div class="g g0" id="g0"><div class="layer" style="transform:translate3d(4px,674px,0)"><div class="sq" style="transform-origin:50% 166px"><img class="o" src="../img/creatures/brownie-open.webp" width="360" height="197" alt="" /><img class="b" src="../img/creatures/brownie-blink.webp" width="360" height="197" alt="" /></div></div><div class="layer" style="transform:translate3d(-5px,556px,0)"><div class="sq" style="transform-origin:50% 166px"><img class="o" src="../img/creatures/jelly-open.webp" width="360" height="197" alt="" /><img class="b" src="../img/creatures/jelly-blink.webp" width="360" height="197" alt="" /></div></div><div class="g g1" id="g1"><div class="layer" style="transform:translate3d(6px,438px,0)"><div class="sq" style="transform-origin:50% 166px"><img class="o" src="../img/creatures/honey-open.webp" width="360" height="197" alt="" /><img class="b" src="../img/creatures/honey-blink.webp" width="360" height="197" alt="" /></div></div><div class="layer" style="transform:translate3d(-3px,320px,0)"><div class="sq" style="transform-origin:50% 166px"><img class="o" src="../img/creatures/sprinkle-open.webp" width="360" height="197" alt="" /><img class="b" src="../img/creatures/sprinkle-blink.webp" width="360" height="197" alt="" /></div></div><div class="g g2" id="g2"></div></div></div></div><div class="flyer" id="flyer"></div></div>
+</div>
+</section>
+<section class="run reveal">
+<div class="run-phone"><span class="run-side l" aria-hidden="true"><span class="cr" data-blink style="--i:0;top:10%"><span class="blinker"><img src="../img/creatures/honey-open.webp" width="480" height="262" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/honey-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><span class="cr" data-blink style="--i:1;top:62%"><span class="blinker"><img src="../img/creatures/puff-open.webp" width="480" height="300" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/puff-blink.webp" width="480" height="300" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><div class="run-frame"><video muted playsinline loop preload="none" width="390" height="844" poster="../media/run-ru.webp" data-src="../media/run-ru.mp4" aria-label="Настоящий забег в Tippy Treats"></video></div><span class="run-side r" aria-hidden="true"><span class="cr" data-blink style="--i:2;top:10%"><span class="blinker"><img src="../img/creatures/jelly-open.webp" width="480" height="262" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/jelly-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><span class="cr" data-blink style="--i:3;top:62%"><span class="blinker"><img src="../img/creatures/rainbow-open.webp" width="480" height="296" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/rainbow-blink.webp" width="480" height="296" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span></div>
+</section>
+<section class="panel reveal peeked"><span class="peek" data-blink style="--i:0"><span class="blinker"><img src="../img/creatures/honey-open.webp" width="480" height="262" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/honey-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><h2>Одно касание, настоящий навык</h2>
+<p>Забег длится минуту-две. Идеальные броски подряд копят комбо, возвращают ширину слоя и гасят качку. Неточные броски делают каждый следующий труднее.</p></section>
+<section class="panel reveal peeked"><span class="peek" data-blink style="--i:1"><span class="blinker"><img src="../img/creatures/jelly-open.webp" width="480" height="262" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/jelly-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><h2>12 существ-десертов со способностями</h2>
+<p>Медовик, желе, пончик с посыпкой, макарон, лимонный тарт, безе-привидение и другие. На каждом шестом слое существо встаёт в башню и включает способность: щит от промаха, медленные слои, двойные монеты, подсказку идеального места.</p></section>
+<section class="panel reveal peeked"><span class="peek" data-blink style="--i:2"><span class="blinker"><img src="../img/creatures/sprinkle-open.webp" width="480" height="262" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/sprinkle-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><h2>Своя бригада из трёх</h2>
+<p>Бери в забег трёх существ и ищи тройку под свой стиль: осторожный или жадный. Прокачивай их, чтобы способности становились сильнее; на уровне мастера каждое получает новый облик.</p></section>
+<section class="panel reveal peeked"><span class="peek" data-blink style="--i:3"><span class="blinker"><img src="../img/creatures/twins-open.webp" width="480" height="262" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/twins-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><h2>От кухни до космоса</h2>
+<p>Каждые 20 слоёв башня поднимается в новую зону со своим правилом: Кухня, Витрина, Крыша, Облака, Звёзды и Космос. Дождь, снег, гроза и листопад меняются от забега к забегу.</p></section>
+<section class="panel reveal peeked"><span class="peek" data-blink style="--i:4"><span class="blinker"><img src="../img/creatures/frosty-open.webp" width="480" height="296" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/frosty-blink.webp" width="480" height="296" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><h2>Новая башня дня каждый день</h2>
+<p>Башня дня одна для всех игроков мира: одна раскладка, одна бригада на день, попыток: 3, награды за лучшую высоту.</p></section>
+<section class="panel reveal peeked"><span class="peek" data-blink style="--i:5"><span class="blinker"><img src="../img/creatures/rainbow-open.webp" width="480" height="296" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/rainbow-blink.webp" width="480" height="296" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><h2>Честно и спокойно</h2>
+<p>Бесплатно, без регистрации, работает без интернета. Ни энергии, ни жизней, ни лутбоксов. Спокойная lofi-музыка, журнал пекаря с твоими успехами и карта подъёма; на iPhone ещё таблицы рекордов и достижения Game Center и сохранение в iCloud.</p></section>
+<section class="panel reveal wide"><h2>Скриншоты</h2>
+<ul class="shots">
+<li><span class="phone"><img src="../img/shots/ru-02-tap.webp" width="520" height="1130" alt="Слой-десерт летит над башней: коснись, чтобы уронить" class="shot" loading="lazy" decoding="async" /></span></li>
+<li><span class="phone"><img src="../img/shots/ru-03-wobble.webp" width="520" height="1130" alt="Башня из десертов качается, лица в панике" class="shot" loading="lazy" decoding="async" /></span></li>
+<li><span class="phone"><img src="../img/shots/ru-04-powers.webp" width="520" height="1130" alt="Существо приземлилось, срабатывает способность" class="shot" loading="lazy" decoding="async" /></span></li>
+<li><span class="phone"><img src="../img/shots/ru-05-collect.webp" width="520" height="1130" alt="Коллекция существ-десертов и карточка существа" class="shot" loading="lazy" decoding="async" /></span></li>
+<li><span class="phone"><img src="../img/shots/ru-07-space.webp" width="520" height="1130" alt="Высокая башня из десертов в зоне «Космос»" class="shot" loading="lazy" decoding="async" /></span></li>
+<li><span class="phone"><img src="../img/shots/ru-08-daily.webp" width="520" height="1130" alt="Экран башни дня" class="shot" loading="lazy" decoding="async" /></span></li>
+</ul>
+</section>
+<section class="panel reveal wide"><h2>Существа</h2>
+<ul class="cards">
+<li class="card rarity-common" data-blink style="--i:0"><a href="../ru/creatures/honey.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/honey-open.webp" width="480" height="262" alt="Медок, медовик" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/honey-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Медок</span><span class="card-power">Липучка</span></a></li>
+<li class="card rarity-common" data-blink style="--i:1"><a href="../ru/creatures/puff.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/puff-open.webp" width="480" height="300" alt="Пышка, зефир" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/puff-blink.webp" width="480" height="300" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Пышка</span><span class="card-power">Раздулась</span></a></li>
+<li class="card rarity-common" data-blink style="--i:2"><a href="../ru/creatures/jelly.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/jelly-open.webp" width="480" height="262" alt="Желейка, желе" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/jelly-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Желейка</span><span class="card-power">Амортизатор</span></a></li>
+<li class="card rarity-common" data-blink style="--i:3"><a href="../ru/creatures/caramel.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/caramel-open.webp" width="480" height="262" alt="Карамелька, карамельный флан" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/caramel-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Карамелька</span><span class="card-power">Сладкая жила</span></a></li>
+<li class="card rarity-rare" data-blink style="--i:4"><a href="../ru/creatures/frosty.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/frosty-open.webp" width="480" height="296" alt="Морозко, мороженое-сэндвич" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/frosty-blink.webp" width="480" height="296" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Морозко</span><span class="card-power">Заморозка</span></a></li>
+<li class="card rarity-rare" data-blink style="--i:5"><a href="../ru/creatures/brownie.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/brownie-open.webp" width="480" height="262" alt="Брауни, брауни" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/brownie-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Брауни</span><span class="card-power">Крепыш</span></a></li>
+<li class="card rarity-rare" data-blink style="--i:6"><a href="../ru/creatures/sprinkle.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/sprinkle-open.webp" width="480" height="262" alt="Искорка, пончик с посыпкой" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/sprinkle-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Искорка</span><span class="card-power">Фейерверк</span></a></li>
+<li class="card rarity-rare" data-blink style="--i:7"><a href="../ru/creatures/crumb.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/crumb-open.webp" width="480" height="268" alt="Кроха, печенье" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/crumb-blink.webp" width="480" height="268" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Кроха</span><span class="card-power">Ни крошки мимо</span></a></li>
+<li class="card rarity-epic" data-blink style="--i:8"><a href="../ru/creatures/meringue.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/ghost-open.webp" width="480" height="334" alt="Безешка, безе-привидение" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/ghost-blink.webp" width="480" height="334" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Безешка</span><span class="card-power">Вижу насквозь</span></a></li>
+<li class="card rarity-epic" data-blink style="--i:9"><a href="../ru/creatures/twins.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/twins-open.webp" width="480" height="262" alt="Двойняшки, макарон" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/twins-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Двойняшки</span><span class="card-power">Двойная порция</span></a></li>
+<li class="card rarity-epic" data-blink style="--i:10"><a href="../ru/creatures/zesty.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/lemon-open.webp" width="480" height="296" alt="Кислинка, лимонный тарт" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/lemon-blink.webp" width="480" height="296" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Кислинка</span><span class="card-power">Риск</span></a></li>
+<li class="card rarity-legendary" data-blink style="--i:11"><a href="../ru/creatures/rainbow.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/rainbow-open.webp" width="480" height="296" alt="Радужка, радужный торт" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/rainbow-blink.webp" width="480" height="296" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Радужка</span><span class="card-power">Чудо</span></a></li>
+</ul>
+</section>
+<section class="panel reveal wide"><h2>Подробнее</h2>
+<ul class="more">
+<li><a href="how-to-play.html">Как играть и как построить башню выше</a></li>
+<li><a href="creatures/">Все 12 существ и их способности</a></li>
+<li><a href="zones.html">Шесть зон и их правила</a></li>
+<li><a href="faq.html">Вопросы и ответы</a></li>
+</ul>
+</section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="panel foot reveal">
+          <p class="store-buttons"><a class="btn" href="https://apps.apple.com/app/id6835430596" rel="noopener">Загрузить в App Store</a><span class="btn off" aria-disabled="true">Google Play: скоро</span></p>
+          <div class="footer-links"><a href="../privacy.html?lang=ru">Политика конфиденциальности</a><a href="../terms.html?lang=ru">Условия использования</a><a href="../support.html?lang=ru">Поддержка</a></div>
+          <p><a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a></p>
+          <p>Tippy Treats разрабатывает и поддерживает независимый разработчик.</p>
+        </div>
+      </div>
+    </footer>
+    <script src="../site.js" defer></script>
+  </body>
+</html>

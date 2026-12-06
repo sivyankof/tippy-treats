@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tippy Treats: Stack Tower, a cute dessert stacking game</title>
+    <meta name="description" content="Tippy Treats: tap to stack living desserts into a wobbly tower, collect 12 cute dessert creatures with powers and climb from the kitchen to space." />
+    <link rel="canonical" href="https://sivyankof.github.io/tippy-treats-site/en/" />
+    <link rel="alternate" hreflang="en" href="https://sivyankof.github.io/tippy-treats-site/en/" />
+    <link rel="alternate" hreflang="ru" href="https://sivyankof.github.io/tippy-treats-site/ru/" />
+    <link rel="alternate" hreflang="x-default" href="https://sivyankof.github.io/tippy-treats-site/" />
+    <meta property="og:title" content="Tippy Treats: Stack Tower, a cute dessert stacking game" />
+    <meta property="og:description" content="Tippy Treats: tap to stack living desserts into a wobbly tower, collect 12 cute dessert creatures with powers and climb from the kitchen to space." />
+    <meta property="og:url" content="https://sivyankof.github.io/tippy-treats-site/en/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tippy Treats" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ru_RU" />
+    <meta property="og:image" content="https://sivyankof.github.io/tippy-treats-site/img/og-en.jpg" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="500" />
+    <meta property="og:image:alt" content="Tippy Treats" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="apple-itunes-app" content="app-id=6835430596" />
+    <meta name="theme-color" content="#ffd9b8" />
+    <link rel="icon" href="../img/icon-64.png" />
+    <link rel="apple-touch-icon" href="../img/icon-192.png" />
+    <link rel="preload" href="../fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+    <script>(function(r,w){r.classList.add('js');function f(){var d=w.innerWidth>=900,h=d?Math.min(w.innerHeight-150,760):w.innerHeight-400,x=d?Math.min(w.innerWidth*0.36,420):w.innerWidth-40,s=Math.max(0.24,Math.min(h/940,x/420,0.82));r.style.setProperty('--ts',s.toFixed(3));r.style.setProperty('--th',Math.round(940*s)+'px')}f();w.tippyTowerSize=f})(document.documentElement,window)</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","MobileApplication"],"name":"Tippy Treats","alternateName":"Tippy Treats: Stack Tower","description":"Tippy Treats: tap to stack living desserts into a wobbly tower, collect 12 cute dessert creatures with powers and climb from the kitchen to space.","url":"https://sivyankof.github.io/tippy-treats-site/en/","image":"https://sivyankof.github.io/tippy-treats-site/img/icon-192.png","screenshot":["https://sivyankof.github.io/tippy-treats-site/img/shots/en-02-tap.webp","https://sivyankof.github.io/tippy-treats-site/img/shots/en-03-wobble.webp","https://sivyankof.github.io/tippy-treats-site/img/shots/en-04-powers.webp","https://sivyankof.github.io/tippy-treats-site/img/shots/en-05-collect.webp","https://sivyankof.github.io/tippy-treats-site/img/shots/en-07-space.webp","https://sivyankof.github.io/tippy-treats-site/img/shots/en-08-daily.webp"],"inLanguage":["en","ru"],"operatingSystem":"iOS","applicationCategory":"GameApplication","genre":["Casual","Arcade"],"gamePlatform":["iPhone","iPad"],"playMode":"SinglePlayer","installUrl":"https://apps.apple.com/app/id6835430596","sameAs":["https://apps.apple.com/app/id6835430596"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  </head>
+  <body>
+    <div class="sky sky-climb" aria-hidden="true">
+      <div class="px" data-k="-0.08" style="--y:10%;--tw:512px;--th:512px;--dur:170s"><div class="drift" style="background-image:url(../img/bd/bd_c_near.webp)"></div></div>
+      <div class="px" data-k="0.35" style="--y:26%;--tw:512px;--th:512px;--dur:210s"><div class="drift" style="background-image:url(../img/bd/bd_c_far.webp)"></div></div>
+      <div class="px" data-k="0.18" style="--y:30%;--tw:512px;--th:512px;--dur:150s"><div class="drift rev" style="background-image:url(../img/bd/bd_c_mid.webp)"></div></div>
+      <div class="px cross" data-k="0.5" style="--y:22%;height:50px"><img src="../img/bd/bd_c_plane.webp" width="120" height="50" alt="" class="fly plane" loading="lazy" decoding="async" /></div>
+      <div class="px cross" data-k="0.3" style="--y:29%;height:190px"><img src="../img/bd/bd_c_balloon.webp" width="130" height="190" alt="" class="fly balloon" loading="lazy" decoding="async" /></div>
+      <div class="px" data-k="0.25" style="--y:41%;--tw:360px"><img src="../img/bd/tr_cloud.webp" width="560" height="202" alt="" class="bigcloud" loading="lazy" decoding="async" /></div>
+      <div class="px" data-k="0.32" style="--y:40%;--tw:512px;--th:512px;--dur:300s"><div class="drift" style="background-image:url(../img/bd/bd_r_far.webp)"></div></div>
+      <div class="px" data-k="0.2" style="--y:45%;--tw:768px;--th:540px;--dur:400s"><div class="drift" style="background-image:url(../img/bd/bd_mountains.webp)"></div></div>
+      <div class="px" data-k="0.12" style="--y:47%;--tw:512px;--th:512px;--dur:260s"><div class="drift rev" style="background-image:url(../img/bd/bd_r_mid.webp)"></div></div>
+      <div class="px" data-k="0.3" style="--y:56%;--tw:512px;--th:512px;--dur:190s"><div class="drift" style="background-image:url(../img/bd/bd_far_clouds.webp)"></div></div>
+      <div class="px" data-k="0.1" style="--y:62%;--tw:512px;--th:512px;--dur:140s"><div class="drift rev" style="background-image:url(../img/bd/bd_c_mid.webp)"></div></div>
+      <div class="px cross" data-k="0.4" style="--y:59%;height:30px"><img src="../img/bd/bd_r_bird.webp" width="60" height="30" alt="" class="fly bird" loading="lazy" decoding="async" /></div>
+      <div class="px tw" data-k="0.35" style="--y:74%;--tw:512px;--th:512px;--dur:500s"><div class="drift" style="background-image:url(../img/bd/bd_t_sparkles.webp)"></div></div>
+      <div class="px tw" data-k="0.15" style="--y:80%;--tw:512px;--th:512px;--dur:380s"><div class="drift rev" style="background-image:url(../img/bd/bd_p_sparkles.webp)"></div></div>
+      <div class="px" data-k="0.28" style="--y:76%;height:240px"><div class="moon"><img src="../img/bd/bd_t_moon.webp" width="150" height="150" alt="" loading="lazy" decoding="async" /></div></div>
+      <div class="px" data-k="0.2" style="--y:88%;--tw:512px;--th:512px;--dur:420s"><div class="drift rev" style="background-image:url(../img/bd/bd_p_nebula.webp)"></div></div>
+      <div class="px" data-k="-0.1" style="--y:92%;height:200px"><div class="planet"><img src="../img/bd/bd_planet_cookie.webp" width="150" height="150" alt="" loading="lazy" decoding="async" /></div></div>
+      <div class="px cross" data-k="0.3" style="--y:96%;height:70px"><img src="../img/bd/bd_p_satellite.webp" width="140" height="70" alt="" class="fly sat" loading="lazy" decoding="async" /></div>
+      <div class="sprinkles" id="sprinkles"></div>
+    </div>
+
+    <header class="site-header">
+      <div class="bar">
+        <a class="brand" href="../en/"><img src="../img/icon-64.png" width="32" height="32" alt="" />Tippy Treats</a>
+        <nav class="site-nav" aria-label="Tippy Treats"><a href="../en/how-to-play.html">How to play</a><a href="../en/creatures/">Creatures</a><a href="../en/zones.html">Zones</a><a href="../en/faq.html">FAQ</a></nav>
+        <nav class="lang-switch" aria-label="Language"><a href="../en/" hreflang="en" lang="en" class="active" aria-current="page">EN</a><a href="../ru/" hreflang="ru" lang="ru">RU</a></nav>
+        <a class="btn small" href="https://apps.apple.com/app/id6835430596" rel="noopener" aria-label="Tippy Treats in the App Store">App Store</a>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+<section class="hero">
+<div class="kitchen" aria-hidden="true">
+<div class="layer-k tiles" data-k="0.06"></div>
+<div class="layer-k far" data-k="0.1" style="background:url(../img/bd/bd_far_kitchen.webp) 50% 40% / 380px auto repeat-x;opacity:.5"></div>
+<div class="layer-k" data-k="0.14"><img src="../img/bd/bd_k_utensils.webp" width="120" height="120" alt="" class="k-utensils" /></div>
+<div class="layer-k" data-k="0.16"><img src="../img/bd/bd_k_clock.webp" width="64" height="107" alt="" class="k-clock" /></div>
+<div class="layer-k" data-k="0.2"><img src="../img/bd/bd_k_shelves.webp" width="220" height="220" alt="" class="k-shelf-l" /></div>
+<div class="layer-k" data-k="0.2"><img src="../img/bd/bd_k_mug.webp" width="46" height="51" alt="" class="k-mug" /></div>
+<div class="layer-k" data-k="0.24"><img src="../img/bd/bd_k_shelves.webp" width="220" height="220" alt="" class="k-shelf-r" /></div>
+<div class="layer-k" data-k="0.24"><img src="../img/bd/bd_k_pot.webp" width="92" height="78" alt="" class="k-pot" /></div>
+</div>
+<div class="panel hero-card">
+<h1>Tippy Treats: stack a wobbly tower of living desserts</h1>
+<p class="store-buttons"><a class="btn" href="https://apps.apple.com/app/id6835430596" rel="noopener">Download on the App Store</a><span class="btn off" aria-disabled="true">Google Play: coming soon</span></p>
+<p class="lead">Tippy Treats is a one-tap stacking game for iPhone and iPad. A cake layer slides across the screen, you tap, it drops. Land it dead centre and the tower grows straight and tall. Land it off-centre and the overhang is cut off, the next layer gets narrower and the tower starts to wobble.</p>
+<p class="lead">Every layer is a living dessert with a face: it blinks, yawns, panics when the tower leans and cheers when you land a perfect drop. How high can you go?</p>
+</div>
+<div class="tower-wrap" id="towerWrap" role="img" aria-label="Dessert creatures of the game stack into a wobbly tower" data-img="../img/creatures/" data-sizes='{"honey":[480,262],"puff":[480,300],"jelly":[480,262],"caramel":[480,262],"frosty":[480,296],"brownie":[480,262],"sprinkle":[480,262],"crumb":[480,268],"ghost":[480,334],"twins":[480,262],"lemon":[480,296],"rainbow":[480,296]}'>
+<div class="stage" id="stage"><i class="aura"></i><i class="bshadow"></i><div class="plate"><i></i></div><div class="stack" id="stack"><div class="g g0" id="g0"><div class="layer" style="transform:translate3d(4px,674px,0)"><div class="sq" style="transform-origin:50% 166px"><img class="o" src="../img/creatures/brownie-open.webp" width="360" height="197" alt="" /><img class="b" src="../img/creatures/brownie-blink.webp" width="360" height="197" alt="" /></div></div><div class="layer" style="transform:translate3d(-5px,556px,0)"><div class="sq" style="transform-origin:50% 166px"><img class="o" src="../img/creatures/jelly-open.webp" width="360" height="197" alt="" /><img class="b" src="../img/creatures/jelly-blink.webp" width="360" height="197" alt="" /></div></div><div class="g g1" id="g1"><div class="layer" style="transform:translate3d(6px,438px,0)"><div class="sq" style="transform-origin:50% 166px"><img class="o" src="../img/creatures/honey-open.webp" width="360" height="197" alt="" /><img class="b" src="../img/creatures/honey-blink.webp" width="360" height="197" alt="" /></div></div><div class="layer" style="transform:translate3d(-3px,320px,0)"><div class="sq" style="transform-origin:50% 166px"><img class="o" src="../img/creatures/sprinkle-open.webp" width="360" height="197" alt="" /><img class="b" src="../img/creatures/sprinkle-blink.webp" width="360" height="197" alt="" /></div></div><div class="g g2" id="g2"></div></div></div></div><div class="flyer" id="flyer"></div></div>
+</div>
+</section>
+<section class="run reveal">
+<div class="run-phone"><span class="run-side l" aria-hidden="true"><span class="cr" data-blink style="--i:0;top:10%"><span class="blinker"><img src="../img/creatures/honey-open.webp" width="480" height="262" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/honey-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><span class="cr" data-blink style="--i:1;top:62%"><span class="blinker"><img src="../img/creatures/puff-open.webp" width="480" height="300" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/puff-blink.webp" width="480" height="300" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><div class="run-frame"><video muted playsinline loop preload="none" width="390" height="844" poster="../media/run-en.webp" data-src="../media/run-en.mp4" aria-label="A real run of Tippy Treats"></video></div><span class="run-side r" aria-hidden="true"><span class="cr" data-blink style="--i:2;top:10%"><span class="blinker"><img src="../img/creatures/jelly-open.webp" width="480" height="262" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/jelly-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><span class="cr" data-blink style="--i:3;top:62%"><span class="blinker"><img src="../img/creatures/rainbow-open.webp" width="480" height="296" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/rainbow-blink.webp" width="480" height="296" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span></div>
+</section>
+<section class="panel reveal peeked"><span class="peek" data-blink style="--i:0"><span class="blinker"><img src="../img/creatures/honey-open.webp" width="480" height="262" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/honey-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><h2>One tap, real skill</h2>
+<p>Runs take a minute or two. Perfect drops in a row build a combo, widen the layer back and calm the wobble. Sloppy drops make every next drop harder.</p></section>
+<section class="panel reveal peeked"><span class="peek" data-blink style="--i:1"><span class="blinker"><img src="../img/creatures/jelly-open.webp" width="480" height="262" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/jelly-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><h2>12 dessert creatures with powers</h2>
+<p>Honey cake, jelly, a sprinkle donut, a macaron, a lemon tart, a meringue ghost and more. A creature lands in your tower on every sixth layer and uses its power: a shield against a miss, slower layers, double coins, guides to the perfect spot.</p></section>
+<section class="panel reveal peeked"><span class="peek" data-blink style="--i:2"><span class="blinker"><img src="../img/creatures/sprinkle-open.webp" width="480" height="262" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/sprinkle-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><h2>Your team of three</h2>
+<p>Pick three creatures for a run and find the trio that fits how you play, careful or greedy. Level them up to make their powers stronger; at mastery each one gets a new look.</p></section>
+<section class="panel reveal peeked"><span class="peek" data-blink style="--i:3"><span class="blinker"><img src="../img/creatures/twins-open.webp" width="480" height="262" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/twins-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><h2>From the kitchen to outer space</h2>
+<p>Every 20 layers the tower climbs into a new zone with its own rule: Kitchen, Shop Window, Rooftop, Clouds, Stars and Space. Rain, snow, thunder and falling leaves change from run to run.</p></section>
+<section class="panel reveal peeked"><span class="peek" data-blink style="--i:4"><span class="blinker"><img src="../img/creatures/frosty-open.webp" width="480" height="296" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/frosty-blink.webp" width="480" height="296" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><h2>A new Daily Tower every day</h2>
+<p>The Daily Tower is the same for every player in the world: one layout, one team for the day, 3 attempts, rewards for your best height.</p></section>
+<section class="panel reveal peeked"><span class="peek" data-blink style="--i:5"><span class="blinker"><img src="../img/creatures/rainbow-open.webp" width="480" height="296" alt="" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/rainbow-blink.webp" width="480" height="296" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span><h2>Fair and calm</h2>
+<p>Free to play, no account, plays offline. No energy, no lives, no loot boxes. Calm lofi music, a Baker’s Journal of your progress and a map of your climb; on iPhone also Game Center leaderboards and achievements and an iCloud save.</p></section>
+<section class="panel reveal wide"><h2>Screenshots</h2>
+<ul class="shots">
+<li><span class="phone"><img src="../img/shots/en-02-tap.webp" width="520" height="1130" alt="A dessert layer flies over the tower: tap to drop it" class="shot" loading="lazy" decoding="async" /></span></li>
+<li><span class="phone"><img src="../img/shots/en-03-wobble.webp" width="520" height="1130" alt="The tower of desserts wobbles and the faces panic" class="shot" loading="lazy" decoding="async" /></span></li>
+<li><span class="phone"><img src="../img/shots/en-04-powers.webp" width="520" height="1130" alt="A creature lands and its power goes off" class="shot" loading="lazy" decoding="async" /></span></li>
+<li><span class="phone"><img src="../img/shots/en-05-collect.webp" width="520" height="1130" alt="The collection of dessert creatures and a creature card" class="shot" loading="lazy" decoding="async" /></span></li>
+<li><span class="phone"><img src="../img/shots/en-07-space.webp" width="520" height="1130" alt="A tall tower of desserts in the Space zone" class="shot" loading="lazy" decoding="async" /></span></li>
+<li><span class="phone"><img src="../img/shots/en-08-daily.webp" width="520" height="1130" alt="The Daily Tower screen" class="shot" loading="lazy" decoding="async" /></span></li>
+</ul>
+</section>
+<section class="panel reveal wide"><h2>Creatures</h2>
+<ul class="cards">
+<li class="card rarity-common" data-blink style="--i:0"><a href="../en/creatures/honey.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/honey-open.webp" width="480" height="262" alt="Honey, honey cake" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/honey-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Honey</span><span class="card-power">Sticky</span></a></li>
+<li class="card rarity-common" data-blink style="--i:1"><a href="../en/creatures/puff.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/puff-open.webp" width="480" height="300" alt="Puff, marshmallow" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/puff-blink.webp" width="480" height="300" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Puff</span><span class="card-power">Puff Up</span></a></li>
+<li class="card rarity-common" data-blink style="--i:2"><a href="../en/creatures/jelly.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/jelly-open.webp" width="480" height="262" alt="Jelly, jelly" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/jelly-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Jelly</span><span class="card-power">Shock absorber</span></a></li>
+<li class="card rarity-common" data-blink style="--i:3"><a href="../en/creatures/caramel.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/caramel-open.webp" width="480" height="262" alt="Caramel, caramel flan" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/caramel-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Caramel</span><span class="card-power">Sweet vein</span></a></li>
+<li class="card rarity-rare" data-blink style="--i:4"><a href="../en/creatures/frosty.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/frosty-open.webp" width="480" height="296" alt="Frosty, ice cream sandwich" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/frosty-blink.webp" width="480" height="296" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Frosty</span><span class="card-power">Freeze</span></a></li>
+<li class="card rarity-rare" data-blink style="--i:5"><a href="../en/creatures/brownie.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/brownie-open.webp" width="480" height="262" alt="Brownie, brownie" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/brownie-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Brownie</span><span class="card-power">Sturdy</span></a></li>
+<li class="card rarity-rare" data-blink style="--i:6"><a href="../en/creatures/sprinkle.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/sprinkle-open.webp" width="480" height="262" alt="Sprinkle, sprinkle donut" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/sprinkle-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Sprinkle</span><span class="card-power">Fireworks</span></a></li>
+<li class="card rarity-rare" data-blink style="--i:7"><a href="../en/creatures/crumb.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/crumb-open.webp" width="480" height="268" alt="Crumb, cookie" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/crumb-blink.webp" width="480" height="268" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Crumb</span><span class="card-power">Not a crumb wasted</span></a></li>
+<li class="card rarity-epic" data-blink style="--i:8"><a href="../en/creatures/meringue.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/ghost-open.webp" width="480" height="334" alt="Meringue, meringue ghost" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/ghost-blink.webp" width="480" height="334" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Meringue</span><span class="card-power">See-through</span></a></li>
+<li class="card rarity-epic" data-blink style="--i:9"><a href="../en/creatures/twins.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/twins-open.webp" width="480" height="262" alt="Twins, macaron" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/twins-blink.webp" width="480" height="262" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Twins</span><span class="card-power">Double portion</span></a></li>
+<li class="card rarity-epic" data-blink style="--i:10"><a href="../en/creatures/zesty.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/lemon-open.webp" width="480" height="296" alt="Zesty, lemon tart" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/lemon-blink.webp" width="480" height="296" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Zesty</span><span class="card-power">Risk</span></a></li>
+<li class="card rarity-legendary" data-blink style="--i:11"><a href="../en/creatures/rainbow.html"><span class="pic"><i class="glow"></i><span class="breath"><span class="blinker"><img src="../img/creatures/rainbow-open.webp" width="480" height="296" alt="Rainbow, rainbow cake" class="o" loading="lazy" decoding="async" /><img src="../img/creatures/rainbow-blink.webp" width="480" height="296" alt="" aria-hidden="true" class="b" loading="lazy" decoding="async" /></span></span></span><span class="card-name">Rainbow</span><span class="card-power">Miracle</span></a></li>
+</ul>
+</section>
+<section class="panel reveal wide"><h2>Learn more</h2>
+<ul class="more">
+<li><a href="how-to-play.html">How to play and tips for a taller tower</a></li>
+<li><a href="creatures/">All 12 creatures and their powers</a></li>
+<li><a href="zones.html">The six zones and their rules</a></li>
+<li><a href="faq.html">Questions and answers</a></li>
+</ul>
+</section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="panel foot reveal">
+          <p class="store-buttons"><a class="btn" href="https://apps.apple.com/app/id6835430596" rel="noopener">Download on the App Store</a><span class="btn off" aria-disabled="true">Google Play: coming soon</span></p>
+          <div class="footer-links"><a href="../privacy.html?lang=en">Privacy Policy</a><a href="../terms.html?lang=en">Terms of Use</a><a href="../support.html?lang=en">Support</a></div>
+          <p><a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a></p>
+          <p>Tippy Treats is made and supported by an independent developer.</p>
+        </div>
+      </div>
+    </footer>
+    <script src="../site.js" defer></script>
+  </body>
+</html>

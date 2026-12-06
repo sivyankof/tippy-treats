@@ -6,3 +6,9 @@ ios
 android
 package-lock.json
 *.md
+
+# Built by scripts/site/gen-site.ts (its test compares byte for byte)
+site/index.html
+site/sitemap.xml
+site/en/
+site/ru/
