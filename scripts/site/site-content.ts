@@ -155,7 +155,7 @@ export const TEXT: Record<SiteLang, LangText> = {
     },
     home: {
       title: 'Tippy Treats: Stack Tower, a cute dessert stacking game',
-      desc: 'Tippy Treats: tap to stack living desserts into a wobbly tower. Collect 12 cute dessert creatures with powers and climb from the kitchen to space. Free on iPhone.',
+      desc: 'Tippy Treats: tap to stack living desserts into a wobbly tower, collect 12 cute dessert creatures with powers and climb from the kitchen to space.',
       h1: 'Tippy Treats: stack a wobbly tower of living desserts',
       lead: [
         'Tippy Treats is a one-tap stacking game for iPhone and iPad. A cake layer slides across the screen, you tap, it drops. Land it dead centre and the tower grows straight and tall. Land it off-centre and the overhang is cut off, the next layer gets narrower and the tower starts to wobble.',
@@ -210,7 +210,7 @@ export const TEXT: Record<SiteLang, LangText> = {
     },
     howTo: {
       title: 'How to play Tippy Treats: rules and tips',
-      desc: 'How a run of Tippy Treats works: tap to drop a layer, perfect drops and combos, the wobble meter, creatures, coins, berries and the Daily Tower. Tips to stack higher.',
+      desc: 'How a run of Tippy Treats works: drops, perfect combos, the wobble, creatures, coins, berries and the Daily Tower. Plus tips to stack a taller tower.',
       h1: 'How to play Tippy Treats',
       lead: 'One finger is all you need. Here is how a run works and how to stack a taller tower.',
       blocks: [
@@ -264,7 +264,7 @@ export const TEXT: Record<SiteLang, LangText> = {
     },
     creatures: {
       title: 'Tippy Treats creatures: all 12 and their powers',
-      desc: 'All 12 creatures of Tippy Treats: Honey, Puff, Jelly, Caramel, Frosty, Brownie, Sprinkle, Crumb, Meringue, Twins, Zesty and Rainbow. Their powers, rarity and how to get them.',
+      desc: 'All 12 creatures of Tippy Treats, from Honey to Rainbow: their powers, rarity, characters and how to get each one into your team.',
       h1: 'All 12 creatures of Tippy Treats',
       lead: 'Every creature is a dessert with a face, a character and a power. Take three into a run: one of them lands in the tower on every sixth layer and uses its power.',
       rarityH: 'Rarity',
@@ -282,9 +282,8 @@ export const TEXT: Record<SiteLang, LangText> = {
     creature: {
       title: '{name}, the {dessert}: “{ability}” · Tippy Treats',
       titleSame: '{name}: power “{ability}” · Tippy Treats',
-      descSame:
-        '{name} is a creature of Tippy Treats. Rarity: {rarity}. Power “{ability}”: {power}',
-      desc: '{name} ({dessert}) is a creature of Tippy Treats. Rarity: {rarity}. Power “{ability}”: {power}',
+      descSame: '{name}, a creature of Tippy Treats. “{ability}”: {power}',
+      desc: '{name} ({dessert}) in Tippy Treats. “{ability}”: {power}',
       h1: '{name}',
       power: 'Power',
       get: 'How to get',
@@ -313,7 +312,7 @@ export const TEXT: Record<SiteLang, LangText> = {
     },
     zones: {
       title: 'Tippy Treats zones: from the kitchen to outer space',
-      desc: 'The six zones of Tippy Treats and their rules: Kitchen, Shop Window, Rooftop, Clouds, Stars and Space. Every {zoneLayers} layers the tower climbs higher and the rules change.',
+      desc: 'The six zones of Tippy Treats: Kitchen, Shop Window, Rooftop, Clouds, Stars and Space. Every {zoneLayers} layers the tower climbs higher and the rules change.',
       h1: 'Six zones: from the kitchen to outer space',
       lead: 'Every {zoneLayers} layers the tower climbs into a new zone: a new background, a new music layer and a new rule for the flying layer. Higher zones also give more points per layer.',
       layers: 'Layers {from}–{to}',
@@ -339,7 +338,7 @@ export const TEXT: Record<SiteLang, LangText> = {
     },
     faq: {
       title: 'Tippy Treats FAQ: free, offline, Android, progress',
-      desc: 'Answers about Tippy Treats: is it free, does it play offline, when it comes to Android, where progress is saved, how to restore purchases and how to contact support.',
+      desc: 'Tippy Treats questions: is it free, does it play offline, when it comes to Android, where progress is saved and how to restore purchases.',
       h1: 'Questions and answers',
       items: [
         {
@@ -454,7 +453,7 @@ export const TEXT: Record<SiteLang, LangText> = {
     },
     home: {
       title: 'Tippy Treats — башня десертов: игра на одно касание',
-      desc: 'Tippy Treats — игра про шаткую башню из живых десертов: роняй слои одним касанием, собери 12 милых существ со способностями и поднимись от кухни до космоса.',
+      desc: 'Tippy Treats — игра про шаткую башню из живых десертов: роняй слои одним касанием, собирай 12 милых существ и поднимайся от кухни до космоса.',
       h1: 'Tippy Treats: шаткая башня из живых десертов',
       lead: [
         'Tippy Treats — игра на одно касание для iPhone и iPad. Корж торта едет по экрану, ты касаешься, он падает. Попал точно в центр — башня растёт ровно. Попал криво — свисающий край откусывается, следующий слой становится уже, а башня начинает качаться.',
@@ -509,7 +508,7 @@ export const TEXT: Record<SiteLang, LangText> = {
     },
     howTo: {
       title: 'Как играть в Tippy Treats: правила и советы',
-      desc: 'Как устроен забег в Tippy Treats: касание роняет слой, идеальные броски и комбо, шкала качки, существа, монеты, ягоды и башня дня. Советы, как построить башню выше.',
+      desc: 'Как устроен забег в Tippy Treats: броски и комбо, качка, существа, монеты, ягоды и башня дня. И советы, как построить башню выше.',
       h1: 'Как играть в Tippy Treats',
       lead: 'Нужен один палец. Вот как устроен забег и как построить башню выше.',
       blocks: [
@@ -563,7 +562,7 @@ export const TEXT: Record<SiteLang, LangText> = {
     },
     creatures: {
       title: 'Существа Tippy Treats: все 12 десертов и их способности',
-      desc: 'Все 12 существ Tippy Treats: Медок, Пышка, Желейка, Карамелька, Морозко, Брауни, Искорка, Кроха, Безешка, Двойняшки, Кислинка и Радужка. Способности, редкость и как получить.',
+      desc: 'Все 12 существ Tippy Treats, от Медка до Радужки: способности, редкость, характер и как получить каждое в свою бригаду.',
       h1: 'Все 12 существ Tippy Treats',
       lead: 'Каждое существо — десерт с лицом, характером и способностью. Бери в забег троих: на каждом шестом слое одно из них встаёт в башню и включает способность.',
       rarityH: 'Редкость',
@@ -581,9 +580,8 @@ export const TEXT: Record<SiteLang, LangText> = {
     creature: {
       title: '{name} ({dessert}): «{ability}» · Tippy Treats',
       titleSame: '{name}: способность «{ability}» · Tippy Treats',
-      descSame:
-        '{name} — существо Tippy Treats. Редкость: {rarity}. Способность «{ability}»: {power}',
-      desc: '{name} ({dessert}) — существо Tippy Treats. Редкость: {rarity}. Способность «{ability}»: {power}',
+      descSame: '{name}, существо Tippy Treats. «{ability}»: {power}',
+      desc: '{name} ({dessert}) в Tippy Treats. «{ability}»: {power}',
       h1: '{name}',
       power: 'Способность',
       get: 'Как получить',
@@ -612,7 +610,7 @@ export const TEXT: Record<SiteLang, LangText> = {
     },
     zones: {
       title: 'Зоны Tippy Treats: от кухни до космоса',
-      desc: 'Шесть зон Tippy Treats и их правила: Кухня, Витрина, Крыша, Облака, Звёзды и Космос. Каждые {zoneLayers} слоёв башня поднимается выше, и правила меняются.',
+      desc: 'Шесть зон Tippy Treats: Кухня, Витрина, Крыша, Облака, Звёзды и Космос. Каждые {zoneLayers} слоёв башня поднимается выше, и правила меняются.',
       h1: 'Шесть зон: от кухни до космоса',
       lead: 'Каждые {zoneLayers} слоёв башня поднимается в новую зону: новый фон, новый слой музыки и новое правило для летящего слоя. В верхних зонах за слой дают больше очков.',
       layers: 'Слои {from}–{to}',
@@ -638,7 +636,7 @@ export const TEXT: Record<SiteLang, LangText> = {
     },
     faq: {
       title: 'Tippy Treats: вопросы и ответы',
-      desc: 'Ответы про Tippy Treats: бесплатна ли игра, работает ли без интернета, когда выйдет на Android, где хранится прогресс, как восстановить покупки и как написать в поддержку.',
+      desc: 'Вопросы о Tippy Treats: бесплатна ли игра, работает ли без интернета, когда выйдет на Android, где хранится прогресс и как вернуть покупки.',
       h1: 'Вопросы и ответы',
       items: [
         {

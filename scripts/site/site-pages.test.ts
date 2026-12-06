@@ -79,7 +79,7 @@ describe('every page of a language', () => {
     expect([...title].length).toBeGreaterThan(20);
     expect([...title].length).toBeLessThanOrEqual(65);
     expect([...desc].length).toBeGreaterThanOrEqual(70);
-    expect([...desc].length).toBeLessThanOrEqual(200);
+    expect([...desc].length).toBeLessThanOrEqual(160);
     expect(head(html, /<link rel="canonical" href="([^"]*)"/)).toBe(addressOf(name));
     expect(head(html, /<meta property="og:url" content="([^"]*)"/)).toBe(addressOf(name));
     expect(html).toContain('<meta property="og:image" content="');

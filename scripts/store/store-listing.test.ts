@@ -76,9 +76,13 @@ function keywordProblems(keywords: string, occupied: readonly string[]): string[
     seen.add(word);
     if (busy.has(word)) problems.push(`word of the name or subtitle: ${word}`);
     if (size(word) <= 2) problems.push(`word of two letters or less: ${word}`);
+    if (GENERIC.has(word)) problems.push(`generic word Apple says not to use: ${word}`);
   }
   return problems;
 }
+
+/** Words Apple asks not to put in the keywords (developer.apple.com/app-store/search/). */
+const GENERIC = new Set(['app', 'apps', 'game', 'games', 'игра', 'игры', 'приложение']);
 
 const FREE = /(?<!\p{L})(free|бесплатн)/iu;
 const PRICE = /[$€₽]|\d+[.,]\d\d/u;
@@ -125,7 +129,8 @@ describe('parseListing', () => {
       'word of the name or subtitle: tower',
     );
     expect(keywordProblems('cake,go', [])).toContain('word of two letters or less: go');
-    expect(keywordProblems('cake,dessert game', ['tower'])).toEqual([]);
+    expect(keywordProblems('cake,игра', [])).toContain('generic word Apple says not to use: игра');
+    expect(keywordProblems('cake,sweet stack', ['tower'])).toEqual([]);
   });
 });
 
