@@ -1459,6 +1459,11 @@ h3 {
   margin-top: 6px;
 }
 
+.calm h1 {
+  font-size: 26px;
+  overflow-wrap: break-word;
+}
+
 .calm section[data-lang] h2 {
   margin-top: 28px;
 }
@@ -1687,6 +1692,10 @@ h3 {
 
   .calm main .wrap {
     display: block;
+  }
+
+  .calm h1 {
+    font-size: 40px;
   }
 }
 

@@ -44,17 +44,9 @@
     });
   }
 
-  // The tower keeps its size in step with the window (the first size is set in <head>).
-  function towerScale() {
-    var desk = win.innerWidth >= 900;
-    var room = desk ? Math.min(win.innerHeight - 150, 760) : win.innerHeight - 400;
-    var wide = desk ? Math.min(win.innerWidth * 0.36, 420) : win.innerWidth - 40;
-    var s = Math.max(0.24, Math.min(room / 940, wide / 420, 0.82));
-    root.style.setProperty('--ts', s.toFixed(3));
-    root.style.setProperty('--th', Math.round(940 * s) + 'px');
-  }
-  if (doc.getElementById('towerWrap')) {
-    win.addEventListener('resize', towerScale);
+  // The tower keeps its size in step with the window (the sum is the inline script of <head>).
+  if (doc.getElementById('towerWrap') && typeof win.tippyTowerSize === 'function') {
+    win.addEventListener('resize', win.tippyTowerSize);
   }
 
   // The run recording: the source goes in only when it comes into view, and it plays only while seen.

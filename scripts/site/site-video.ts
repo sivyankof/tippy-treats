@@ -161,9 +161,12 @@ async function main(): Promise<void> {
             `scale=${String(VIEW.width)}:-2`,
             posterPng,
           ]);
-          const page = await (
-            await browser.newContext({ viewport: VIEW, deviceScaleFactor: 1, locale: 'en-US' })
-          ).newPage();
+          const posterContext = await browser.newContext({
+            viewport: VIEW,
+            deviceScaleFactor: 1,
+            locale: 'en-US',
+          });
+          const page = await posterContext.newPage();
           const webp = await page.evaluate(
             async (src) => {
               const image = new Image();
@@ -181,6 +184,7 @@ async function main(): Promise<void> {
             },
             `data:image/png;base64,${readFileSync(posterPng).toString('base64')}`,
           );
+          await posterContext.close();
           writeFileSync(
             join(media, `run-${lang}.webp`),
             Buffer.from(webp.url.split(',')[1] ?? '', 'base64'),

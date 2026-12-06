@@ -331,13 +331,15 @@ ${o.ld.map(json).join('')}  </head>`;
 }
 
 /**
- * Runs before the first paint: marks JS on, and sizes the home tower for this window (the same
- * sum as `towerScale` in site.js), so the first frame already has the final layout.
+ * Runs before the first paint: marks JS on, and sizes the home tower for this window, so the
+ * first frame already has the final layout. The same function (`window.tippyTowerSize`) is the
+ * one site.js calls again on resize: the sum lives only here. The tower takes the room left
+ * under the header for the h1 card and the App Store button (400 px on phones).
  */
 const INLINE_HEAD =
-  "(function(r,w){r.classList.add('js');var d=w.innerWidth>=900,h=d?Math.min(w.innerHeight-150,760):w.innerHeight-400," +
+  "(function(r,w){r.classList.add('js');function f(){var d=w.innerWidth>=900,h=d?Math.min(w.innerHeight-150,760):w.innerHeight-400," +
   'x=d?Math.min(w.innerWidth*0.36,420):w.innerWidth-40,s=Math.max(0.24,Math.min(h/940,x/420,0.82));' +
-  "r.style.setProperty('--ts',s.toFixed(3));r.style.setProperty('--th',Math.round(940*s)+'px')})(document.documentElement,window)";
+  "r.style.setProperty('--ts',s.toFixed(3));r.style.setProperty('--th',Math.round(940*s)+'px')}f();w.tippyTowerSize=f})(document.documentElement,window)";
 
 function header(t: LangText, lang: SiteLang, rel: string, up: string): string {
   const switcher = SITE_LANGS.map(

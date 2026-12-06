@@ -18,7 +18,7 @@
  * Run it again when a creature or a store screenshot changes, then `npx tsx scripts/site/gen-site.ts`.
  */
 import { createRequire } from 'node:module';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CREATURE_IDS } from '../../src/data/creatures/creatures';
@@ -214,7 +214,14 @@ async function main(): Promise<void> {
   } finally {
     server.stop();
   }
-  const sorted = Object.fromEntries(Object.entries(images).sort(([a], [b]) => a.localeCompare(b)));
+  // Sizes this script does not make (the run recordings of site-video.ts) stay in the manifest.
+  const kept = existsSync(MANIFEST)
+    ? (JSON.parse(readFileSync(MANIFEST, 'utf8')) as SiteImages)
+    : {};
+  for (const name of Object.keys(kept)) if (name.startsWith('img/')) delete kept[name];
+  const sorted = Object.fromEntries(
+    Object.entries({ ...kept, ...images }).sort(([a], [b]) => a.localeCompare(b)),
+  );
   writeFileSync(MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
   console.log(`site-art: ${String(Object.keys(images).length)} pictures, sizes in ${MANIFEST}`);
 }
