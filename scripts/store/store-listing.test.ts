@@ -82,7 +82,7 @@ function keywordProblems(keywords: string, occupied: readonly string[]): string[
 
 const FREE = /(?<!\p{L})(free|бесплатн)/iu;
 const PRICE = /[$€₽]|\d+[.,]\d\d/u;
-const RANKING = /#1|(?<!\p{L})(best|top|лучш|номер один|editor)/iu;
+const RANKING = /#1|(?<!\p{L})((best|top|editor)(?!\p{L})|лучш|номер один)/iu;
 const EMOJI = /\p{Extended_Pictographic}/u;
 
 describe('parseListing', () => {
@@ -101,15 +101,29 @@ describe('parseListing', () => {
 
   it('reads store, locale, field, limit and the body up to --- or a heading', () => {
     expect(parseListing(md)).toEqual([
-      { store: 'ios', locale: 'en-US', field: 'название A', limit: 30, text: 'Tippy Treats: Stack Tower' },
-      { store: 'play', locale: 'ru', field: 'полное описание', limit: 4000, text: 'Первая строка.\nВторая.' },
+      {
+        store: 'ios',
+        locale: 'en-US',
+        field: 'название A',
+        limit: 30,
+        text: 'Tippy Treats: Stack Tower',
+      },
+      {
+        store: 'play',
+        locale: 'ru',
+        field: 'полное описание',
+        limit: 4000,
+        text: 'Первая строка.\nВторая.',
+      },
     ]);
   });
 
   it('finds the keyword problems', () => {
     expect(keywordProblems('cake, tower', [])).toContain('space after a comma');
     expect(keywordProblems('cake,cake', [])).toContain('word twice: cake');
-    expect(keywordProblems('cake,tower', ['tower'])).toContain('word of the name or subtitle: tower');
+    expect(keywordProblems('cake,tower', ['tower'])).toContain(
+      'word of the name or subtitle: tower',
+    );
     expect(keywordProblems('cake,go', [])).toContain('word of two letters or less: go');
     expect(keywordProblems('cake,dessert game', ['tower'])).toEqual([]);
   });
@@ -128,18 +142,21 @@ describe('the perimeter of docs/store-listing.md', () => {
     expect(playLocales.sort()).toEqual(['en-US', 'ru-RU']);
   });
 
-  it.each(['en-US', 'ru'])('ios %s: three variants of name, subtitle and keywords, and the promo text', (locale) => {
-    for (const v of VARIANTS) {
-      for (const [name, limit] of [
-        [`название ${v}`, 30],
-        [`подзаголовок ${v}`, 30],
-        [`ключевые слова ${v}`, 100],
-      ] as const) {
-        expect(get('ios', locale, name)?.limit, name).toBe(limit);
+  it.each(['en-US', 'ru'])(
+    'ios %s: three variants of name, subtitle and keywords, and the promo text',
+    (locale) => {
+      for (const v of VARIANTS) {
+        for (const [name, limit] of [
+          [`название ${v}`, 30],
+          [`подзаголовок ${v}`, 30],
+          [`ключевые слова ${v}`, 100],
+        ] as const) {
+          expect(get('ios', locale, name)?.limit, name).toBe(limit);
+        }
       }
-    }
-    expect(get('ios', locale, 'рекламный текст')?.limit).toBe(170);
-  });
+      expect(get('ios', locale, 'рекламный текст')?.limit).toBe(170);
+    },
+  );
 
   it.each(['en-US', 'ru-RU'])('play %s: name, short and full description', (locale) => {
     expect(get('play', locale, 'название')?.limit).toBe(30);
@@ -179,16 +196,23 @@ describe('names and subtitles', () => {
 
 describe('App Store keywords', () => {
   const cases = iosLocales.flatMap((locale) =>
-    VARIANTS.filter((v) => get('ios', locale, `ключевые слова ${v}`)).map((v) => [locale, v] as const),
+    VARIANTS.filter((v) => get('ios', locale, `ключевые слова ${v}`)).map(
+      (v) => [locale, v] as const,
+    ),
   );
 
-  it.each(cases)('ios %s, variant %s: no spaces after commas, repeats or words of the name', (locale, v) => {
-    const occupied = [
-      ...wordsOf(get('ios', locale, `название ${v}`)?.text ?? ''),
-      ...wordsOf(get('ios', locale, `подзаголовок ${v}`)?.text ?? ''),
-    ];
-    expect(keywordProblems(get('ios', locale, `ключевые слова ${v}`)?.text ?? '', occupied)).toEqual([]);
-  });
+  it.each(cases)(
+    'ios %s, variant %s: no spaces after commas, repeats or words of the name',
+    (locale, v) => {
+      const occupied = [
+        ...wordsOf(get('ios', locale, `название ${v}`)?.text ?? ''),
+        ...wordsOf(get('ios', locale, `подзаголовок ${v}`)?.text ?? ''),
+      ];
+      expect(
+        keywordProblems(get('ios', locale, `ключевые слова ${v}`)?.text ?? '', occupied),
+      ).toEqual([]);
+    },
+  );
 
   it.each(iosLocales.filter((l) => get('ios', l, 'ключевые слова A, запасная')))(
     'ios %s: the spare line of variant A fits 100 bytes and keeps the rules',
@@ -206,12 +230,20 @@ describe('App Store keywords', () => {
 
 describe('the numbers the texts promise come from the game', () => {
   const facts: ReadonlyArray<readonly [string, number, RegExp]> = [
-    ['creatures', CREATURE_IDS.length, /(\d+)\s+(?:cute\s+|dessert\s+|милых\s+)*(?:creature|существ)/giu],
+    [
+      'creatures',
+      CREATURE_IDS.length,
+      /(\d+)\s+(?:cute\s+|dessert\s+|милых\s+)*(?:creature|существ)/giu,
+    ],
     ['zones', ZONES.length, /(\d+)\s+(?:zone|зон)/giu],
   ];
-  it.each(listing.map((f) => [`${f.store} ${f.locale} · ${f.field}`, f] as const))('%s', (_t, f) => {
-    for (const [what, value, re] of facts) {
-      for (const m of f.text.matchAll(re)) expect({ what, n: Number(m[1]) }).toEqual({ what, n: value });
-    }
-  });
+  it.each(listing.map((f) => [`${f.store} ${f.locale} · ${f.field}`, f] as const))(
+    '%s',
+    (_t, f) => {
+      for (const [what, value, re] of facts) {
+        for (const m of f.text.matchAll(re))
+          expect({ what, n: Number(m[1]) }).toEqual({ what, n: value });
+      }
+    },
+  );
 });

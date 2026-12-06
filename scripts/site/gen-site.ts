@@ -20,6 +20,8 @@ import {
   type CreatureId,
   type UnlockDef,
 } from '../../src/data/creatures/creatures';
+import { DAILY } from '../../src/data/progression/daily';
+import { LEVEL_REWARDS } from '../../src/data/progression/progression';
 import { BALANCE } from '../../src/data/tower/balance';
 import { ZONES } from '../../src/data/zones/zones';
 import en from '../../src/i18n/en.json';
@@ -30,7 +32,8 @@ import {
   PLAY_PACKAGE,
   SITE_LANGS,
   SITE_SHOTS,
-  TEXT,
+  STORE_NAMES,
+  TEXT as SOURCE_TEXT,
   UPDATED,
   type Block,
   type LangText,
@@ -45,6 +48,24 @@ const IMAGES = JSON.parse(
 ) as SiteImages;
 
 const ZONE_LAYERS = BALANCE.zones.length;
+
+/** Numbers the texts name, filled from the game data, so a balance change reaches the pages. */
+const DAILY_LEVEL = Number(
+  Object.entries(LEVEL_REWARDS).find(([, reward]) => reward.dailyTower)?.[0] ?? NaN,
+);
+export const FACTS = { zoneLayers: ZONE_LAYERS, attempts: DAILY.attempts, dailyLevel: DAILY_LEVEL };
+
+/** `{name}` placeholders of every string of a text tree filled from `values` (others stay). */
+function fillDeep<T>(node: T, values: Record<string, string | number>): T {
+  if (typeof node === 'string') return fill(node, values) as T;
+  if (Array.isArray(node)) return node.map((x: unknown) => fillDeep(x, values)) as T;
+  if (node && typeof node === 'object') {
+    return Object.fromEntries(
+      Object.entries(node).map(([k, v]) => [k, fillDeep(v as unknown, values)]),
+    ) as T;
+  }
+  return node;
+}
 
 interface GameCreature {
   name: string;
@@ -67,6 +88,23 @@ const esc = (s: string): string =>
 
 const fill = (template: string, values: Record<string, string | number>): string =>
   template.replace(/\{(\w+)\}/g, (_m, key: string) => String(values[key] ?? `{${key}}`));
+
+const TEXT: Record<SiteLang, LangText> = fillDeep(SOURCE_TEXT, FACTS);
+
+/** The power's layers: how many layers after the creature the effect lasts (level 1). */
+function powerLayers(id: CreatureId): number | string {
+  const a = CREATURES[id].ability as { layers?: unknown; springLayers?: unknown };
+  const layers = Array.isArray(a.layers) ? (a.layers[0] as number) : a.layers;
+  return typeof layers === 'number'
+    ? layers
+    : typeof a.springLayers === 'number'
+      ? a.springLayers
+      : '{layers}';
+}
+
+/** The plain-words power of a creature with its numbers from the data. */
+const powerText = (lang: SiteLang, id: CreatureId): string =>
+  fill(TEXT[lang].creaturePowers[id], { layers: powerLayers(id) });
 
 /** The support address placeholder of a text becomes a mail link (filled in at publication). */
 const withMail = (escaped: string): string =>
@@ -245,7 +283,7 @@ function gameLd(lang: SiteLang): object {
     '@context': 'https://schema.org',
     '@type': ['VideoGame', 'MobileApplication'],
     name: 'Tippy Treats',
-    alternateName: lang === 'ru' ? 'Tippy Treats: башня десертов' : 'Tippy Treats: Stack Tower',
+    alternateName: STORE_NAMES[lang],
     description: t.home.desc,
     url: url(lang, ''),
     image: `${SITE.base}img/icon-192.png`,
@@ -414,13 +452,13 @@ function creaturePage(lang: SiteLang, id: CreatureId, index: number): PageSpec {
     dessert,
     ability: abilityName(lang, id),
     rarity: rarity.toLowerCase(),
-    power: t.creaturePowers[id],
+    power: powerText(lang, id),
   };
   const count = CREATURE_IDS.length;
   const prev = CREATURE_IDS[(index + count - 1) % count] as CreatureId;
   const next = CREATURE_IDS[(index + 1) % count] as CreatureId;
   const up = '../../';
-  const power = t.creaturePowers[id];
+  const power = powerText(lang, id);
   const body = `<nav class="crumbs" aria-label="breadcrumb"><a href="../">${esc(t.nav.home)}</a> › <a href="./">${esc(t.nav.creatures)}</a> › ${esc(g.name)}</nav>
 <article class="creature rarity-${CREATURES[id].rarity}">
 ${img(up, `img/creatures/${id}.webp`, `${g.name}, ${t.creatureDesserts[id]}`, 'creature-art', false)}

@@ -16,6 +16,11 @@ export const APP_STORE_ID = '6835430596';
 /** Google Play package; the Play button stays off until the game is out there. */
 export const PLAY_PACKAGE = 'app.tippytreats.game';
 export const PLAY_LIVE = false;
+/** Store names now in App Store Connect (structured data); change them with the chosen variant of docs/store-listing.md. */
+export const STORE_NAMES = {
+  en: 'Tippy Treats: Stack Tower',
+  ru: 'Tippy Treats: башня десертов',
+} as const;
 /** Date of the texts: goes into the sitemap; change it when the texts of the pages change. */
 export const UPDATED = '2026-12-06';
 
@@ -178,13 +183,13 @@ export const TEXT: Record<SiteLang, LangText> = {
         {
           h: 'From the kitchen to outer space',
           p: [
-            'Every 20 layers the tower climbs into a new zone with its own rule: Kitchen, Shop Window, Rooftop, Clouds, Stars and Space. Rain, snow, thunder and falling leaves change from run to run.',
+            'Every {zoneLayers} layers the tower climbs into a new zone with its own rule: Kitchen, Shop Window, Rooftop, Clouds, Stars and Space. Rain, snow, thunder and falling leaves change from run to run.',
           ],
         },
         {
           h: 'A new Daily Tower every day',
           p: [
-            'The Daily Tower is the same for every player in the world: one layout, one team for the day, three attempts, rewards for your best height.',
+            'The Daily Tower is the same for every player in the world: one layout, one team for the day, {attempts} attempts, rewards for your best height.',
           ],
         },
         {
@@ -243,7 +248,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         {
           h: 'Zones and checkpoints',
           p: [
-            'Every 20 layers you reach a new zone with its own rule. Once you have reached a zone from the ground in Classic, you can start a later run right there.',
+            'Every {zoneLayers} layers you reach a new zone with its own rule. Once you have reached a zone from the ground in Classic, you can start a later run right there.',
           ],
         },
         {
@@ -275,9 +280,10 @@ export const TEXT: Record<SiteLang, LangText> = {
       ],
     },
     creature: {
-      title: '{name}, the {dessert}: power “{ability}” in Tippy Treats',
-      titleSame: '{name}: power “{ability}” in Tippy Treats',
-      descSame: '{name} is a creature of Tippy Treats. Rarity: {rarity}. Power “{ability}”: {power}',
+      title: '{name}, the {dessert}: “{ability}” · Tippy Treats',
+      titleSame: '{name}: power “{ability}” · Tippy Treats',
+      descSame:
+        '{name} is a creature of Tippy Treats. Rarity: {rarity}. Power “{ability}”: {power}',
       desc: '{name} ({dessert}) is a creature of Tippy Treats. Rarity: {rarity}. Power “{ability}”: {power}',
       h1: '{name}',
       power: 'Power',
@@ -307,9 +313,9 @@ export const TEXT: Record<SiteLang, LangText> = {
     },
     zones: {
       title: 'Tippy Treats zones: from the kitchen to outer space',
-      desc: 'The six zones of Tippy Treats and their rules: Kitchen, Shop Window, Rooftop, Clouds, Stars and Space. Every 20 layers the tower climbs higher and the rules change.',
+      desc: 'The six zones of Tippy Treats and their rules: Kitchen, Shop Window, Rooftop, Clouds, Stars and Space. Every {zoneLayers} layers the tower climbs higher and the rules change.',
       h1: 'Six zones: from the kitchen to outer space',
-      lead: 'Every 20 layers the tower climbs into a new zone: a new background, a new music layer and a new rule for the flying layer. Higher zones also give more points per layer.',
+      lead: 'Every {zoneLayers} layers the tower climbs into a new zone: a new background, a new music layer and a new rule for the flying layer. Higher zones also give more points per layer.',
       layers: 'Layers {from}–{to}',
       layersFrom: 'Layers {from} and up',
       rules: {
@@ -320,7 +326,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         clouds: 'Clouds drift across and hide the flying layer for a moment: aim by its shadow.',
         stars: 'A trick: sometimes a layer stops for a split second and turns back.',
         space:
-          'Every layer gets a random rule of the zones below; higher up, two at once. A see-through nebula drifts instead of clouds. Space goes on in laps of 20 layers, and from the second lap the widest a layer can be shrinks a little with each lap.',
+          'Every layer gets a random rule of the zones below; higher up, two at once. A see-through nebula drifts instead of clouds. Space goes on in laps of {zoneLayers} layers, and from the second lap the maximum layer width shrinks a little with each lap.',
       },
       after: [
         {
@@ -354,7 +360,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         },
         {
           q: 'Do I need an account?',
-          a: 'No. There is no sign-up and no account of the game.',
+          a: 'No. The game has no sign-up and no account.',
         },
         {
           q: 'Where is my progress saved?',
@@ -362,7 +368,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         },
         {
           q: 'What is the Daily Tower?',
-          a: 'A tower that is the same for every player in the world and changes every day. The team of three is given for the day, you get three attempts without continues, and rewards count your best attempt. It opens at baker level 5.',
+          a: 'A tower that is the same for every player in the world and changes every day. The team of three is given for the day, you get {attempts} attempts without continues, and rewards count your best attempt. It opens at baker level {dailyLevel}.',
         },
         {
           q: 'Are there leaderboards and achievements?',
@@ -399,19 +405,19 @@ export const TEXT: Record<SiteLang, LangText> = {
       rainbow: 'rainbow cake',
     },
     creaturePowers: {
-      honey: 'for the next 3 layers a slightly off drop still counts as perfect.',
+      honey: 'for the next {layers} layers a slightly off drop still counts as perfect.',
       puff: 'puffs up and makes the layer wider at once.',
       jelly:
-        'calms the wobble at once, and for the next 4 layers a drop springs back towards the centre.',
+        'calms the wobble at once, and for the next {layers} layers a drop springs back towards the centre.',
       caramel: 'coins are doubled for the next layers.',
-      frosty: 'the next 3 layers fly slower.',
+      frosty: 'the next {layers} layers fly slower.',
       brownie: 'a shield: the next miss does not end the run, the layer comes back.',
-      sprinkle: 'the score is multiplied for the next 5 layers.',
-      crumb: 'for the next 6 layers every bitten-off edge turns into coins.',
+      sprinkle: 'the score is multiplied for the next {layers} layers.',
+      crumb: 'for the next {layers} layers every bitten-off edge turns into coins.',
       ghost: 'dotted guides show where the perfect spot is for the next layers.',
       twins: 'counts as 2 layers of height and gives bonus points.',
       lemon:
-        'for the next 4 layers the layers fly faster, but the score is multiplied and every perfect drop gives a coin.',
+        'for the next {layers} layers the layers fly faster, but the score is multiplied and every perfect drop gives a coin.',
       rainbow: 'the next layers are not cut wherever they land; a complete miss is still a miss.',
     },
   },
@@ -476,13 +482,13 @@ export const TEXT: Record<SiteLang, LangText> = {
         {
           h: 'От кухни до космоса',
           p: [
-            'Каждые 20 слоёв башня поднимается в новую зону со своим правилом: Кухня, Витрина, Крыша, Облака, Звёзды и Космос. Дождь, снег, гроза и листопад меняются от забега к забегу.',
+            'Каждые {zoneLayers} слоёв башня поднимается в новую зону со своим правилом: Кухня, Витрина, Крыша, Облака, Звёзды и Космос. Дождь, снег, гроза и листопад меняются от забега к забегу.',
           ],
         },
         {
           h: 'Новая башня дня каждый день',
           p: [
-            'Башня дня одна для всех игроков мира: одна раскладка, одна бригада на день, три попытки, награды за лучшую высоту.',
+            'Башня дня одна для всех игроков мира: одна раскладка, одна бригада на день, попыток: {attempts}, награды за лучшую высоту.',
           ],
         },
         {
@@ -541,7 +547,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         {
           h: 'Зоны и контрольные точки',
           p: [
-            'Каждые 20 слоёв — новая зона со своим правилом. Если ты хоть раз дошёл до зоны с нуля в Классике, следующий забег можно начать прямо с неё.',
+            'Каждые {zoneLayers} слоёв — новая зона со своим правилом. Если ты хоть раз дошёл до зоны с нуля в Классике, следующий забег можно начать прямо с неё.',
           ],
         },
         {
@@ -573,9 +579,10 @@ export const TEXT: Record<SiteLang, LangText> = {
       ],
     },
     creature: {
-      title: '{name} ({dessert}): способность «{ability}» в Tippy Treats',
-      titleSame: '{name}: способность «{ability}» в Tippy Treats',
-      descSame: '{name} — существо Tippy Treats. Редкость: {rarity}. Способность «{ability}»: {power}',
+      title: '{name} ({dessert}): «{ability}» · Tippy Treats',
+      titleSame: '{name}: способность «{ability}» · Tippy Treats',
+      descSame:
+        '{name} — существо Tippy Treats. Редкость: {rarity}. Способность «{ability}»: {power}',
       desc: '{name} ({dessert}) — существо Tippy Treats. Редкость: {rarity}. Способность «{ability}»: {power}',
       h1: '{name}',
       power: 'Способность',
@@ -605,9 +612,9 @@ export const TEXT: Record<SiteLang, LangText> = {
     },
     zones: {
       title: 'Зоны Tippy Treats: от кухни до космоса',
-      desc: 'Шесть зон Tippy Treats и их правила: Кухня, Витрина, Крыша, Облака, Звёзды и Космос. Каждые 20 слоёв башня поднимается выше, и правила меняются.',
+      desc: 'Шесть зон Tippy Treats и их правила: Кухня, Витрина, Крыша, Облака, Звёзды и Космос. Каждые {zoneLayers} слоёв башня поднимается выше, и правила меняются.',
       h1: 'Шесть зон: от кухни до космоса',
-      lead: 'Каждые 20 слоёв башня поднимается в новую зону: новый фон, новый слой музыки и новое правило для летящего слоя. В верхних зонах за слой дают больше очков.',
+      lead: 'Каждые {zoneLayers} слоёв башня поднимается в новую зону: новый фон, новый слой музыки и новое правило для летящего слоя. В верхних зонах за слой дают больше очков.',
       layers: 'Слои {from}–{to}',
       layersFrom: 'Слои с {from}-го',
       rules: {
@@ -618,7 +625,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         clouds: 'По экрану плывут облака и ненадолго закрывают летящий слой: целься по тени.',
         stars: 'Обманка: иногда слой на миг замирает и поворачивает назад.',
         space:
-          'Каждый слой получает случайное правило нижних зон, а выше — сразу два. Вместо облаков плывёт полупрозрачная туманность. Космос идёт витками по 20 слоёв, и со второго витка наибольшая ширина слоя понемногу уменьшается.',
+          'Каждый слой получает случайное правило нижних зон, а выше — сразу два. Вместо облаков плывёт полупрозрачная туманность. Космос идёт витками по {zoneLayers} слоёв, и со второго витка наибольшая ширина слоя понемногу уменьшается.',
       },
       after: [
         {
@@ -652,7 +659,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         },
         {
           q: 'Нужна ли регистрация?',
-          a: 'Нет. Ни регистрации, ни аккаунта в игре нет.',
+          a: 'Нет, регистрации и аккаунта в игре нет.',
         },
         {
           q: 'Где хранится прогресс?',
@@ -660,7 +667,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         },
         {
           q: 'Что такое башня дня?',
-          a: 'Башня, одинаковая для всех игроков мира, которая меняется каждый день. Бригада из трёх существ выдаётся на день, попыток три и без продолжений, награда считается по лучшей попытке. Открывается на 5-м уровне пекаря.',
+          a: 'Башня, одинаковая для всех игроков мира, которая меняется каждый день. Бригада из трёх существ выдаётся на день, попыток {attempts}, и без продолжений, награда считается по лучшей попытке. Открывается на {dailyLevel}-м уровне пекаря.',
         },
         {
           q: 'Есть ли таблицы рекордов и достижения?',
@@ -697,18 +704,18 @@ export const TEXT: Record<SiteLang, LangText> = {
       rainbow: 'радужный торт',
     },
     creaturePowers: {
-      honey: 'на следующих 3 слоях чуть неточный бросок всё равно считается идеальным.',
+      honey: 'на следующих {layers} слоях чуть неточный бросок всё равно считается идеальным.',
       puff: 'раздувается и сразу делает слой шире.',
-      jelly: 'сразу гасит качку, а на следующих 4 слоях бросок пружинит к центру.',
+      jelly: 'сразу гасит качку, а на следующих {layers} слоях бросок пружинит к центру.',
       caramel: 'на следующих слоях монеты удваиваются.',
-      frosty: 'следующие 3 слоя летят медленнее.',
+      frosty: 'следующие {layers} слоя летят медленнее.',
       brownie: 'щит: следующий промах не заканчивает забег, слой возвращается.',
-      sprinkle: 'на следующих 5 слоях очки умножаются.',
-      crumb: 'на следующих 6 слоях каждый откушенный край превращается в монеты.',
+      sprinkle: 'на следующих {layers} слоях очки умножаются.',
+      crumb: 'на следующих {layers} слоях каждый откушенный край превращается в монеты.',
       ghost: 'на следующих слоях пунктирные направляющие показывают идеальное место.',
       twins: 'засчитывается как 2 слоя высоты и даёт дополнительные очки.',
       lemon:
-        'на следующих 4 слоях слои летят быстрее, зато очки умножаются, а каждый идеальный бросок даёт монету.',
+        'на следующих {layers} слоях слои летят быстрее, зато очки умножаются, а каждый идеальный бросок даёт монету.',
       rainbow: 'следующие слои не обрезаются, куда бы ни упали; полный промах всё равно промах.',
     },
   },

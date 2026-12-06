@@ -77,7 +77,7 @@ describe('every page of a language', () => {
     const title = head(html, /<title>([^<]*)<\/title>/) ?? '';
     const desc = head(html, /<meta name="description" content="([^"]*)"/) ?? '';
     expect([...title].length).toBeGreaterThan(20);
-    expect([...title].length).toBeLessThanOrEqual(75);
+    expect([...title].length).toBeLessThanOrEqual(65);
     expect([...desc].length).toBeGreaterThanOrEqual(70);
     expect([...desc].length).toBeLessThanOrEqual(200);
     expect(head(html, /<link rel="canonical" href="([^"]*)"/)).toBe(addressOf(name));
