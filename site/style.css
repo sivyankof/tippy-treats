@@ -369,11 +369,10 @@ a {
 
 .site-nav {
   display: flex;
+  justify-content: space-between;
   order: 5;
   width: 100%;
   gap: 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .site-nav a {
@@ -605,6 +604,13 @@ h3 {
 
 .lead {
   font-size: 18px;
+}
+
+@media (max-width: 420px) {
+  .site-nav a {
+    padding: 8px 7px;
+    font-size: 14.5px;
+  }
 }
 
 .crumbs {
@@ -1256,6 +1262,10 @@ h3 {
   gap: 12px;
 }
 
+.pager a[rel='prev'] {
+  justify-self: start;
+}
+
 .pager a[rel='next'] {
   justify-self: end;
 }
@@ -1280,6 +1290,7 @@ h3 {
 
 .zones {
   display: grid;
+  align-items: start;
   gap: 30px;
   margin: 0;
   padding: 0 !important;
@@ -1303,8 +1314,14 @@ h3 {
   border-radius: 28px 28px 0 0;
 }
 
-.zone-sky img {
+.zone-sky img,
+.zone-sky .band {
   position: absolute;
+}
+
+.zone-sky .band {
+  inset: 0;
+  background-repeat: repeat-x;
 }
 
 .zone-body {
@@ -1635,6 +1652,7 @@ h3 {
   main .wrap {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    align-items: start;
     gap: 64px 28px;
   }
 
@@ -1673,8 +1691,11 @@ h3 {
 
   .shot.side {
     float: right;
-    width: 190px;
-    margin: 0 0 14px 22px;
+    width: 170px;
+    max-height: 200px;
+    margin: 0 0 6px 22px;
+    object-fit: cover;
+    object-position: 50% 0;
   }
 
   .pager {

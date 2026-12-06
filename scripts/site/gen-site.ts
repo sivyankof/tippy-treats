@@ -188,7 +188,12 @@ function storeButtons(t: LangText, lang: SiteLang): string {
 }
 
 /** Panels of text blocks; a creature peeks over each when `peeks` names them. */
-function panels(list: readonly Block[], up: string, peeks: readonly CreatureId[] = []): string {
+function panels(
+  list: readonly Block[],
+  up: string,
+  peeks: readonly CreatureId[] = [],
+  wide = false,
+): string {
   return list
     .map((b, i) => {
       const id = peeks[i];
@@ -196,7 +201,7 @@ function panels(list: readonly Block[], up: string, peeks: readonly CreatureId[]
         ? `<span class="peek" data-blink style="--i:${String(i)}">${blinker(up, id, '')}</span>`
         : '';
       return (
-        `<section class="panel reveal${id ? ' peeked' : ''}">${peek}<h2>${esc(b.h)}</h2>\n` +
+        `<section class="panel reveal${id ? ' peeked' : ''}${wide ? ' wide' : ''}">${peek}<h2>${esc(b.h)}</h2>\n` +
         b.p.map((p) => `<p>${esc(p)}</p>`).join('\n') +
         '</section>'
       );
@@ -723,7 +728,7 @@ function creaturePage(lang: SiteLang, id: CreatureId, index: number): PageSpec {
 ${CREATURES[id].unlock.map((u) => `<li>${esc(unlockText(lang, u))}</li>`).join('\n')}
 </ul>
 </section>
-<section class="panel reveal"><h2>${esc(c.about)}</h2>
+<section class="panel reveal wide"><h2>${esc(c.about)}</h2>
 <dl class="facts">
 <dt>${esc(c.character)}</dt><dd>${esc(g.bio.character)}</dd>
 <dt>${esc(c.likes)}</dt><dd>${esc(g.bio.likes)}</dd>
@@ -760,6 +765,11 @@ function zoneScene(id: string): string {
   const up = '../';
   const p = (key: string, style: string, width: number, cls = ''): string =>
     img(up, `img/bd/${key}.webp`, '', cls, true, width).replace('/>', `style="${style}" />`);
+  /** A layer of houses or roofs that repeats along the whole width of the picture. */
+  const bandOf = (key: string, tile: string, at: string, opacity = '1', extra = ''): string => {
+    size(`img/bd/${key}.webp`);
+    return `<span class="band" style="background-image:url(${up}img/bd/${key}.webp);background-size:${tile} auto;background-position:${at};opacity:${opacity}${extra}"></span>`;
+  };
   const scenes: Record<string, string> = {
     kitchen:
       p('bd_far_kitchen', 'left:0;bottom:-40px;opacity:.7', 300) +
@@ -773,9 +783,15 @@ function zoneScene(id: string): string {
       p('bd_s_treats', 'right:2%;bottom:-130px', 220) +
       p('bd_s_cake', 'left:56%;bottom:10px', 70, 'drifty'),
     roof:
-      p('bd_mountains', 'left:0;bottom:-40px;opacity:.8', 360) +
-      p('bd_r_far', 'right:-20px;bottom:-140px', 300) +
-      p('bd_r_bird', 'left:30%;top:30px', 44, 'drifty'),
+      p('bd_mountains', 'left:-10px;bottom:-62px;opacity:.75', 300) +
+      bandOf('bd_r_far', '170px', '0 34px', '.85') +
+      p('bd_r_chimney', 'right:16%;bottom:14px', 34) +
+      bandOf('bd_r_mid', '200px', '-30px 44px', '1', ';clip-path:inset(48px 0 0 0)') +
+      p('bd_r_rope', 'left:6%;top:30px', 200) +
+      p('bd_r_shirt', 'left:16%;top:34px', 34, 'drifty') +
+      p('bd_r_sock', 'left:34%;top:34px', 18, 'drifty') +
+      p('bd_r_bird', 'right:30%;top:22px', 40, 'drifty') +
+      bandOf('bd_r_near', '256px', '0 100%'),
     clouds:
       p('bd_c_far', 'left:-30px;top:-60px', 280) +
       p('bd_c_mid', 'right:-40px;bottom:-110px', 300) +
@@ -815,7 +831,7 @@ ${img('../', `img/shots/${lang}-07-space.webp`, t.shotAlt['07-space'], 'shot sid
 <ol class="zones wide">
 ${items}
 </ol>
-${panels(z.after, '../')}`;
+${panels(z.after, '../', [], true)}`;
   return {
     lang,
     rel: 'zones.html',
