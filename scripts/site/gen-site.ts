@@ -301,6 +301,8 @@ function head(o: {
   ogType: string;
   up: string;
   ld: object[];
+  /** The root page: go.js runs at once and takes the visitor on to a language. */
+  root?: boolean;
 }): string {
   const t = TEXT[o.lang];
   const og = `img/og-${o.lang}.jpg`;
@@ -331,6 +333,7 @@ ${other.map((l) => `    <meta property="og:locale:alternate" content="${l}" />\n
     <link rel="apple-touch-icon" href="${o.up}img/icon-192.png" />
     <link rel="preload" href="${o.up}fonts/${font}" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="${o.up}style.css" />
+    <script src="${o.up}go.js"${o.root ? ' data-root' : ' defer'}></script>
     <script>${INLINE_HEAD}</script>
 ${o.ld.map(json).join('')}  </head>`;
 }
@@ -349,7 +352,7 @@ const INLINE_HEAD =
 function header(t: LangText, lang: SiteLang, rel: string, up: string): string {
   const switcher = SITE_LANGS.map(
     (l) =>
-      `<a href="${up}${l}/${rel}" hreflang="${l}" lang="${l}"` +
+      `<a href="${up}${l}/${rel}" hreflang="${l}" lang="${l}" data-pick="${l}"` +
       (l === lang ? ' class="active" aria-current="page"' : '') +
       `>${l.toUpperCase()}</a>`,
   ).join('');
@@ -883,7 +886,7 @@ ${t.faq.items.map((f) => `<dt>${esc(f.q)}</dt>\n<dd>${withMail(esc(f.a))}</dd>`)
   };
 }
 
-/** The root page: x-default, a choice of language (an old link with ?lang= goes on, go.js). */
+/** The root page: x-default, a choice of language; with JavaScript go.js goes on to a language. */
 function rootPage(): string {
   const t = TEXT.en;
   const alternates =
@@ -892,7 +895,7 @@ function rootPage(): string {
     ).join('') + `    <link rel="alternate" hreflang="x-default" href="${SITE.base}" />\n`;
   const choices = SITE_LANGS.map(
     (l) =>
-      `<li><a class="btn" href="${l}/" hreflang="${l}" lang="${l}">${esc(TEXT[l].langName)}</a></li>`,
+      `<li><a class="btn" href="${l}/" hreflang="${l}" lang="${l}" data-pick="${l}">${esc(TEXT[l].langName)}</a></li>`,
   ).join('\n');
   const site = {
     '@context': 'https://schema.org',
@@ -903,7 +906,7 @@ function rootPage(): string {
   };
   return `<!doctype html>
 <html lang="en">
-${head({ lang: 'en', title: t.root.title, desc: t.root.desc, canonical: SITE.base, alternates, ogType: 'website', up: '', ld: [site] }).replace('    <script>', '    <script src="go.js"></script>\n    <script>')}
+${head({ lang: 'en', title: t.root.title, desc: t.root.desc, canonical: SITE.base, alternates, ogType: 'website', up: '', ld: [site], root: true })}
   <body class="calm">
     <div class="sky sky-calm" aria-hidden="true"></div>
     <main class="root-choice">
