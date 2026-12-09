@@ -1,10 +1,11 @@
 /**
  * `npm run store:shots`: the screenshots of the store pages (docs/11-release-store.md, section 5).
  *
- *   npm run store:shots -- [--only cover,tap,...,feature,header,search,universal,iap,icon]
- *     [--platform ios|android|tablet7|tablet10] [--lang en|ru] [--variant a,b,c]
+ *   npm run store:shots -- [--set v1|v2] [--only cover,tap,...,feature,header,search,universal,iap,icon]
+ *     [--platform ios|android|tablet7|tablet10|ios69|ios65] [--lang en|ru] [--variant a,b,c]
  *     [--out <dir>] [--assets <dir>] [--url <dev server>] [--playwright <dir>] [--check]
  *
+ * `--set v2` makes the second App Store set (iPhone 6.9" and 6.5", ids `v2-...`) and nothing else.
  * Besides the screenshots it lays out the Google Play feature graphic and the App Store creative
  * assets (the product page header, the search results picture, the universal one).
  * The feature graphic and the icon come with the android platform, the creative assets and the
@@ -29,10 +30,11 @@ import {
   STORE_IAP_SHOT,
   STORE_ICON,
   STORE_LANGS,
-  STORE_PLATFORMS,
-  STORE_SHOTS,
+  STORE_CAPTION,
+  STORE_SETS,
   STORE_VARIANTS,
   type StoreCreative,
+  type StoreSetId,
   type StoreLang,
   type StorePlatform,
   type StoreVariant,
@@ -139,6 +141,8 @@ type StoreWindow = Window & {
 };
 
 interface Options {
+  /** The shots of the set the run makes (`--set`, v1 by default). */
+  shots: readonly StoreShot[];
   only: Set<string> | null;
   platforms: StorePlatform[];
   langs: StoreLang[];
@@ -153,6 +157,7 @@ interface Options {
 
 function readOptions(): Options {
   const { options } = tools.parseArgs(process.argv.slice(2), [
+    'set',
     'only',
     'platform',
     'lang',
@@ -172,9 +177,15 @@ function readOptions(): Options {
   if (unknown.length > 0) throw new Error(`--variant: no variant ${unknown.join(', ')}`);
   const platform = text('platform');
   const lang = text('lang');
+  const setId = text('set') ?? 'v1';
+  if (!Object.hasOwn(STORE_SETS, setId)) throw new Error(`--set: no set ${setId}`);
+  const set = STORE_SETS[setId as StoreSetId];
+  if (platform !== null && !set.platforms.includes(platform as StorePlatform))
+    throw new Error(`--platform: set ${setId} has no platform ${platform}`);
   return {
+    shots: set.shots,
     only: text('only') ? new Set(text('only')!.split(',')) : null,
-    platforms: STORE_PLATFORMS.filter((p) => platform === null || p === platform),
+    platforms: set.platforms.filter((p) => platform === null || p === platform),
     langs: STORE_LANGS.filter((l) => lang === null || l === lang),
     variants: STORE_VARIANTS.filter((v) => variants.includes(v)),
     out: resolve(text('out') ?? join(assets, 'screenshots')),
@@ -596,7 +607,7 @@ async function shoot(
   try {
     for (const platform of options.platforms) {
       for (const lang of options.langs) {
-        for (const shot of STORE_SHOTS.filter((s) => wanted(s.id))) {
+        for (const shot of options.shots.filter((s) => wanted(s.id))) {
           const plan = overlaysOf(shot, platform, hero);
           const raw = await capture(
             browser,
@@ -613,6 +624,7 @@ async function shoot(
             width: plan.width,
             height: plan.height,
             caption: shot.caption[lang],
+            captionMaxSize: shot.captionMaxSize ?? STORE_CAPTION.maxSize,
             plateHeight: STORE_DEVICES[platform].plateHeight + (shot.plateGrow?.[platform] ?? 0),
             overlays: plan.resolveImages(raw.arts),
           };
@@ -680,6 +692,7 @@ async function shoot(
         frame: dataUrl(raw.frame),
         ...storeShotSize(iap.platform),
         caption: null,
+        captionMaxSize: STORE_CAPTION.maxSize,
         plateHeight: 0,
         overlays: [],
       };
@@ -737,7 +750,7 @@ function expectedFiles(options: Options): CheckRow[] {
   for (const platform of options.platforms) {
     const { width, height } = storeShotSize(platform);
     for (const lang of options.langs) {
-      for (const shot of STORE_SHOTS.filter((s) => wanted(s.id))) {
+      for (const shot of options.shots.filter((s) => wanted(s.id))) {
         rows.push([
           join(STORE_DEVICES[platform].folder, lang, `${shot.file}.png`),
           width,

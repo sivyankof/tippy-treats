@@ -8,10 +8,14 @@ import type { CreatureId } from '../creatures/creatures';
  * lives here; nothing of it reaches the game itself.
  */
 
-export type StorePlatform = 'ios' | 'android' | 'tablet7' | 'tablet10';
+export type StorePlatform = 'ios' | 'android' | 'tablet7' | 'tablet10' | 'ios69' | 'ios65';
 export type StoreLang = 'en' | 'ru';
 
+/** The platforms of the first set (the pages as they are). */
 export const STORE_PLATFORMS: readonly StorePlatform[] = ['ios', 'android', 'tablet7', 'tablet10'];
+/** The platforms of the second App Store set (`--set v2`): iPhone 6.9" and 6.5". */
+export const STORE_V2_PLATFORMS: readonly StorePlatform[] = ['ios69', 'ios65'];
+const ALL_PLATFORMS: readonly StorePlatform[] = [...STORE_PLATFORMS, ...STORE_V2_PLATFORMS];
 export const STORE_LANGS: readonly StoreLang[] = ['en', 'ru'];
 
 export interface StoreDevice {
@@ -53,24 +57,33 @@ function androidTablet(cssWidth: number, folder: string): StoreDevice {
   };
 }
 
+const IPHONE_UA =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+
+/** An iPhone screen of `cssWidth` x `cssHeight` points at density 3, the home indicator below. */
+function iphone(cssWidth: number, cssHeight: number, safeTop: number, folder: string): StoreDevice {
+  return {
+    cssWidth,
+    cssHeight,
+    density: 3,
+    safeTop,
+    safeBottom: 34,
+    folder,
+    userAgent: IPHONE_UA,
+    plateHeight: 0.33,
+  };
+}
+
 /**
  * iPhone 6.3" (1206 x 2622, the iPhone 16 Pro screen: the size of the App Store Connect block
  * "iPhone with Dynamic Island (medium display)", which it accepts; 1320 x 2868 was rejected), an Android phone of 9:16 (1080 x 1920, the size Google Play asks for)
- * and Android tablets of 7" and 10" for Google Play.
+ * and Android tablets of 7" and 10" for Google Play. The second App Store set adds iPhone 6.9"
+ * (1320 x 2868, the iPhone 16 Pro Max screen: the block "iPhone with Dynamic Island (large display)")
+ * and 6.5" (1284 x 2778, the iPhone 13 Pro Max screen: "iPhone with Face ID (large display)").
  * Each is the game drawn in the size of its screen, not one picture squeezed.
  */
 export const STORE_DEVICES: Readonly<Record<StorePlatform, StoreDevice>> = {
-  ios: {
-    cssWidth: 402,
-    cssHeight: 874,
-    density: 3,
-    safeTop: 62,
-    safeBottom: 34,
-    folder: 'ios-6.3',
-    userAgent:
-      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
-    plateHeight: 0.33,
-  },
+  ios: iphone(402, 874, 62, 'ios-6.3'),
   android: {
     cssWidth: 360,
     cssHeight: 640,
@@ -86,6 +99,8 @@ export const STORE_DEVICES: Readonly<Record<StorePlatform, StoreDevice>> = {
   // 7" (1224 x 2176) and 10" (1620 x 2880): the sides Google Play asks for are 320-3840 and 1080-7680 px.
   tablet7: androidTablet(612, 'play-tablet/7in'),
   tablet10: androidTablet(810, 'play-tablet/10in'),
+  ios69: iphone(440, 956, 62, 'appstore-v2/6.9'),
+  ios65: iphone(428, 926, 47, 'appstore-v2/6.5'),
 };
 
 /** Size of a shot of `platform` in pixels. */
@@ -194,8 +209,10 @@ export type StoreOverlay =
   /** The glossy render of the hero the owner gave (`tippy-icon-hero-transparent.png`): the cover and the feature graphic only. */
   | { kind: 'hero'; place: Readonly<Record<StorePlatform, StorePlace>> };
 
-export type StoreShotId =
+type FirstShotId =
   'cover' | 'tap' | 'wobble' | 'powers' | 'collect' | 'weather' | 'space' | 'daily';
+/** The shots of the second App Store set are `v2-` and the first set's id, or their own. */
+export type StoreShotId = FirstShotId | `v2-${FirstShotId | 'tower'}`;
 
 export interface StoreShot {
   id: StoreShotId;
@@ -206,6 +223,8 @@ export interface StoreShot {
   overlays: readonly StoreOverlay[];
   /** A higher plate for this shot on a platform: added to the device's `plateHeight` (a share of the width). */
   plateGrow?: Readonly<Partial<Record<StorePlatform, number>>>;
+  /** The largest caption, a share of the shot width (`STORE_CAPTION.maxSize` when absent). */
+  captionMaxSize?: number;
 }
 
 /** The big creatures that peek over the plate (the plate hides their bottom). */
@@ -239,7 +258,7 @@ function peek(
   creature: CreatureId,
   face: StoreFace,
   rise: number = PEEK.rise,
-  platforms: readonly StorePlatform[] = STORE_PLATFORMS,
+  platforms: readonly StorePlatform[] = ALL_PLATFORMS,
 ): StoreOverlay {
   const centre = side === 'centre';
   const place = (platform: StorePlatform): StorePlace => {
@@ -293,6 +312,8 @@ export const STORE_SHOTS: readonly StoreShot[] = [
           android: { x: 0.5, y: 0.3, width: 0.92 },
           tablet7: { x: 0.5, y: 0.3, width: 0.92 },
           tablet10: { x: 0.5, y: 0.3, width: 0.92 },
+          ios69: { x: 0.5, y: 0.3, width: 1.04 },
+          ios65: { x: 0.5, y: 0.3, width: 1.04 },
         },
       },
       // Two higher at the sides behind, one lower in the middle in front: a little crowd.
@@ -386,6 +407,91 @@ export const STORE_SHOTS: readonly StoreShot[] = [
     plateGrow: { ios: 0.045 },
   },
 ];
+
+/**
+ * The second App Store set (docs/store-listing.md, «Скриншоты App Store v2»): the first three
+ * shots are what a search result shows, so they tell the game at a glance (a tall tower of cute
+ * cakes, the wobble, the creatures to collect) with larger captions on a higher plate; the logo
+ * goes last. The others are the first set's shots in the new sizes.
+ */
+export const STORE_V2 = {
+  /** The largest caption, a share of the shot width (the first set: `STORE_CAPTION.maxSize`). */
+  captionMaxSize: 0.13,
+  /** The plate is this much higher than the device's (a share of the width), for two large lines. */
+  plateGrow: 0.05,
+} as const;
+
+function firstShot(id: FirstShotId): StoreShot {
+  const shot = STORE_SHOTS.find((s) => s.id === id);
+  if (!shot) throw new Error(`no store shot ${id}`);
+  return shot;
+}
+
+/** A shot of the second set: `base`'s stage and creatures under a new file name and caption (a `v2-` base keeps its id). */
+function secondSet(
+  base: StoreShot,
+  file: string,
+  caption: Readonly<Record<StoreLang, string>> = base.caption,
+): StoreShot {
+  const grow = base.plateGrow?.ios ?? 0;
+  return {
+    ...base,
+    id: base.id.startsWith('v2-') ? base.id : `v2-${base.id as FirstShotId}`,
+    file,
+    caption,
+    captionMaxSize: STORE_V2.captionMaxSize,
+    plateGrow: Object.fromEntries(STORE_V2_PLATFORMS.map((p) => [p, STORE_V2.plateGrow + grow])),
+  };
+}
+
+/** The eight shots of the second set, in the order of the store page. */
+export const STORE_SHOTS_V2: readonly StoreShot[] = [
+  secondSet(
+    {
+      id: 'v2-tower',
+      file: '',
+      caption: { en: '', ru: '' },
+      stage: {
+        kind: 'run',
+        // The Clouds: a bright sky behind a tall tower, the layer flying in above it.
+        query: 'tutorial=0&team=rainbow,honey,sprinkle&level=5&start=70&seed=70&weather=clear',
+        driver: { kind: 'perfect', drops: 4 },
+        // Left of the tower: the marker of the last result stands at the right edge at this height.
+        moment: { kind: 'flying', share: -0.3, afterMs: 600 },
+      },
+      overlays: [peek('left', 'sprinkle', 'joy'), peek('right', 'honey', 'wink')],
+    },
+    '01-tower',
+    { en: 'STACK CUTE CAKES!', ru: 'СТРОЙ БАШНЮ ИЗ ТОРТОВ!' },
+  ),
+  secondSet(firstShot('wobble'), '02-wobble', {
+    en: "ONE TAP. DON'T TIP!",
+    ru: 'КОСНИСЬ. НЕ УРОНИ!',
+  }),
+  secondSet(firstShot('collect'), '03-collect', {
+    en: 'COLLECT 12 CREATURES',
+    ru: 'СОБЕРИ 12 СУЩЕСТВ',
+  }),
+  secondSet(firstShot('powers'), '04-powers'),
+  secondSet(firstShot('space'), '05-space'),
+  secondSet(firstShot('weather'), '06-weather'),
+  secondSet(firstShot('daily'), '07-daily'),
+  secondSet(firstShot('cover'), '08-cover'),
+];
+
+/** The sets of `npm run store:shots -- --set <id>`: their shots and platforms. */
+export type StoreSetId = 'v1' | 'v2';
+export const STORE_SETS: Readonly<
+  Record<StoreSetId, { shots: readonly StoreShot[]; platforms: readonly StorePlatform[] }>
+> = {
+  v1: { shots: STORE_SHOTS, platforms: STORE_PLATFORMS },
+  v2: { shots: STORE_SHOTS_V2, platforms: STORE_V2_PLATFORMS },
+};
+
+/** The shot `id` of any set. */
+export function findStoreShot(id: string): StoreShot | undefined {
+  return [...STORE_SHOTS, ...STORE_SHOTS_V2].find((s) => s.id === id);
+}
 
 /** The shop as it is, without a caption: the review screenshot of the in-app purchases (App Store Connect). */
 export const STORE_IAP_SHOT = {

@@ -50,6 +50,8 @@ export interface ShotSpec {
   height: number;
   /** Null for a picture without a plate (the review shot of the shop). */
   caption: string | null;
+  /** The largest caption, a share of the width. */
+  captionMaxSize: number;
   /** Height of the plate, a share of the width. */
   plateHeight: number;
   overlays: ComposeOverlay[];
@@ -169,7 +171,7 @@ async function shot(spec: ShotSpec): Promise<Composed> {
     const roomTop = top + STORE_PLATE.waveAmplitude * width + pad;
     const room = height - pad - roomTop;
     fit = fitCaption(spec.caption, (line) => widthAt1(ctx, line), {
-      maxSize: c.maxSize * width,
+      maxSize: spec.captionMaxSize * width,
       minSize: c.minSize * width,
       maxWidth: c.maxWidth * width,
       maxHeight: room,

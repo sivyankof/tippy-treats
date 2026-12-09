@@ -5,7 +5,7 @@ import {
   STORE_CLOCK,
   STORE_FEATURE,
   STORE_IAP_SHOT,
-  STORE_SHOTS,
+  findStoreShot,
   type StoreFace,
   type StoreMoment,
   type StoreScreen,
@@ -140,7 +140,7 @@ class StoreDirector implements TippyStore {
         ? STORE_IAP_SHOT.stage
         : id === 'feature'
           ? STORE_FEATURE.background.stage
-          : STORE_SHOTS.find((s) => s.id === id)?.stage;
+          : findStoreShot(id)?.stage;
     this.driver = null;
     this.scene = null;
     this.momentStart = null;

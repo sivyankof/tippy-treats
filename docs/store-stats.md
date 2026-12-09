@@ -111,3 +111,22 @@
 | Cute Creatures Merge & Collect | Hatch, Match & Evolve Pets! | 0 | cute creatures |
 
 Что видно: почти никто не сочетает стопку с существами и коллекцией; ни у кого из соседей нет «бригады» и правил зон; в названиях ниши «cake / sweet stack» — пустые приложения без оценок, то есть место в выдаче там определяет текст.
+
+### Первые скриншоты соседей (США, 09.12.2026)
+
+Выдача iTunes по «stack», «tower stack», «cake stack», «stacking game»; подзаголовок — со страницы App Store, оценки — iTunes.
+
+| Приложение | Подзаголовок | Оценок (средняя) | Первые три скриншота | Что цепляет |
+|---|---|---|---|---|
+| Stack (Ketchapp) | The best block-stacking game | 61 тыс. (4,4) | три кадра игры без подписей, крупный счёт 12 / 21 / 36 | игра понятна с одного взгляда: башня и цифра высоты |
+| Stack Jump (Voodoo) | How high can you climb? | 299 тыс. (4,6) | без подписей: герой на башне, «New Highscore!», космос | вызов в подзаголовке, высота растёт от кадра к кадру |
+| Perfect Tower | Build the tallest tower | 20 тыс. (4,5) | без подписей: кривые башни из предметов, счёт и линия рекорда | смешные шаткие башни, линия рекорда |
+| Hamster Jump: Cake Tower! | Jump and stack, play anywhere! | 23 тыс. (4,8) | плакат «JUMP THE HIGHEST WITH CUTE HAMSTER!» сверху; «SUPER EASY & ADDICTIVE GAMEPLAY», «BEAT NEW CHALLENGES & GET REWARDS» снизу | милый герой крупно, подпись в 2–4 слова на ярком поле |
+| Coffee Stack (Rollic) | Cup stacking game for barista | 549 тыс. (4,7) | подписи снизу на цветной ленте: «ENHANCE COFFEE FLAVORS», «HAPPIER CUSTOMERS», «CREATE MAGICAL COFFEE» | одна мысль на кадр, крупные буквы |
+| Bakery Stack Cooking Games | DIY Baking: Cake Maker Ganes | 7 тыс. (4,5) | без подписей, бегущая дорожка с пончиками и деньгами | тема выпечки; стопки как таковой нет |
+| Tower Stack: World Tour | Build Higher, Block Stacking | 0 | без подписей: дома на кране, Париж | узнаваемые города; у нас аналог — зоны |
+| Stack Cake | One-tap addictive casual fun! | 0 | меню с логотипом, затем башня 10 и 50 | ключевое «one-tap» в подзаголовке |
+| Wobbly Tower – Stack the Tower | Who has the tallest tower? | 0 | меню с логотипом, выбор режима, игра | слово «wobbly» и рожицы у блоков; первые кадры — меню, слабо |
+| Tippy Treats (мы) | Stack & Collect Cute Desserts | 2 (5,0) | логотип, «TAP TO STACK!», «DON'T LET IT TIP!» снизу на розовой плашке | милые живые слои; но первый кадр — логотип, а подзаголовок повторяет «stack» из названия |
+
+Вывод для карточки v2 (`docs/store-listing.md`): первый кадр — сама игра (высокая башня с рожицами и цифрой высоты), а не логотип; подпись — 2–4 слова крупно, одна мысль на кадр; в первых трёх кадрах — механика, вызов (качка) и то, чего нет у соседей (коллекция существ). Подзаголовок не повторяет слов названия.
