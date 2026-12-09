@@ -15,7 +15,7 @@ import { ZONES } from '../../src/data/zones/zones';
  * - length in Unicode characters (`[...s].length`), the way the stores count;
  * - App Store keywords: no space after a comma, no word twice, no word of the name and subtitle
  *   of the same variant (Apple indexes those already), each word longer than two letters;
- *   the spare line must fit 100 bytes (App Store Connect help counts the field in bytes);
+ *   the line fits its limit in UTF-8 bytes too (App Store Connect counts the field in bytes);
  * - no "free" and no prices in a name or subtitle, no store-ranking claims, no emoji in a name;
  * - the numbers a text promises (creatures, zones) come from the game data.
  */
@@ -222,18 +222,15 @@ describe('App Store keywords', () => {
     },
   );
 
-  it.each(iosLocales.filter((l) => get('ios', l, 'ключевые слова A, запасная')))(
-    'ios %s: the spare line of variant A fits 100 bytes and keeps the rules',
-    (locale) => {
-      const spare = get('ios', locale, 'ключевые слова A, запасная')?.text ?? '';
-      expect(bytes(spare)).toBeLessThanOrEqual(100);
-      const occupied = [
-        ...wordsOf(get('ios', locale, 'название A')?.text ?? ''),
-        ...wordsOf(get('ios', locale, 'подзаголовок A')?.text ?? ''),
-      ];
-      expect(keywordProblems(spare, occupied)).toEqual([]);
-    },
-  );
+  it.each(
+    iosLocales.flatMap((locale) =>
+      listing
+        .filter((f) => f.store === 'ios' && f.locale === locale && f.field.startsWith('ключевые'))
+        .map((f) => [`${locale} · ${f.field}`, f] as const),
+    ),
+  )('ios %s fits its limit in UTF-8 bytes', (_title, f) => {
+    expect(bytes(f.text)).toBeLessThanOrEqual(f.limit);
+  });
 });
 
 describe('the numbers the texts promise come from the game', () => {

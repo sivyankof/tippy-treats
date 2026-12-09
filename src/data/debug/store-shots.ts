@@ -462,7 +462,7 @@ export const STORE_SHOTS_V2: readonly StoreShot[] = [
       overlays: [peek('left', 'sprinkle', 'joy'), peek('right', 'honey', 'wink')],
     },
     '01-tower',
-    { en: 'STACK CUTE CAKES!', ru: 'СТРОЙ БАШНЮ ИЗ ТОРТОВ!' },
+    { en: 'STACK CUTE CAKES!', ru: 'БАШНЯ ИЗ ТОРТОВ!' },
   ),
   secondSet(firstShot('wobble'), '02-wobble', {
     en: "ONE TAP. DON'T TIP!",
@@ -472,7 +472,8 @@ export const STORE_SHOTS_V2: readonly StoreShot[] = [
     en: 'COLLECT 12 CREATURES',
     ru: 'СОБЕРИ 12 СУЩЕСТВ',
   }),
-  secondSet(firstShot('powers'), '04-powers'),
+  // The first set's Russian caption is one long word on one line, smaller than the English one.
+  secondSet(firstShot('powers'), '04-powers', { en: '12 UNIQUE POWERS!', ru: '12 СИЛ В ДЕЛЕ!' }),
   secondSet(firstShot('space'), '05-space'),
   secondSet(firstShot('weather'), '06-weather'),
   secondSet(firstShot('daily'), '07-daily'),

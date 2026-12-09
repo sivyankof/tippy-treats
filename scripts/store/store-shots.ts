@@ -638,7 +638,7 @@ async function shoot(
             'rgb',
           );
           console.log(
-            `${STORE_DEVICES[platform].folder}/${lang}/${shot.file}.png  ${composed.fit?.lines.join(' / ') ?? ''}`,
+            `${STORE_DEVICES[platform].folder}/${lang}/${shot.file}.png  ${composed.fit ? `${composed.fit.lines.join(' / ')}  ${composed.fit.size.toFixed(0)} px` : ''}`,
           );
         }
       }
