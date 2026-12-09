@@ -121,4 +121,34 @@ export const TOWER_WEATHER = {
       squashClose: 0.07,
     },
   },
+  /**
+   * The leaf or flake that sticks to the glaze of the top layer in leaf-fall and snow, and the layer licks it off
+   * (the juice-stain lick, `LICK.juice`). Looks only: the sim, the score and the daily tower never see it.
+   */
+  stuck: {
+    /** Layers between two leaves at the least (a layer is counted when it lands), and the first layer that may get one. */
+    minGapLayers: 25,
+    firstLayer: 6,
+    /** Once the gap is over, each landing layer gets a leaf with this chance. */
+    chance: 0.3,
+    /** The weather must show this much on the tower (the zone cross-fade counted). */
+    minShare: 0.9,
+    /** The leaf lands this long after the layer does (it grows in with a small flutter), ms. */
+    landDelayMs: 450,
+    growMs: 320,
+    /** The leaf is licked this long after it landed, and is given this long to be licked before it blows away, ms. */
+    lickDelayMs: 1100,
+    timeoutMs: 14000,
+    /** Size of the picture on the layer, layer px (the leaf is 56:36 in its picture). */
+    leafPx: [52, 34] as readonly [number, number],
+    flakePx: 36,
+    /** The middle of the picture sits this far under the lowest point of the glaze edge over it (negative: on the glaze). */
+    glazeOffsetPx: -7,
+    /** Rest angle of a leaf: up to this far either way, degrees. */
+    angleDeg: 50,
+    /** The flutter after landing. */
+    swing: { amplitudeDeg: 9, periodMs: 520, decayMs: 380 },
+    /** Name of the cosmetic stream (forked per layer number). */
+    stream: 'stuck',
+  },
 } as const;

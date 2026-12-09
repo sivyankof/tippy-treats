@@ -48,6 +48,8 @@ export interface DebugParams {
   consent?: boolean;
   /** `?weather=clear|sunset|night|rain|snow|leaves|storm` pins the weather of the run (the run is not saved). */
   weather?: WeatherId;
+  /** `?stuckLeaf=1` makes every layer that lands in leaf-fall or snow get a leaf or flake on its glaze (a dev tool for screenshots). */
+  stuckLeaf?: boolean;
   /** `?place=kitchen|shop` pins the start place of zone 1 (the run is not saved). */
   place?: StartPlaceId;
   /** `?safe=59,34` stands in for the top and bottom safe-area insets (CSS px), to see the layout of a phone with an island in a browser. */
@@ -132,6 +134,7 @@ export function parseDebugParams(search: string): DebugParams {
   if (isSpaceVisitorId(spaceGuest)) result.spaceGuest = spaceGuest;
   const weather = params.get('weather');
   if (isWeatherId(weather)) result.weather = weather;
+  if (params.get('stuckLeaf') === '1') result.stuckLeaf = true;
   const place = params.get('place');
   if (isStartPlaceId(place)) result.place = place;
   const games = params.get('games');
