@@ -124,7 +124,12 @@ export function runEndParams(
     run_index: runIndexOf(runsBefore),
     assist_level: TELEMETRY.assistLevel,
     ...(fell
-      ? { fall_layer: result.fallLayer, fall_dx: result.fallDx, fall_width: result.fallWidth }
+      ? {
+          fall_layer: result.fallLayer,
+          // Whole pixels: the core keeps the exact values, the report needs buckets.
+          fall_dx: Math.round(result.fallDx ?? 0),
+          fall_width: Math.round(result.fallWidth ?? 0),
+        }
       : {}),
     mode: result.mode,
     height: result.height,

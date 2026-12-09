@@ -47,10 +47,11 @@ public class TippyGamesPlugin extends Plugin {
     private static final long WAKE_TIMEOUT_MS = 2000;
 
     /** `unavailable` until the SDK answers the first time, then `signed_out` or `signed_in`. */
-    private String status = "unavailable";
-    private boolean started = false;
+    // Written on the plugin thread and on the main thread (task listeners, resume).
+    private volatile String status = "unavailable";
+    private volatile boolean started = false;
     /** The first `start` waits here until the game resumed once after the SDK started. */
-    private Runnable afterWake;
+    private volatile Runnable afterWake;
 
     @PluginMethod
     public void start(PluginCall call) {
@@ -93,20 +94,14 @@ public class TippyGamesPlugin extends Plugin {
     @PluginMethod
     public void signIn(PluginCall call) {
         if (!started) {
-            JSObject result = new JSObject();
-            result.put("signedIn", false);
-            result.put("status", status);
-            call.resolve(result);
+            resolveSignIn(call, false);
             return;
         }
         PlayGames.getGamesSignInClient(getActivity()).signIn()
             .addOnCompleteListener(task -> {
                 boolean ok = authenticated(task);
                 setStatus(ok ? "signed_in" : "signed_out");
-                JSObject result = new JSObject();
-                result.put("signedIn", ok);
-                result.put("status", status);
-                call.resolve(result);
+                resolveSignIn(call, ok);
             });
     }
 
@@ -200,8 +195,11 @@ public class TippyGamesPlugin extends Plugin {
             return;
         }
         if (!started || getActivity() == null) return;
+        // Only a real answer changes the status: a failed check (offline) keeps the last one.
         PlayGames.getGamesSignInClient(getActivity()).isAuthenticated()
-            .addOnCompleteListener(task -> setStatus(authenticated(task) ? "signed_in" : "signed_out"));
+            .addOnCompleteListener(task -> {
+                if (task.isSuccessful()) setStatus(authenticated(task) ? "signed_in" : "signed_out");
+            });
     }
 
     /** Google Play services are on the device and the project id of Play Games is in the build. */
@@ -250,6 +248,13 @@ public class TippyGamesPlugin extends Plugin {
 
     private void resolveStatus(PluginCall call) {
         JSObject result = new JSObject();
+        result.put("status", status);
+        call.resolve(result);
+    }
+
+    private void resolveSignIn(PluginCall call, boolean signedIn) {
+        JSObject result = new JSObject();
+        result.put("signedIn", signedIn);
         result.put("status", status);
         call.resolve(result);
     }

@@ -176,12 +176,11 @@ const debugLog = DEBUG_TOOLS ? (line: string): void => console.info(line) : null
 const tippyGames = native ? registerPlugin<GamesPlugin & CloudPlugin>('TippyGames') : null;
 const iosCloud = platform === 'ios' ? tippyGames : null;
 
-/** Whose game services the texts name: Google Play Games inside the Android app, Game Center elsewhere. */
-export const gamesBrand: 'game_center' | 'play_games' =
-  native && platform === 'android' ? 'play_games' : 'game_center';
-
 /** Play Games is on once every id is in `src/data/games/google-ids.ts`. */
 const androidGamesIds = native && platform === 'android' ? googleGamesIds() : null;
+
+/** Whose game services the texts name: Google Play Games where they run, Game Center elsewhere. */
+export const gamesBrand: 'game_center' | 'play_games' = androidGamesIds ? 'play_games' : 'game_center';
 
 function nativeGames(plugin: GamesPlugin): GamesService | null {
   if (platform === 'ios') return new NativeGames(plugin);

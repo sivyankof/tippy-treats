@@ -48,9 +48,12 @@ export function newEntranceFrame(): EntranceFrame {
 
 /** How long the landing part lasts at `level`: the hop, or the fade of the crown, or the outline's fade. */
 export function landingMs(level: EffectLevel): number {
-  const crownMs =
-    level === 'full' ? crown.hopMs : level === 'lite' ? crown.fadeMs : outline.fadeOutMs;
-  return Math.max(crownMs, outline.fadeOutMs);
+  return Math.max(level === 'full' ? crown.hopMs : crownFadeMs(level), outline.fadeOutMs);
+}
+
+/** How long the crown fades after the landing where it does not hop (lite, minimal). */
+function crownFadeMs(level: EffectLevel): number {
+  return level === 'lite' ? crown.fadeMs : outline.fadeOutMs;
 }
 
 /** Whether the face of the flying layer is proud and the layers below look up at the master (not on the minimal level). */
@@ -94,8 +97,7 @@ export function masterEntranceFrame(
     out.broken = t >= 1;
     out.crownAlpha = out.broken ? 0 : 1;
   } else {
-    const fadeMs = level === 'lite' ? crown.fadeMs : outline.fadeOutMs;
-    out.crownAlpha = 1 - smoothstep(landedMs / fadeMs);
+    out.crownAlpha = 1 - smoothstep(landedMs / crownFadeMs(level));
   }
   out.done = landedMs >= landingMs(level);
   return out;

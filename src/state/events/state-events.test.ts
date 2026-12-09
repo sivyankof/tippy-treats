@@ -48,7 +48,7 @@ describe('runEndParams', () => {
       run_index: 7,
       assist_level: 0,
       fall_layer: 41,
-      fall_dx: 133.5,
+      fall_dx: 134,
       fall_width: 240,
       mode: 'classic',
       height: 40,

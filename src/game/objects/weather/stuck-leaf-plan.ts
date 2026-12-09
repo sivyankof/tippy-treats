@@ -36,27 +36,19 @@ export interface StuckPicture {
   angleDeg: number;
 }
 
-/** The picture for the weather from three rolls in [0, 1): which picture, and its angle. */
+/** The picture for the weather from two rolls in [0, 1): which picture, and its angle. */
 export function stuckPicture(
   weather: 'leaves' | 'snow',
   pick: number,
   angle: number,
 ): StuckPicture {
-  if (weather === 'snow') {
-    const frames = WEATHER_TEX.flake;
-    return {
-      texture: frames[Math.min(frames.length - 1, Math.floor(pick * frames.length))] ?? '',
-      width: stuck.flakePx,
-      height: stuck.flakePx,
-      angleDeg: angle * 60,
-    };
-  }
-  const frames = WEATHER_TEX.leaf;
-  const [width, height] = stuck.leafPx;
+  const snow = weather === 'snow';
+  const frames = snow ? WEATHER_TEX.flake : WEATHER_TEX.leaf;
+  const [width, height] = snow ? [stuck.flakePx, stuck.flakePx] : stuck.leafPx;
   return {
     texture: frames[Math.min(frames.length - 1, Math.floor(pick * frames.length))] ?? '',
     width,
     height,
-    angleDeg: (angle * 2 - 1) * stuck.angleDeg,
+    angleDeg: snow ? angle * stuck.flakeAngleDeg : (angle * 2 - 1) * stuck.angleDeg,
   };
 }

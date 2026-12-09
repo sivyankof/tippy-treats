@@ -89,22 +89,51 @@ function bakeStreak(scene: Phaser.Scene): void {
   });
 }
 
-function bakeOutline(scene: Phaser.Scene): void {
-  const { pad, stroke } = RULE_ANIM.outline;
-  const width = OUTLINE_WIDTH;
-  const height = OUTLINE_HEIGHT;
-  bakeTexture(scene, TREASURE_TEXTURES.outline, width, height, (g) => {
-    const radius = ANIM.layer.cornerRadius + pad;
-    for (const { widthScale, alpha } of OUTLINE_GLOW) {
-      g.lineStyle(stroke * widthScale, 0xffffff, alpha).strokeRoundedRect(
-        OUTLINE_MARGIN,
-        OUTLINE_MARGIN,
-        width - OUTLINE_MARGIN * 2,
-        height - OUTLINE_MARGIN * 2,
-        radius,
+/** One stroke of a baked layer outline: how far inside the outline line, its width and colour. */
+export interface OutlineStroke {
+  inset: number;
+  width: number;
+  color: number;
+  alpha: number;
+}
+
+/**
+ * Bakes a layer outline of the shared outline size (the stretchable picture of `LayerOutline`):
+ * rounded rectangles around a layer body, drawn in order.
+ */
+export function bakeOutlineStrokes(
+  scene: Phaser.Scene,
+  key: string,
+  strokes: readonly OutlineStroke[],
+): void {
+  const radius = ANIM.layer.cornerRadius + RULE_ANIM.outline.pad;
+  bakeTexture(scene, key, OUTLINE_WIDTH, OUTLINE_HEIGHT, (g) => {
+    for (const { inset, width, color, alpha } of strokes) {
+      const edge = OUTLINE_MARGIN + inset;
+      g.lineStyle(width, color, alpha).strokeRoundedRect(
+        edge,
+        edge,
+        OUTLINE_WIDTH - edge * 2,
+        OUTLINE_HEIGHT - edge * 2,
+        Math.max(0, radius - inset),
       );
     }
   });
+}
+
+/** The white outline of the rush layer (tinted red where it is used). */
+function bakeOutline(scene: Phaser.Scene): void {
+  const { stroke } = RULE_ANIM.outline;
+  bakeOutlineStrokes(
+    scene,
+    TREASURE_TEXTURES.outline,
+    OUTLINE_GLOW.map(({ widthScale, alpha }) => ({
+      inset: 0,
+      width: stroke * widthScale,
+      color: 0xffffff,
+      alpha,
+    })),
+  );
 }
 
 /** Bakes the pictures of this track. Safe to call again: existing keys are kept. */

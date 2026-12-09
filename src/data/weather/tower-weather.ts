@@ -146,6 +146,8 @@ export const TOWER_WEATHER = {
     glazeOffsetPx: -7,
     /** Rest angle of a leaf: up to this far either way, degrees. */
     angleDeg: 50,
+    /** Rest angle of a snowflake: 0 up to this, degrees (a six-pointed flake repeats every 60). */
+    flakeAngleDeg: 60,
     /** The flutter after landing. */
     swing: { amplitudeDeg: 9, periodMs: 520, decayMs: 380 },
     /** Name of the cosmetic stream (forked per layer number). */

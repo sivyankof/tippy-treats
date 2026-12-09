@@ -4,18 +4,16 @@ import { MASTERY } from '../../../data/creatures/mastery';
 import { MASTERY_FRAME } from '../../../data/creatures/mastery-look';
 import { MASTER_ENTRANCE } from '../../../data/creatures/master-entrance';
 import { BALANCE } from '../../../data/tower/balance';
-import { RULE_ANIM } from '../../../data/zones/rule-anim';
 import { parseHex } from '../../../util/color';
 import { effectsMode } from '../../app/effects-mode';
 import { playFx } from '../../audio/fx-sound';
 import type { FlyingLayerView } from '../../objects/tower/flying-layer-view';
 import type { LayerPose, TowerView } from '../../objects/tower/tower-view';
-import { OUTLINE_HEIGHT, OUTLINE_WIDTH } from '../economy/treasure-textures';
 import { starBurst } from '../common/sparkle-fx';
 import type { Particles } from '../common/particles';
 import type { PerfectRing } from '../tower/perfect-ring';
 import { FLYING_FX_DEPTH } from '../tower/flying-fx-depth';
-import { OUTLINE_REACH } from '../zones/rush-outline';
+import { LayerOutline } from '../tower/layer-outline';
 import {
   masterEntranceFrame,
   MasterEntranceTracker,
@@ -39,7 +37,7 @@ type Phase = 'idle' | 'flight' | 'landed';
  * made in the run. Presentation only.
  */
 export class MasterEntrance {
-  private readonly outline: Phaser.GameObjects.NineSlice;
+  private readonly outline: LayerOutline;
   private readonly crown: Phaser.GameObjects.Image;
   private readonly tracker = new MasterEntranceTracker();
   private readonly frame = newEntranceFrame();
@@ -59,7 +57,6 @@ export class MasterEntrance {
   private ringDone = false;
   private proudDone = false;
   private sparked = false;
-  private outlineWidth = -1;
 
   constructor(
     scene: Phaser.Scene,
@@ -69,21 +66,7 @@ export class MasterEntrance {
     private readonly ring: PerfectRing,
   ) {
     bakeMasterEntranceTextures(scene);
-    this.outline = scene.add
-      .nineslice(
-        0,
-        0,
-        look.textures.outline,
-        undefined,
-        OUTLINE_WIDTH,
-        OUTLINE_HEIGHT,
-        RULE_ANIM.outline.slice,
-        RULE_ANIM.outline.slice,
-        0,
-        0,
-      )
-      .setDepth(FLYING_FX_DEPTH.masterOutline)
-      .setVisible(false);
+    this.outline = new LayerOutline(scene, look.textures.outline, FLYING_FX_DEPTH.masterOutline);
     this.crown = scene.add
       .image(0, 0, look.textures.crown)
       .setDepth(FLYING_FX_DEPTH.masterCrown)
@@ -183,14 +166,9 @@ export class MasterEntrance {
     tall: number,
   ): void {
     const outlineOn = !hidden && f.outlineAlpha > 0;
-    this.outline.setVisible(outlineOn);
+    this.outline.image.setVisible(outlineOn);
     if (outlineOn) {
-      const wide = Math.max(Math.round(width + OUTLINE_REACH * 2), RULE_ANIM.outline.slice * 2);
-      if (wide !== this.outlineWidth) {
-        this.outlineWidth = wide;
-        this.outline.setSize(wide, OUTLINE_HEIGHT);
-      }
-      this.outline.setPosition(x, y).setScale(1, tall).setAlpha(f.outlineAlpha);
+      this.outline.fit(width).image.setPosition(x, y).setScale(1, tall).setAlpha(f.outlineAlpha);
     }
     const crownOn = !hidden && f.crownAlpha > 0;
     this.crown.setVisible(crownOn);
@@ -205,7 +183,7 @@ export class MasterEntrance {
 
   private hide(): void {
     this.phase = 'idle';
-    this.outline.setVisible(false);
+    this.outline.image.setVisible(false);
     this.crown.setVisible(false);
   }
 }

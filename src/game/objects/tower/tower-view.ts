@@ -374,6 +374,7 @@ export class TowerView {
     } else {
       this.collapsePrep.stop();
     }
+    if (state.phase === 'over') this.admiration.stop();
     this.clockMs += dtMs;
     this.tray.tick(this.clockMs);
     this.motion.timeMs = this.clockMs;
@@ -389,12 +390,7 @@ export class TowerView {
       dtMs,
       this.weatherContext(),
     );
-    this.admiration.advance(dtMs);
-    const joy = this.admiration.takeJoy();
-    if (joy) {
-      for (let i = joy.from; i <= joy.to; i++)
-        this.active.get(i)?.faceView.react('joy', this.joyMs);
-    }
+    fxGuard.call('master admiration', this, this.tickAdmiration, dtMs);
     const admired = this.active.get(this.admiration.target);
     for (const [index, view] of this.active) {
       const face = view.faceView;
@@ -414,6 +410,14 @@ export class TowerView {
       this.licks.stop();
       this.glazeGrowth.clearFalls();
     }
+  }
+
+  /** The layers below a landed master: their time, and the pleased face once the looking is over. */
+  private tickAdmiration(dtMs: number): void {
+    this.admiration.advance(dtMs);
+    const joy = this.admiration.takeJoy();
+    if (!joy) return;
+    for (let i = joy.from; i <= joy.to; i++) this.active.get(i)?.faceView.react('joy', this.joyMs);
   }
 
   /**

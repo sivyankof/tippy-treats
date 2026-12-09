@@ -50,7 +50,7 @@ export class StuckLeaf {
     const pose = this.tower.layerPose(index);
     if (!pose || pose.look.kind !== 'plain') return false;
     const { stain } = TOPPER_SQUASH;
-    const spot = layerStainSpot(pose.width, pose.cut, index, rng.next() < 0.5 ? -1 : 1);
+    const spot = layerStainSpot(pose.width, pose.cut, index, rng.chance(0.5) ? -1 : 1);
     if (!spot) return false;
     const picture = stuckPicture(weather, rng.next(), rng.next());
     // The spot is made for the juice stain; the picture sits on the lowest point of the glaze edge over it.

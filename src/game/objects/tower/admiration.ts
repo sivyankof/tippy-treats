@@ -8,7 +8,6 @@ export class Admiration {
   private count = 0;
   private elapsedMs = 0;
   private lookMs = 0;
-  private joyDue = false;
 
   /** Starts for the `count` layers below layer `index` (0-based): they look for `lookMs`, then the pleased face is due. */
   start(index: number, count: number, lookMs: number): void {
@@ -16,7 +15,6 @@ export class Admiration {
     this.count = count;
     this.elapsedMs = 0;
     this.lookMs = lookMs;
-    this.joyDue = false;
   }
 
   stop(): void {
@@ -45,8 +43,7 @@ export class Admiration {
 
   /** Once, when the looking is over and the pleased face begins: the layers that look pleased are `[from, to]`. */
   takeJoy(): { from: number; to: number } | null {
-    if (this.index < 0 || this.joyDue || this.elapsedMs < this.lookMs) return null;
-    this.joyDue = true;
+    if (this.index < 0 || this.elapsedMs < this.lookMs) return null;
     const range = { from: this.index - this.count, to: this.index - 1 };
     this.index = -1;
     return range;

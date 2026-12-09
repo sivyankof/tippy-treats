@@ -2,44 +2,22 @@ import type * as Phaser from 'phaser';
 import { RULE_ANIM } from '../../../data/zones/rule-anim';
 import { oscillate01, smoothstep } from '../../../util/math';
 import { FLYING_FX_DEPTH } from '../tower/flying-fx-depth';
-import {
-  createTreasureTextures,
-  OUTLINE_HEIGHT,
-  OUTLINE_MARGIN,
-  OUTLINE_WIDTH,
-  TREASURE_TEXTURES,
-} from '../economy/treasure-textures';
+import { createTreasureTextures, TREASURE_TEXTURES } from '../economy/treasure-textures';
+import { LayerOutline } from '../tower/layer-outline';
 
 const cfg = RULE_ANIM.outline;
-/** Room the outline takes beyond the layer body on each side: the gap and the glow around the stroke. */
-export const OUTLINE_REACH = cfg.pad + OUTLINE_MARGIN;
 
 /**
  * A pulsing red outline laid around the flying layer of a rush: it shows from the spawn on, so
  * the player knows a dash is coming. One stretchable picture, nothing is redrawn per frame.
  */
 export class RushOutline {
-  private readonly image: Phaser.GameObjects.NineSlice;
-  private width = -1;
+  private readonly outline: LayerOutline;
 
   constructor(scene: Phaser.Scene) {
     createTreasureTextures(scene);
-    this.image = scene.add
-      .nineslice(
-        0,
-        0,
-        TREASURE_TEXTURES.outline,
-        undefined,
-        OUTLINE_WIDTH,
-        OUTLINE_HEIGHT,
-        cfg.slice,
-        cfg.slice,
-        0,
-        0,
-      )
-      .setTint(RULE_ANIM.colors.rush)
-      .setDepth(FLYING_FX_DEPTH.outline)
-      .setVisible(false);
+    this.outline = new LayerOutline(scene, TREASURE_TEXTURES.outline, FLYING_FX_DEPTH.outline);
+    this.outline.image.setTint(RULE_ANIM.colors.rush);
   }
 
   /**
@@ -58,18 +36,15 @@ export class RushOutline {
     scaleX = 1,
     scaleY = 1,
   ): void {
-    this.image.setVisible(on);
+    const image = this.outline.image;
+    image.setVisible(on);
     if (!on) return;
-    const wide = Math.max(Math.round(width + OUTLINE_REACH * 2), cfg.slice * 2);
-    if (wide !== this.width) {
-      this.width = wide;
-      this.image.setSize(wide, OUTLINE_HEIGHT);
-    }
+    this.outline.fit(width);
     const pulse = oscillate01(timeMs, cfg.pulsePeriodMs);
     const [minAlpha, maxAlpha] = cfg.alpha;
     const alpha = minAlpha + (maxAlpha - minAlpha) * pulse;
     const grow = 1 + cfg.pulseGrow * pulse + cfg.flashGrow * flash;
-    this.image
+    image
       .setPosition(x, y)
       .setAlpha((alpha + (1 - alpha) * flash) * smoothstep(ageMs / cfg.fadeInMs))
       .setScale(grow * scaleX, grow * scaleY);
