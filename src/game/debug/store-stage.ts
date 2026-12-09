@@ -21,6 +21,7 @@ import { artHeight, artTopPad } from '../objects/tower/layer-art';
 import type { DropDriver } from '../perf/perf-drivers';
 import { readDebugParams } from '../../util/debug-params';
 import { triggerLightning } from './debug-triggers';
+import { DEPTH } from '../common/depth';
 import type { GameScene } from '../scenes/game-scene';
 
 /**
@@ -187,7 +188,15 @@ class StoreDirector implements TippyStore {
       this.scene = scene;
       this.driver = new StageDriver(stage);
       scene.drivers.set(this.driver);
-      if (stage.hideHud) scene.scene.setVisible(false, SCENES.hud);
+      if (stage.hideHud) {
+        scene.scene.setVisible(false, SCENES.hud);
+        // The pennant of the record line is part of the HUD's story too: on the cover it would
+        // peek out from behind the hero with its first letter cut off.
+        for (const child of scene.children.list) {
+          if (child instanceof Phaser.GameObjects.Container && child.depth === DEPTH.goalLine)
+            child.setVisible(false);
+        }
+      }
     }
     const driver = this.driver;
     if (!driver) return;

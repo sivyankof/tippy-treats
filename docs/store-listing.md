@@ -4,9 +4,9 @@
 
 Как выбраны запросы, соседи и точка отсчёта позиций — `docs/store-stats.md`. Устройство поиска магазинов (какие поля индексируются, какие локали в каких витринах) — там же, раздел «Как ищут магазины».
 
-Правила текстов: никаких чужих названий и брендов; ничего сверх того, что есть в игре на этой платформе (в Google Play выходит 1.0.2: журнала пекаря, карты подъёма, Game Center и iCloud там нет); ключевые слова в естественных фразах, без списков через запятую в описаниях; слово «бесплатно», цены и «лучший» — не в названии и не в подзаголовке.
+Правила текстов: никаких чужих названий и брендов; ничего сверх того, что есть в игре на этой платформе (в Google Play сейчас 1.0.2, Android 1.1 выходит без Game Center и iCloud: полное описание с разделом «Новое в версии 1.1» заливается в консоль вместе с выпуском Android 1.1); ключевые слова в естественных фразах, без списков через запятую в описаниях; слово «бесплатно», цены и «лучший» — не в названии и не в подзаголовке.
 
-**Что когда применяется.** App Store: рекламный текст меняется в любой момент без новой версии; название, подзаголовок и ключевые слова — только вместе с новой версией (при её отправке на проверку), описание тоже. Google Play: все поля меняются без новой сборки, проверку Google проходят отдельно; до выхода рабочей версии тексты готовятся здесь, в консоль не заливаются.
+**Что когда применяется.** App Store: рекламный текст меняется в любой момент без новой версии; название, подзаголовок и ключевые слова — только вместе с новой версией (при её отправке на проверку), описание тоже. Google Play: все поля меняются без новой сборки, проверку Google проходят отдельно; в консоль заливаются по «ок» владельца.
 
 ## App Store
 
@@ -112,10 +112,10 @@ donut,macaron,brownie,honey,glaze,jelly,sprinkles,lemon,rainbow,wobble,balance,s
 Tippy Treats: Cake Tower Stack
 
 ### play en-US · краткое описание (80)
-Stack cute desserts into a wobbly cake tower with one tap. Collect 12 creatures
+Tap to stack living desserts into a wobbly cake tower. Collect 12 cute creatures
 
 ### play en-US · полное описание (4000)
-Tippy Treats is a one-tap stacking game about a wobbly cake tower of living desserts. A cake layer slides across the screen: tap to drop it. Stack it straight and the tower grows tall. Miss the centre and the overhang is cut off, the next layer gets narrower and the tower starts to wobble. How high can you stack?
+Tippy Treats is a cute, casual one-tap stacking game about a wobbly cake tower of living desserts. A cake layer slides across the screen: tap to drop it. Stack it straight and the tower grows tall. Miss the centre and the overhang is cut off, the next layer gets narrower and the tower starts to wobble. How high can you stack?
 
 ONE TAP, REAL SKILL
 Perfect drops in a row build a combo, widen the layer again and calm the wobble. Sloppy drops make every next drop harder. A run takes a minute or two, so it is easy to play one more.
@@ -129,28 +129,37 @@ Pick three creatures for a run and find the trio that fits how you play, careful
 EVERY LAYER IS ALIVE
 The desserts blink, yawn, panic when the tower leans and cheer when you land a perfect drop. They squash when the next layer lands and doze off late at night.
 
+RAIN, SNOW AND THUNDER
+The weather changes from run to run. Rain runs down the window, snow settles on the ledges, leaves drift past, and a flash of lightning makes the whole tower jump.
+
 FROM THE KITCHEN TO OUTER SPACE
-Every 20 layers the tower climbs into a new zone with its own rule: Kitchen, Shop Window, Rooftop, Clouds, Stars and Space. Rain, snow, thunder and falling leaves change from run to run.
+Every 20 layers the tower climbs into a new zone with its own rule: Kitchen, Shop Window, Rooftop, Clouds, Stars and Space.
 
 A NEW DAILY TOWER EVERY DAY
 The Daily Tower is the same for every player in the world: one layout, one team for the day, three attempts, rewards for your best height.
 
+ALWAYS SOMETHING TO DO
+Every run counts: coins, experience, missions, a daily streak and a collection of cute creatures to complete.
+
+NEW IN VERSION 1.1
+A reason to come back! The Baker's Journal keeps count of the layers you have baked, the towers you have dropped and the flies you have swatted. The Climb Map shows every zone and your record on one ribbon. And a line in the run marks your previous result, so you can see how far you have to stack to beat yourself.
+
 FAIR AND CALM
 - No sign-up and no account.
-- Plays offline: a casual game for the road, the queue or a quiet evening.
+- Plays offline, no internet needed: a casual game for the road, the queue or a quiet evening.
 - No energy, no lives, no loot boxes. You cannot buy a win.
 - Calm lofi music and soft colours.
 
-Tippy Treats is free to play. Ads for a reward are always your choice; a short ad may appear between some runs, but not in your first runs, and one purchase removes those for good. Optional in-app purchases: berries and a starter pack.
+Tippy Treats is free to play. Ads for a reward are always your choice; a short ad may appear between some runs, but not in your first runs, and one purchase removes those for good. Optional in-app purchases: berries and a starter pack. They can be turned off in your device settings.
 
 ### play ru-RU · название (30)
 Tippy Treats: башня из тортов
 
 ### play ru-RU · краткое описание (80)
-Строй башню из тортов одним касанием. Собери 12 милых существ-десертов
+Роняй живые десерты и строй шаткую башню из тортов. Собери 12 милых существ!
 
 ### play ru-RU · полное описание (4000)
-Tippy Treats — игра на одно касание про шаткую башню из тортов и живых десертов. Корж торта едет по экрану: коснись, чтобы его уронить. Попал точно — башня растёт ровно. Попал криво — свисающий край откусывается, следующий слой становится уже, а башня начинает качаться. Как высоко ты построишь башню?
+Tippy Treats — милая казуальная игра на одно касание: складывай шаткую башню из тортов и живых десертов. Корж торта едет по экрану: коснись, чтобы его уронить. Попал точно — башня растёт ровно. Попал криво — свисающий край откусывается, следующий слой становится уже, а башня начинает качаться. Как высоко ты сложишь башню?
 
 ОДНО КАСАНИЕ, НАСТОЯЩИЙ НАВЫК
 Идеальные броски подряд копят комбо, возвращают ширину слоя и гасят качку. Неточные делают каждый следующий бросок труднее. Забег длится минуту-две, поэтому легко сыграть ещё раз.
@@ -164,16 +173,25 @@ Tippy Treats — игра на одно касание про шаткую ба�
 КАЖДЫЙ СЛОЙ ЖИВОЙ
 Десерты моргают, зевают, паникуют, когда башня кренится, и радуются идеальному броску. Они сплющиваются, когда сверху падает следующий слой, и клюют носом поздно ночью.
 
+ДОЖДЬ, СНЕГ И ГРОЗА
+Погода меняется от забега к забегу. Дождь стекает по окну, снег ложится на выступы, мимо летят листья, а от вспышки молнии вздрагивает вся башня.
+
 ОТ КУХНИ ДО КОСМОСА
-Каждые 20 слоёв башня поднимается в новую зону со своим правилом: Кухня, Витрина, Крыша, Облака, Звёзды и Космос. Дождь, снег, гроза и листопад меняются от забега к забегу.
+Каждые 20 слоёв башня поднимается в новую зону со своим правилом: Кухня, Витрина, Крыша, Облака, Звёзды и Космос.
 
 НОВАЯ БАШНЯ ДНЯ КАЖДЫЙ ДЕНЬ
 Башня дня одна для всех игроков мира: одна раскладка, одна бригада на день, три попытки, награды за лучшую высоту.
 
+ВСЕГДА ЕСТЬ ЧЕМ ЗАНЯТЬСЯ
+Каждый забег идёт в зачёт: монеты, опыт, задания, серия дней и коллекция милых существ.
+
+НОВОЕ В ВЕРСИИ 1.1
+Причина вернуться! Журнал пекаря считает, сколько слоёв испечено, башен уронено и мушек прихлопнуто. Карта подъёма показывает все зоны и твой рекорд на одной ленте. А линия прошлого результата прямо в забеге подскажет, сколько слоёв осталось сложить, чтобы обогнать себя вчерашнего.
+
 ЧЕСТНО И СПОКОЙНО
 - Без регистрации и аккаунта.
-- Игра без интернета: казуальная игра для дороги, очереди или тихого вечера.
+- Играй оффлайн, без интернета: казуальная игра для дороги, очереди или тихого вечера.
 - Ни энергии, ни жизней, ни лутбоксов. Победу нельзя купить.
 - Спокойная lofi-музыка и мягкие цвета.
 
-Tippy Treats бесплатна. Реклама за награду — только по твоему желанию; между некоторыми забегами может появиться короткая реклама, но не в первых забегах, и одна покупка убирает её навсегда. Необязательные покупки: ягоды и стартовый набор.
+Tippy Treats бесплатна. Реклама за награду — только по твоему желанию; между некоторыми забегами может появиться короткая реклама, но не в первых забегах, и одна покупка убирает её навсегда. Необязательные покупки: ягоды и стартовый набор, их можно отключить в настройках устройства.

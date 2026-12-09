@@ -8,10 +8,10 @@ import type { CreatureId } from '../creatures/creatures';
  * lives here; nothing of it reaches the game itself.
  */
 
-export type StorePlatform = 'ios' | 'android';
+export type StorePlatform = 'ios' | 'android' | 'tablet7' | 'tablet10';
 export type StoreLang = 'en' | 'ru';
 
-export const STORE_PLATFORMS: readonly StorePlatform[] = ['ios', 'android'];
+export const STORE_PLATFORMS: readonly StorePlatform[] = ['ios', 'android', 'tablet7', 'tablet10'];
 export const STORE_LANGS: readonly StoreLang[] = ['en', 'ru'];
 
 export interface StoreDevice {
@@ -29,10 +29,35 @@ export interface StoreDevice {
   plateHeight: number;
 }
 
+const ANDROID_PHONE_UA =
+  'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
+/** An Android tablet: Chrome leaves `Mobile` out of the agent string there. */
+const ANDROID_TABLET_UA =
+  'Mozilla/5.0 (Linux; Android 14; Pixel Tablet) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
+
+/**
+ * An Android tablet held upright, `cssWidth` dp wide (a multiple of 9, so the height is whole) at density 2. Google Play takes tablet
+ * screenshots only in 16:9 or 9:16, so the window is 9:16: the game fills it with no bars, drawn in
+ * the pixels of the tablet. No insets and the plate of the Android phone (the same proportions).
+ */
+function androidTablet(cssWidth: number, folder: string): StoreDevice {
+  return {
+    cssWidth,
+    cssHeight: (cssWidth * 16) / 9,
+    density: 2,
+    safeTop: 0,
+    safeBottom: 0,
+    folder,
+    userAgent: ANDROID_TABLET_UA,
+    plateHeight: 0.3,
+  };
+}
+
 /**
  * iPhone 6.3" (1206 x 2622, the iPhone 16 Pro screen: the size of the App Store Connect block
- * "iPhone with Dynamic Island (medium display)", which it accepts; 1320 x 2868 was rejected) and an Android phone of 9:16 (1080 x 1920, the size Google Play asks for).
- * The two are separate layouts of the game, not one picture squeezed.
+ * "iPhone with Dynamic Island (medium display)", which it accepts; 1320 x 2868 was rejected), an Android phone of 9:16 (1080 x 1920, the size Google Play asks for)
+ * and Android tablets of 7" and 10" for Google Play.
+ * Each is the game drawn in the size of its screen, not one picture squeezed.
  */
 export const STORE_DEVICES: Readonly<Record<StorePlatform, StoreDevice>> = {
   ios: {
@@ -55,10 +80,12 @@ export const STORE_DEVICES: Readonly<Record<StorePlatform, StoreDevice>> = {
     safeTop: 0,
     safeBottom: 0,
     folder: 'android',
-    userAgent:
-      'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36',
+    userAgent: ANDROID_PHONE_UA,
     plateHeight: 0.3,
   },
+  // 7" (1224 x 2176) and 10" (1620 x 2880): the sides Google Play asks for are 320-3840 and 1080-7680 px.
+  tablet7: androidTablet(612, 'play-tablet/7in'),
+  tablet10: androidTablet(810, 'play-tablet/10in'),
 };
 
 /** Size of a shot of `platform` in pixels. */
@@ -264,6 +291,8 @@ export const STORE_SHOTS: readonly StoreShot[] = [
         place: {
           ios: { x: 0.5, y: 0.3, width: 1.04 },
           android: { x: 0.5, y: 0.3, width: 0.92 },
+          tablet7: { x: 0.5, y: 0.3, width: 0.92 },
+          tablet10: { x: 0.5, y: 0.3, width: 0.92 },
         },
       },
       // Two higher at the sides behind, one lower in the middle in front: a little crowd.

@@ -2,11 +2,13 @@
  * `npm run store:shots`: the screenshots of the store pages (docs/11-release-store.md, section 5).
  *
  *   npm run store:shots -- [--only cover,tap,...,feature,header,search,universal,iap,icon]
- *     [--platform ios|android] [--lang en|ru] [--variant a,b,c]
+ *     [--platform ios|android|tablet7|tablet10] [--lang en|ru] [--variant a,b,c]
  *     [--out <dir>] [--assets <dir>] [--url <dev server>] [--playwright <dir>] [--check]
  *
  * Besides the screenshots it lays out the Google Play feature graphic and the App Store creative
  * assets (the product page header, the search results picture, the universal one).
+ * The feature graphic and the icon come with the android platform, the creative assets and the
+ * review shot of the purchases (`iap`) with ios.
  *
  * Starts its own vite (unless --url), opens the game in headless Chromium with the page clock
  * stopped (Playwright `clock`) and `Math.random` seeded, sets the save, moves the game frame by
@@ -410,6 +412,16 @@ function makesFeature(options: Options): boolean {
   return wantedBy(options)('feature') && options.platforms.includes('android');
 }
 
+/** The review shot of the purchases belongs to the App Store (`--only iap`), its own platform. */
+function makesIap(options: Options): boolean {
+  return wantedBy(options)('iap') && options.platforms.includes(STORE_IAP_SHOT.platform);
+}
+
+/** The Google Play icon (`--only icon`) belongs to the Android page, as the feature graphic. */
+function makesIcon(options: Options): boolean {
+  return wantedBy(options)('icon') && options.platforms.includes('android');
+}
+
 /** The App Store creative assets the options ask for (`--only header,search,universal`, iOS). */
 function creativesWanted(options: Options): StoreCreative[] {
   if (!options.platforms.includes('ios')) return [];
@@ -652,7 +664,7 @@ async function shoot(
     if (creatives.length > 0) {
       await shootCreatives(options, creatives, browser, compose.page, base, hero);
     }
-    if (wanted('iap')) {
+    if (makesIap(options)) {
       const iap = STORE_IAP_SHOT;
       const raw = await capture(
         browser,
@@ -678,7 +690,7 @@ async function shoot(
       write(join(options.out, 'iap-review', `${iap.file}.png`), composed, 'rgb');
       console.log(`iap-review/${iap.file}.png`);
     }
-    if (wanted('icon')) {
+    if (makesIcon(options)) {
       const src = dataUrl(readFileSync(join(options.assets, IOS_ICON_FILE)));
       const composed = await compose.page.evaluate(
         ({ s, size }) => (window as StoreWindow).storeCompose!.icon(s, size),
@@ -773,11 +785,11 @@ function expectedFiles(options: Options): CheckRow[] {
       ]);
     }
   }
-  if (wanted('icon')) {
+  if (makesIcon(options)) {
     const file = join('android', `icon-${String(STORE_ICON.size)}.png`);
     rows.push([file, STORE_ICON.size, STORE_ICON.size, 'rgba', STORE_ICON.maxBytes]);
   }
-  if (wanted('iap')) {
+  if (makesIap(options)) {
     const { width, height } = storeShotSize(STORE_IAP_SHOT.platform);
     rows.push([
       join('iap-review', `${STORE_IAP_SHOT.file}.png`),
