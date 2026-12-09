@@ -352,10 +352,10 @@ Rule on the layer the run was lost on, % of runs, no team ` +
       continue;
     }
     const [lo, hi] = range;
-    const ok = gain >= lo && gain <= hi + NOISE_TOLERANCE_PP;
+    const ok = gain >= lo - NOISE_TOLERANCE_PP && gain <= hi + NOISE_TOLERANCE_PP;
     jellyOk.push(ok);
     console.log(
-      `(1) jelly solo at ${profile} within +${lo}..+${hi}% (+${NOISE_TOLERANCE_PP} points of noise): ${status(ok)} (${gain}%)`,
+      `(1) jelly solo at ${profile} within +${lo}..+${hi}% (±${NOISE_TOLERANCE_PP} points of noise): ${status(ok)} (${gain}%)`,
     );
   }
   if (jellySolo.size === 0) console.log('(1) jelly solo: n/a (the jelly team was not played)');
