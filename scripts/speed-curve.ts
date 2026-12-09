@@ -5,14 +5,15 @@ import { ZONES } from '../src/data/zones/zones';
 import { MS_PER_SECOND } from '../src/util/math';
 
 /**
- * `npm run sim:speed` part 1: the nominal flying speed of every layer from 1 to 165 and the time a
+ * `npm run sim:speed` part 1: the nominal flying speed of every layer up to `arcTo + 5` and the time a
  * layer needs to cross the field. Nominal means without the ability multiplier, the rush
  * (`ZONE_RULES.rush`: `speedMult`, in Space at most `spaceMaxSpeed`) and the roof profile.
  * One speed curve for the whole tower (core/tower/speed-curve.ts): zones do not change the speed.
  */
 
-const LAST_LAYER = 165;
 const TABLE_STEP = 5;
+/** One table step past the layer where the curve reaches its ceiling. */
+const LAST_LAYER = BALANCE.speed.arcTo + TABLE_STEP;
 const CROSSING_LAYERS = [1, 20, 40, 60, 80, 100, 120];
 
 /** The distance the centre of a layer travels between the two walls, px. */

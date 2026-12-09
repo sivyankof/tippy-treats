@@ -28,7 +28,7 @@ export const BALANCE = {
   speed: {
     start: 540,
     top: 1250,
-    arcTo: 160,
+    arcTo: 200,
     power: 1.9,
   },
   drop: {

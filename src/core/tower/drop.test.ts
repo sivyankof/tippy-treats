@@ -186,10 +186,10 @@ describe('overhangSide', () => {
 describe('layerSpeed', () => {
   it('follows the speed curve', () => {
     expect(layerSpeed(0, 1)).toBe(540);
-    expect(layerSpeed(10, 1)).toBeCloseTo(621.9, 1);
+    expect(layerSpeed(10, 1)).toBeCloseTo(605.9, 1);
     expect(layerSpeed(88, 1)).toBeCloseTo(speedCurve(88));
-    expect(layerSpeed(160, 1)).toBe(1250);
-    expect(layerSpeed(500, 1)).toBe(1250);
+    expect(layerSpeed(BALANCE.speed.arcTo, 1)).toBe(BALANCE.speed.top);
+    expect(layerSpeed(500, 1)).toBe(BALANCE.speed.top);
   });
 
   it('applies the ability multiplier on top of the curve', () => {

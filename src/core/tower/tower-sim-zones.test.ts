@@ -137,14 +137,15 @@ describe('TowerSim: zones', () => {
 });
 
 describe('TowerSim: zone speed and score', () => {
-  it('gives the speed curve in every zone, the ceiling from height 160, abilities on top', () => {
-    for (const start of [0, 25, 45, 65, 88, 100, 150]) {
+  it('gives the speed curve in every zone, the ceiling from arcTo, abilities on top', () => {
+    const { arcTo, top } = BALANCE.speed;
+    for (const start of [0, 25, 45, 65, 88, 100, 150, 190]) {
       const sim = newSim(3, start);
       expect(spawnOf(sim.update(STEP)).speed).toBeCloseTo(layerSpeed(start, 1));
     }
-    expect(spawnOf(newSim(3, 160).update(STEP)).speed).toBe(BALANCE.speed.top);
+    expect(spawnOf(newSim(3, arcTo).update(STEP)).speed).toBe(top);
 
-    const lemon = newSim(3, 160);
+    const lemon = newSim(3, arcTo);
     mutable(lemon).effects.push({
       id: 'frosty',
       layersLeft: 3,
@@ -152,7 +153,7 @@ describe('TowerSim: zone speed and score', () => {
       boosted: false,
       value: 1.25,
     });
-    expect(spawnOf(lemon.update(STEP)).speed).toBeCloseTo(BALANCE.speed.top * 1.25);
+    expect(spawnOf(lemon.update(STEP)).speed).toBeCloseTo(top * 1.25);
   });
 
   it('multiplies the score of the landing layer by the zone', () => {
