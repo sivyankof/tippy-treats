@@ -40,11 +40,19 @@ export class JuiceQueue {
     return this.stains.length;
   }
 
-  /** A stain of layer `index` was made at `nowMs`; a layer carries one stain, a second is ignored. */
-  add(index: number, nowMs: number): void {
+  /**
+   * A stain of layer `index` was made at `nowMs`; a layer carries one stain, a second is ignored.
+   * `delayMs` and `timeoutMs` replace the juice timing for a stain that is not juice (a leaf stuck to the glaze).
+   */
+  add(
+    index: number,
+    nowMs: number,
+    delayMs: number = LICK.juice.delayMs,
+    timeoutMs: number = LICK.juice.timeoutMs,
+  ): void {
     if (this.stains.some((s) => s.index === index)) return;
-    const readyMs = nowMs + LICK.juice.delayMs;
-    this.stains.push({ index, readyMs, expireMs: readyMs + LICK.juice.timeoutMs });
+    const readyMs = nowMs + delayMs;
+    this.stains.push({ index, readyMs, expireMs: readyMs + timeoutMs });
   }
 
   /**

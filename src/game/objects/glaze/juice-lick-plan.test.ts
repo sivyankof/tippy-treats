@@ -15,6 +15,15 @@ describe('JuiceQueue', () => {
     expect(q.size).toBe(0);
   });
 
+  it('takes its own delay and timeout for a stain that is not juice', () => {
+    const q = new JuiceQueue();
+    q.add(4, 0, 3000, 20000);
+    expect(q.poll(2999, false, true, OK).kind).toBe('none');
+    expect(q.poll(3000, false, true, () => 'wait').kind).toBe('none');
+    expect(q.poll(3000 + 19999, false, true, () => 'wait').kind).toBe('none');
+    expect(q.poll(3000 + 20000, false, true, () => 'wait').kind).toBe('melt');
+  });
+
   it('never breaks into a running scene', () => {
     const q = new JuiceQueue();
     q.add(1, 0);

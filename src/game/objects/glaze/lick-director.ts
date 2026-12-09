@@ -135,9 +135,12 @@ export class LickDirector {
     if (this.scheduler.ready) this.start(ctx, false);
   }
 
-  /** A juice stain was left on layer `index` (0-based): about a second later it is licked off, or melts. */
-  queueJuice(index: number): void {
-    this.juice.add(index, this.clockMs);
+  /**
+   * A juice stain was left on layer `index` (0-based): about a second later it is licked off, or melts.
+   * A leaf stuck to the glaze passes its own `delayMs` and `timeoutMs`.
+   */
+  queueJuice(index: number, delayMs?: number, timeoutMs?: number): void {
+    this.juice.add(index, this.clockMs, delayMs, timeoutMs);
   }
 
   /** The beat the lick that is on has reached; `null` when none is on. */

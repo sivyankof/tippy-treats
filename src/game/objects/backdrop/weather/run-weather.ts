@@ -20,6 +20,8 @@ import type { BedKind } from '../../../../data/audio/weather-bed';
 import { TOWER_WEATHER } from '../../../../data/weather/tower-weather';
 import { fxGuard } from '../../../common/fx-guard';
 import { towerWeather } from '../../weather/tower-weather-state';
+import { StuckLeaf } from '../../weather/stuck-leaf';
+import { readDebugParams } from '../../../../util/debug-params';
 import type { TowerView } from '../../tower/tower-view';
 import type { Backdrop } from '../common/backdrop';
 import { WeatherTop, type TowerTop } from './weather-top';
@@ -61,6 +63,8 @@ export class RunWeather {
   private readonly weather: WeatherId;
   private laidOut = false;
   private readonly dust: SnowDust | null;
+  /** The leaf or flake that sticks to the glaze of the top layer (leaf-fall and snow). */
+  private readonly stuck: StuckLeaf;
   /** The weather bed now asked of the audio (off unless the owner switched the beds on). */
   private bed: BedKind | null = null;
 
@@ -83,6 +87,7 @@ export class RunWeather {
       rng.fork('top'),
     );
     this.dust = weather === 'snow' ? new SnowDust(scene, rng.fork('dust')) : null;
+    this.stuck = new StuckLeaf(scene, weather, tower, readDebugParams().stuckLeaf === true);
     const objects = this.parts.flatMap((part) => [...part.objects]);
     for (const object of objects) markPerfPart(object, 'bg');
     this.root = new Phaser.GameObjects.Container(scene, 0, 0, objects);
@@ -146,6 +151,15 @@ export class RunWeather {
       this.backdrop.weatherShare('full') + this.backdrop.weatherShare('window') >
         TOWER_WEATHER.sleepy.nightShare;
     this.updateBed(f.share, f.level);
+    fxGuard.call(
+      'stuck leaf',
+      this.stuck,
+      this.stuck.update,
+      top.count,
+      f.share,
+      f.level,
+      top.over,
+    );
     this.updateDust(landed, top, deltaMs, f.level, f.share);
   }
 

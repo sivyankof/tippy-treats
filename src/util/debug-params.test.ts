@@ -69,6 +69,12 @@ describe('parseDebugParams', () => {
     expect(parseDebugParams('')).toEqual({ debug: false });
   });
 
+  it('reads the stuck leaf switch only as 1', () => {
+    expect(parseDebugParams('?stuckLeaf=1').stuckLeaf).toBe(true);
+    expect(parseDebugParams('?stuckLeaf=0').stuckLeaf).toBeUndefined();
+    expect(parseDebugParams('').stuckLeaf).toBeUndefined();
+  });
+
   it('reads a signed whole day offset', () => {
     expect(parseDebugParams('?dayOffset=3').dayOffset).toBe(3);
     expect(parseDebugParams('?dayOffset=-2').dayOffset).toBe(-2);
