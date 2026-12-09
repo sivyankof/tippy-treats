@@ -28,9 +28,7 @@ import en from '../../src/i18n/en.json';
 import ru from '../../src/i18n/ru.json';
 import {
   APP_STORE_ID,
-  APP_STORE_PROVIDER,
   GOATCOUNTER_CODE,
-  PLAY_PACKAGE,
   SITE_LANGS,
   SITE_SHOTS,
   STORE_NAMES,
@@ -41,6 +39,7 @@ import {
   type SiteImages,
   type SiteLang,
 } from './site-content';
+import { APP_STORE_URL, appStoreCampaignLink, PLAY_URL, playCampaignLink } from './store-links';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SITE_DIR = join(ROOT, 'site');
@@ -129,27 +128,20 @@ const zoneName = (lang: SiteLang, id: string): string => {
   return typeof zone === 'string' ? zone : (zone?.name ?? id);
 };
 
-const appStoreUrl = `https://apps.apple.com/app/id${APP_STORE_ID}`;
-const playUrl = `https://play.google.com/store/apps/details?id=${PLAY_PACKAGE}`;
 /** The one script the pages load from another host: GoatCounter's counter. */
 export const GOATCOUNTER_JS = 'https://gc.zgo.at/count.js';
 
 /** Where a pair of store buttons stands: the campaign of its links and the name of its click events. */
 export type StorePlace = 'header' | 'hero' | 'footer' | 'root';
 
-/** The App Store link of a place: an App Analytics campaign (`ct`), with the provider token when known. */
+/** The App Store link of a place: the App Analytics campaign `landing-<place>`. */
 export function appStoreLink(place: StorePlace): string {
-  const pt = APP_STORE_PROVIDER ? `pt=${APP_STORE_PROVIDER}&` : '';
-  return `${appStoreUrl}?${pt}ct=landing-${place}&mt=8`;
+  return appStoreCampaignLink(`landing-${place}`);
 }
 
-/**
- * The Google Play link of a place: the store page in the language of the site page, the install
- * referrer carries the UTM campaign to Play Console.
- */
+/** The Google Play link of a place, in the language of the site page: the UTM campaign is the place. */
 export function playLink(place: StorePlace, lang: SiteLang): string {
-  const referrer = `utm_source=landing&utm_medium=web&utm_campaign=${place}`;
-  return `${playUrl}&hl=${lang}&referrer=${encodeURIComponent(referrer)}`;
+  return playCampaignLink({ source: 'landing', medium: 'web', campaign: place }, lang);
 }
 
 /** The click event of a store button (GoatCounter); the title says the language of the page. */
@@ -492,8 +484,8 @@ function gameLd(lang: SiteLang): object {
     genre: lang === 'ru' ? ['Казуальная', 'Аркада'] : ['Casual', 'Arcade'],
     gamePlatform: ['iPhone', 'iPad', 'Android'],
     playMode: 'SinglePlayer',
-    installUrl: appStoreUrl,
-    sameAs: [appStoreUrl, playUrl],
+    installUrl: APP_STORE_URL,
+    sameAs: [APP_STORE_URL, PLAY_URL],
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   };
 }

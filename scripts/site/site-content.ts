@@ -13,12 +13,8 @@ export type SiteLang = (typeof SITE_LANGS)[number];
 
 /** App Store id of the game (the store page and the Smart App Banner). */
 export const APP_STORE_ID = '6835430596';
-/**
- * App Store provider token (`pt` of a campaign link, App Store Connect → App Analytics →
- * Campaigns). With it, `ct` of every App Store link of the site counts in App Analytics; empty,
- * the links carry `ct` and `mt` only.
- */
-export const APP_STORE_PROVIDER = '';
+/** App Store provider token: `pt` of a campaign link (App Store Connect → App Analytics → Campaigns). */
+export const APP_STORE_PROVIDER = '129372124';
 /** Google Play package (`appId` of capacitor.config.json). */
 export const PLAY_PACKAGE = 'app.tippytreats.game';
 /**

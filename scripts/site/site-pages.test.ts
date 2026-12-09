@@ -7,7 +7,13 @@ import en from '../../src/i18n/en.json';
 import ru from '../../src/i18n/ru.json';
 import { LANGS } from '../../src/i18n';
 import { buildSite, creatureSlug, GOATCOUNTER_JS } from './gen-site';
-import { PLAY_PACKAGE, SITE_LANGS, type SiteImages } from './site-content';
+import {
+  APP_STORE_ID,
+  APP_STORE_PROVIDER,
+  PLAY_PACKAGE,
+  SITE_LANGS,
+  type SiteImages,
+} from './site-content';
 
 /**
  * The search pages of the site (docs/11-release-store.md, section 9, "Поисковые страницы"):
@@ -199,6 +205,8 @@ describe('the store buttons', () => {
         expect(title, `${name}: ${event}`).toBe(lang);
         const url = new URL(href);
         if (event.startsWith('store-ios-')) {
+          expect(url.pathname, href).toBe(`/app/apple-store/id${APP_STORE_ID}`);
+          expect(url.searchParams.get('pt'), href).toBe(APP_STORE_PROVIDER);
           expect(url.searchParams.get('ct'), href).toBe(`landing-${place}`);
           expect(url.searchParams.get('mt'), href).toBe('8');
         } else {
