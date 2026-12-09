@@ -21,7 +21,7 @@ export const PLAY_PACKAGE = 'app.tippytreats.game';
  * GoatCounter site code (`<code>.goatcounter.com`): page views and clicks on the store buttons.
  * Empty, the pages load no counter (the buttons still carry their event names).
  */
-export const GOATCOUNTER_CODE = '';
+export const GOATCOUNTER_CODE = 'tippytreats';
 /** Store names now in App Store Connect (structured data); change them with the chosen variant of docs/store-listing.md. */
 export const STORE_NAMES = {
   en: 'Tippy Treats: Stack Tower',
