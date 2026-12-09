@@ -45,6 +45,13 @@
         <meta-data
             android:name="com.google.android.gms.games.SUPPRESS_GAME_PROFILE_CREATION"
             android:value="true" />
+        <!-- The SDK of Play Games would start itself at app launch through this provider and sign in
+             with Google's welcome banner over the first launch and the tutorial; it starts from
+             TippyGamesPlugin.start instead (PlayGamesSdk.initialize does the same). -->
+        <provider
+            android:name="com.google.android.gms.games.provider.PlayGamesInitProvider"
+            android:authorities="${applicationId}.playgamesinitprovider"
+            tools:node="remove" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
