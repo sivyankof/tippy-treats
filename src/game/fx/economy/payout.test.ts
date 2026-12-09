@@ -41,7 +41,9 @@ describe('payoutFromEvents', () => {
   });
 
   it('counts a miss as the end of the floating coin too', () => {
-    expect(payoutFromEvents([{ type: 'miss', shielded: false }]).resolved).toBe(true);
+    expect(payoutFromEvents([{ type: 'miss', shielded: false, dx: 0, width: 0 }]).resolved).toBe(
+      true,
+    );
   });
 
   it('pays the height bonus at the end of a run as another source', () => {

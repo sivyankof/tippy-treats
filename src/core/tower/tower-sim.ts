@@ -6,7 +6,7 @@ import type { Modifiers } from '../abilities/types';
 import { layerSpeed, resolveDrop, type DropInput } from './drop';
 import { growInField } from './field';
 import { Flight, newFlyingLayer } from './flight';
-import { applyContinue, applyMiss } from './miss';
+import { applyContinue, applyMiss, type MissFall } from './miss';
 import { Rng } from '../common/rng';
 import {
   collectFloatingCoin,
@@ -90,6 +90,8 @@ export class TowerSim {
   /** Width of the next layer to spawn. */
   private nextWidth: number = BALANCE.layer.firstWidth;
   private endReason: RunEndReason = 'miss';
+  /** The layer the run ended on (the last unshielded miss); null while none has. */
+  private fall: (MissFall & { layer: number }) | null = null;
   /** Layers placed before the run began (checkpoint or debug start); they earn nothing. */
   private readonly startHeight: number;
   private planState: PlanState;
@@ -399,7 +401,7 @@ export class TowerSim {
 
     if (outcome.quality === 'miss') {
       this.nextWidth = flying.width;
-      this.miss(events, 'miss');
+      this.miss(events, 'miss', flying.index, { dx: Math.abs(outcome.dx), width: flying.width });
       return;
     }
 
@@ -456,7 +458,14 @@ export class TowerSim {
 
     this.nextWidth = layer.width;
     if (layer.width < BALANCE.drop.missMargin) {
-      this.miss(events, 'sneeze', shieldedLanding, landingShieldLevel);
+      this.miss(
+        events,
+        'sneeze',
+        flying.index,
+        { dx: 0, width: layer.width },
+        shieldedLanding,
+        landingShieldLevel,
+      );
     } else {
       this.enter('pause');
     }
@@ -493,16 +502,22 @@ export class TowerSim {
   private miss(
     events: SimEvent[],
     reason: RunEndReason,
+    layer: number,
+    fall: MissFall,
     shielded = this.s.shield > 0,
     shieldLevel = this.s.shieldLevel,
   ): void {
-    if (!shielded) this.endReason = reason;
+    if (!shielded) {
+      this.endReason = reason;
+      this.fall = { layer, ...fall };
+    }
     const outcome = applyMiss(
       this.s,
       events,
       this.config.mode,
       this.nextWidth,
       shielded,
+      fall,
       shieldLevel,
     );
     this.nextWidth = outcome.nextWidth;
@@ -518,6 +533,7 @@ export class TowerSim {
 
   private buildResult(endReason: RunEndReason): RunResult {
     const s = this.s;
+    const fall = endReason !== 'quit' && this.fall ? this.fall : null;
     return {
       seed: this.config.seed,
       mode: this.config.mode,
@@ -531,6 +547,7 @@ export class TowerSim {
       zoneIndex: s.zoneIndex,
       durationMs: Math.round(this.elapsedMs),
       endReason,
+      ...(fall ? { fallLayer: fall.layer, fallDx: fall.dx, fallWidth: fall.width } : {}),
     };
   }
 }

@@ -164,6 +164,20 @@ describe('readRunDraft', () => {
     expect(readRunDraft(typeof raw === 'string' ? raw : JSON.stringify(raw))).toBeNull();
   });
 
+  it('reads a draft written before the fall parameters, and one that carries them', () => {
+    const old = JSON.parse(JSON.stringify(draft)) as { result: Record<string, unknown> };
+    for (const key of ['fallLayer', 'fallDx', 'fallWidth']) delete old.result[key];
+    const read = readRunDraft(JSON.stringify(old));
+    expect(read).not.toBeNull();
+    expect(read?.result.fallLayer).toBeUndefined();
+    const fell = { ...old, result: { ...old.result, fallLayer: 7, fallDx: 12, fallWidth: 90 } };
+    expect(readRunDraft(JSON.stringify(fell))?.result).toMatchObject({
+      fallLayer: 7,
+      fallDx: 12,
+      fallWidth: 90,
+    });
+  });
+
   it('belongs only to the same install, save and run count', () => {
     expect(draftMatches(draft, { ...save, installId: 'other' })).toBe(false);
     expect(draftMatches(draft, { ...save, createdAt: T0 + 1 })).toBe(false);

@@ -413,7 +413,7 @@ export interface TowerState {
 export type SimEvent =
   | { type: 'spawn'; layer: FlyingLayer }
   | { type: 'land'; quality: 'perfect' | 'normal'; dx: number; cutWidth: number; savedWidth: number; cutSide: 'left' | 'right' | null; newWidth: number }
-  | { type: 'miss'; shielded: boolean }
+  | { type: 'miss'; shielded: boolean; dx: number; width: number } // dx: offset from the top layer, absolute; 0 for a sneeze
   | { type: 'combo'; value: number; widened: number }
   | { type: 'wobble_sneeze'; newWidth: number }
   | { type: 'coin_spawn'; x: number }
@@ -459,6 +459,10 @@ export interface RunResult {
   zoneIndex: number;
   durationMs: number;          // simulated time, the continue offer excluded
   endReason: 'miss' | 'sneeze' | 'quit'; // 'quit' is set by the scene, not by the simulation
+  // how the run fell, for `run_end` (09); absent for a quit and in drafts written before they existed
+  fallLayer?: number;          // number of the layer the run ended on
+  fallDx?: number;             // |centre of the fallen layer - centre of the top layer|, wobble included; 0 for a sneeze
+  fallWidth?: number;          // width of the flying layer at the fall; after the sneeze for a sneeze
 }
 ```
 

@@ -2,6 +2,12 @@ import { BALANCE } from '../../data/tower/balance';
 import { runMissHooks } from '../abilities/run';
 import type { RunConfig, SimEvent, SimPhase, TowerState } from './sim-types';
 
+/** How a layer fell: its offset from the top layer's centre (absolute) and its width. */
+export interface MissFall {
+  dx: number;
+  width: number;
+}
+
 /** What the sim does after a miss. */
 export interface MissOutcome {
   /** Width of the next layer to spawn. */
@@ -13,7 +19,7 @@ export interface MissOutcome {
 /**
  * Applies a miss: breaks the combo, lets the brownie shield eat it, or decides between the
  * continue offer and the end of the run. Pushes the `miss` event; the caller enters the phase.
- * `shielded` is the shield of the landing the miss belongs to (a sneeze passes its own), and
+ * `fall` is how the layer fell (carried by the event). `shielded` is the shield of the landing the miss belongs to (a sneeze passes its own), and
  * `shieldLevel` the level of that shield (master effect "Change").
  */
 export function applyMiss(
@@ -22,6 +28,7 @@ export function applyMiss(
   mode: RunConfig['mode'],
   nextWidth: number,
   shielded: boolean,
+  fall: MissFall,
   shieldLevel = s.shieldLevel,
 ): MissOutcome {
   s.combo = 0;
@@ -32,11 +39,11 @@ export function applyMiss(
     // next layer is at least `shieldRestoreWidth` wide.
     s.shield = 0;
     s.shieldLevel = 0;
-    events.push({ type: 'miss', shielded: true });
+    events.push({ type: 'miss', shielded: true, dx: fall.dx, width: fall.width });
     runMissHooks(s, emit, shieldLevel);
     return { nextWidth: Math.max(nextWidth, BALANCE.team.shieldRestoreWidth), next: 'pause' };
   }
-  events.push({ type: 'miss', shielded: false });
+  events.push({ type: 'miss', shielded: false, dx: fall.dx, width: fall.width });
   runMissHooks(s, emit, null);
   const canContinue = mode === 'classic' && s.continuesUsed < BALANCE.continues.max;
   return { nextWidth, next: canContinue ? 'await_continue' : 'over' };

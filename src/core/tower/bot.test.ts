@@ -113,7 +113,7 @@ describe('TimingBot', () => {
   it('rolls exactly one error per spawn event and ignores other events', () => {
     const rng = new FixedRng(0);
     const bot = new TimingBot(10, rng);
-    const other: SimEvent = { type: 'miss', shielded: false };
+    const other: SimEvent = { type: 'miss', shielded: false, dx: 0, width: 0 };
     bot.observe([other, { type: 'combo', value: 1, widened: 0 }]);
     expect(rng.draws).toBe(0);
     const sim = new TowerSim(config());

@@ -1,5 +1,6 @@
 import { services } from '../../services';
 import type { EventParams } from '../../services/telemetry/types';
+import { runIndexOf } from '../../state/events/state-events';
 import type { RunSetup } from './run-setup';
 
 /** Parameters of `run_start`: the mode, the team ids (empty slots skipped), the run number and the start height. */
@@ -7,7 +8,7 @@ export function runStartParams(setup: RunSetup, runsBefore: number): EventParams
   return {
     mode: setup.mode,
     team: setup.team.flatMap((slot) => (slot ? [slot.id] : [])).join(','),
-    run_index: runsBefore + 1,
+    run_index: runIndexOf(runsBefore),
     start_height: setup.startHeight,
   };
 }

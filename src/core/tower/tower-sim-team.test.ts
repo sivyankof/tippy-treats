@@ -372,7 +372,7 @@ describe('brownie shield', () => {
     sim.drop();
     let events: SimEvent[] = [];
     while (sim.state.phase !== 'pause') events = events.concat(sim.update(STEP));
-    expect(only(events, 'miss')).toEqual({ type: 'miss', shielded: true });
+    expect(only(events, 'miss')).toMatchObject({ type: 'miss', shielded: true });
     expect(pick(events, 'run_over')).toHaveLength(0);
     expect(sim.state).toMatchObject({ shield: 0, combo: 0, height });
 
@@ -401,7 +401,7 @@ describe('brownie shield', () => {
     const sim = shielded();
     missNext(sim);
     const events = missNext(sim);
-    expect(only(events, 'miss')).toEqual({ type: 'miss', shielded: false });
+    expect(only(events, 'miss')).toMatchObject({ type: 'miss', shielded: false });
     expect(sim.state.phase).toBe('await_continue');
   });
 
@@ -437,7 +437,7 @@ describe('brownie shield', () => {
     mutable(sim).shield = 3;
     const events = sneezeDrop(sim);
     expect(only(events, 'wobble_sneeze').newWidth).toBeLessThan(BALANCE.drop.missMargin);
-    expect(only(events, 'miss')).toEqual({ type: 'miss', shielded: true });
+    expect(only(events, 'miss')).toMatchObject({ type: 'miss', shielded: true });
     expect(pick(events, 'run_over')).toHaveLength(0);
     expect(sim.state).toMatchObject({ phase: 'pause', shield: 0, combo: 0, height: 1 });
     expect(sim.state.layers).toHaveLength(1);
@@ -486,7 +486,7 @@ describe('brownie shield', () => {
     const sim = shieldedAfter(4);
     expect(sim.state.shield).toBe(1);
     const events = sneezeDrop(sim);
-    expect(only(events, 'miss')).toEqual({ type: 'miss', shielded: true });
+    expect(only(events, 'miss')).toMatchObject({ type: 'miss', shielded: true });
     expect(sim.state.phase).toBe('pause');
     expect(only(untilFlying(sim), 'spawn').layer.width).toBe(250);
   });
@@ -500,7 +500,7 @@ describe('brownie shield', () => {
     const sim = crew('brownie', null, null);
     const events = sneezeDrop(sim);
     expect(pick(events, 'ability')).toHaveLength(1);
-    expect(only(events, 'miss')).toEqual({ type: 'miss', shielded: false });
+    expect(only(events, 'miss')).toMatchObject({ type: 'miss', shielded: false });
     expect(sim.state.phase).toBe('await_continue');
   });
 

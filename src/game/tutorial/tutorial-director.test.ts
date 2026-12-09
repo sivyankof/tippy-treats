@@ -54,7 +54,7 @@ describe('TutorialDirector: tap hint', () => {
     a.dir.observe([land('normal')], state([plain()]));
     expect(a.dir.tapHintVisible).toBe(false);
     const b = director();
-    b.dir.observe([{ type: 'miss', shielded: false }], state([]));
+    b.dir.observe([{ type: 'miss', shielded: false, dx: 0, width: 0 }], state([]));
     expect(b.dir.tapHintVisible).toBe(false);
   });
 });

@@ -51,7 +51,7 @@ describe('MissDriver', () => {
     expect(driver.shouldDrop(simWith(wall + 40, wide))).toBe(false);
     expect(driver.shouldDrop(simWith(wall + 5, wide))).toBe(true);
     expect(driver.fired).toBe(false);
-    driver.observe([{ type: 'miss', shielded: false }]);
+    driver.observe([{ type: 'miss', shielded: false, dx: 0, width: 0 }]);
     expect(driver.fired).toBe(true);
     expect(driver.shouldDrop(simWith(far, width))).toBe(false);
   });
@@ -59,13 +59,13 @@ describe('MissDriver', () => {
   it('does not count a miss the shield saved', () => {
     const driver = new MissDriver();
     driver.arm();
-    driver.observe([{ type: 'miss', shielded: true }]);
+    driver.observe([{ type: 'miss', shielded: true, dx: 0, width: 0 }]);
     expect(driver.fired).toBe(false);
   });
 
   it('does not count a miss before it is armed', () => {
     const driver = new MissDriver();
-    driver.observe([{ type: 'miss', shielded: false }]);
+    driver.observe([{ type: 'miss', shielded: false, dx: 0, width: 0 }]);
     expect(driver.fired).toBe(false);
   });
 });

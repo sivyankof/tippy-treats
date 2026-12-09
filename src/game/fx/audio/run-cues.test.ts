@@ -16,7 +16,7 @@ const land = (over: Partial<Extract<SimEvent, { type: 'land' }>> = {}): SimEvent
   ...over,
 });
 const sneeze: SimEvent = { type: 'wobble_sneeze', newWidth: 50 };
-const miss: SimEvent = { type: 'miss', shielded: false };
+const miss: SimEvent = { type: 'miss', shielded: false, dx: 0, width: 0 };
 const memo = { width: 200 };
 
 describe('cuesForEvents', () => {
@@ -83,7 +83,7 @@ describe('cuesForEvents', () => {
   });
 
   it('treats a shielded miss as a bubble pop without the miss jingle or the error haptic', () => {
-    const shielded: SimEvent = { type: 'miss', shielded: true };
+    const shielded: SimEvent = { type: 'miss', shielded: true, dx: 0, width: 0 };
     expect(cuesForEvents([shielded], { combo: 0 }, memo)).toEqual({
       sounds: [{ kind: 'shieldPop' }],
       haptics: ['medium'],

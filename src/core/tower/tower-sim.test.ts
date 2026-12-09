@@ -264,18 +264,52 @@ describe('TowerSim: sneeze', () => {
     const events = dropAt(sim, 22);
     expect(only(events, 'land').quality).toBe('normal');
     expect(only(events, 'wobble_sneeze').newWidth).toBeLessThan(BALANCE.drop.missMargin);
-    expect(only(events, 'miss')).toEqual({ type: 'miss', shielded: false });
+    expect(only(events, 'miss')).toMatchObject({ type: 'miss', shielded: false });
     const result = only(events, 'run_over').result;
     expect(result).toMatchObject({ height: 1, endReason: 'sneeze' });
+    // A sneeze falls dead centre: no offset, the width left after the sneeze.
+    const miss = only(events, 'miss');
+    expect(miss).toMatchObject({ dx: 0, width: only(events, 'wobble_sneeze').newWidth });
+    expect(result).toMatchObject({ fallLayer: 1, fallDx: 0, fallWidth: miss.width });
     expect(events.map((e) => e.type)).toEqual(['land', 'wobble_sneeze', 'miss', 'run_over']);
   });
 });
 
 describe('TowerSim: miss and continue', () => {
+  it('tells how far and how wide the missed layer was, wobble included', () => {
+    const missWith = (wobble: number) => {
+      const sim = new TowerSim(config());
+      dropNow(sim);
+      untilFlying(sim);
+      const state = mutable(sim);
+      state.wobble = wobble;
+      const flying = state.flying;
+      if (!flying) throw new Error('no flying layer');
+      flying.x = sim.topLayerX() + 700;
+      return { miss: only(dropNow(sim), 'miss'), width: flying.width };
+    };
+    const still = missWith(0);
+    expect(still.miss.shielded).toBe(false);
+    expect(still.miss.width).toBe(still.width);
+    expect(still.miss.dx).toBeCloseTo(700, 5);
+    // The swaying top moves the target, and dx follows it.
+    expect(missWith(40).miss.dx).not.toBeCloseTo(700, 1);
+  });
+
+  it('keeps the fall of the last miss in the result, none for a quit', () => {
+    const sim = new TowerSim(config());
+    const miss = only(missOnSecondLayer(sim), 'miss');
+    const over = only(sim.decline(), 'run_over').result;
+    expect(over).toMatchObject({ fallLayer: 2, fallDx: miss.dx, fallWidth: miss.width });
+    const quitting = new TowerSim(config());
+    untilFlying(quitting);
+    expect(quitting.quitResult()?.fallLayer).toBeUndefined();
+  });
+
   it('offers to continue after a miss in classic mode', () => {
     const sim = new TowerSim(config());
     const events = missOnSecondLayer(sim);
-    expect(only(events, 'miss')).toEqual({ type: 'miss', shielded: false });
+    expect(only(events, 'miss')).toMatchObject({ type: 'miss', shielded: false });
     expect(pick(events, 'run_over')).toHaveLength(0);
     expect(sim.state).toMatchObject({ phase: 'await_continue', height: 1, flying: null });
   });
@@ -337,6 +371,9 @@ describe('TowerSim: miss and continue', () => {
 
     const result = only(sim.decline(), 'run_over').result;
     expect(result).toEqual<RunResult>({
+      fallLayer: result.fallLayer,
+      fallDx: result.fallDx,
+      fallWidth: result.fallWidth,
       seed: 777,
       mode: 'classic',
       height: sim.state.height,
