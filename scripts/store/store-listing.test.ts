@@ -29,7 +29,7 @@ interface Field {
   text: string;
 }
 
-const HEADING = /^### (ios|play) ([a-z]{2}(?:-[A-Z]{2})?) · (.+) \((\d+)\)$/;
+const HEADING = /^### (ios|play) ([a-z]{2}(?:-(?:[A-Z]{2}|\d{3}))?) · (.+) \((\d+)\)$/;
 
 function parseListing(md: string): Field[] {
   const fields: Field[] = [];
@@ -84,7 +84,7 @@ function keywordProblems(keywords: string, occupied: readonly string[]): string[
 /** Words Apple asks not to put in the keywords (developer.apple.com/app-store/search/). */
 const GENERIC = new Set(['app', 'apps', 'game', 'games', 'игра', 'игры', 'приложение']);
 
-const FREE = /(?<!\p{L})(free|бесплатн)/iu;
+const FREE = /(?<!\p{L})(free|бесплатн|gratis|grátis|gratuit|kostenlos|umsonst)/iu;
 const PRICE = /[$€₽]|\d+[.,]\d\d/u;
 const RANKING = /#1|(?<!\p{L})((best|top|editor)(?!\p{L})|лучш|номер один)/iu;
 const EMOJI = /\p{Extended_Pictographic}/u;
@@ -140,11 +140,14 @@ const get = (store: string, locale: string, field: string): Field | undefined =>
 const iosLocales = [...new Set(listing.filter((f) => f.store === 'ios').map((f) => f.locale))];
 const playLocales = [...new Set(listing.filter((f) => f.store === 'play').map((f) => f.locale))];
 const VARIANTS = ['A', 'B', 'C'] as const;
+/** Google Play: the game languages, then the page translations (the game itself is en and ru). */
+const PLAY_LOCALES = ['en-US', 'ru-RU', 'es-419', 'es-ES', 'pt-BR', 'de-DE', 'fr-FR'] as const;
+const PLAY_TRANSLATED: readonly string[] = PLAY_LOCALES.slice(2);
 
 describe('the perimeter of docs/store-listing.md', () => {
   it('has the App Store languages of the page and the Google Play languages', () => {
     for (const locale of ['en-US', 'ru']) expect(iosLocales).toContain(locale);
-    expect(playLocales.sort()).toEqual(['en-US', 'ru-RU']);
+    expect(playLocales.sort()).toEqual([...PLAY_LOCALES].sort());
   });
 
   it.each(['en-US', 'ru'])(
@@ -163,7 +166,7 @@ describe('the perimeter of docs/store-listing.md', () => {
     },
   );
 
-  it.each(['en-US', 'ru-RU'])('play %s: name, short and full description', (locale) => {
+  it.each(PLAY_LOCALES)('play %s: name, short and full description', (locale) => {
     expect(get('play', locale, 'название')?.limit).toBe(30);
     expect(get('play', locale, 'краткое описание')?.limit).toBe(80);
     expect(get('play', locale, 'полное описание')?.limit).toBe(4000);
@@ -238,9 +241,9 @@ describe('the numbers the texts promise come from the game', () => {
     [
       'creatures',
       CREATURE_IDS.length,
-      /(\d+)\s+(?:cute\s+|dessert\s+|милых\s+)*(?:creature|существ)/giu,
+      /(\d+)\s+(?:[\p{L}-]+\s+){0,2}(?:creature|существ|criatura|kreatur|créature)/giu,
     ],
-    ['zones', ZONES.length, /(\d+)\s+(?:zone|зон)/giu],
+    ['zones', ZONES.length, /(\d+)\s+(?:zone|зон|zona)/giu],
   ];
   it.each(listing.map((f) => [`${f.store} ${f.locale} · ${f.field}`, f] as const))(
     '%s',
@@ -251,4 +254,21 @@ describe('the numbers the texts promise come from the game', () => {
       }
     },
   );
+});
+
+describe('Google Play translations', () => {
+  it.each(PLAY_TRANSLATED)(
+    'play %s: the full description opens with the line on the game languages',
+    (locale) => {
+      const first = get('play', locale, 'полное описание')?.text.split('\n')[0] ?? '';
+      expect(first).toMatch(/inglés|inglês|Englisch|anglais/u);
+      expect(first).toMatch(/ruso|russo|Russisch|russe/u);
+    },
+  );
+
+  it.each(PLAY_TRANSLATED)('play %s: the creatures keep their English names', (locale) => {
+    const text = get('play', locale, 'полное описание')?.text ?? '';
+    for (const name of ['Honey', 'Jelly', 'Caramel', 'Frosty', 'Brownie'])
+      expect(text).toContain(name);
+  });
 });

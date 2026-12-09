@@ -195,3 +195,237 @@ Tippy Treats — милая казуальная игра на одно каса
 - Спокойная lofi-музыка и мягкие цвета.
 
 Tippy Treats бесплатна. Реклама за награду — только по твоему желанию; между некоторыми забегами может появиться короткая реклама, но не в первых забегах, и одна покупка убирает её навсегда. Необязательные покупки: ягоды и стартовый набор, их можно отключить в настройках устройства.
+
+### Переводы карточки Google Play
+
+Карточка переведена на испанский (Латинская Америка и Испания), португальский (Бразилия), немецкий и французский; сама игра на английском и русском, поэтому полное описание в этих языках начинается со строки об этом. Скриншоты и обложка в этих языках английские: Play показывает картинки языка по умолчанию. Ключевые фразы подобраны под язык, а не переведены дословно (es-419 «torre de pastel», «fila», «sin internet»; es-ES «tarta», «cola», «móvil»; pt-BR «torre de bolo», «jogo de empilhar»; de-DE «Torten stapeln», «Stapelspiel», «Tortenturm»; fr-FR «tour de gâteaux», «jeu d'empilement»). Имена существ — как в английской версии игры; у журнала пекаря, карты подъёма и башни дня в скобках английское название, которое игрок увидит в игре.
+
+### play es-419 · название (30)
+Tippy Treats: Torre de pastel
+
+### play es-419 · краткое описание (80)
+Apila postres vivos con un toque en una torre de pastel. Junta 12 criaturas
+
+### play es-419 · полное описание (4000)
+Idioma del juego: inglés y ruso (todavía no está traducido al español).
+
+Tippy Treats es un juego casual y tierno de apilar con un solo toque: arma una torre de pastel tambaleante con postres vivos. Una capa de pastel se desliza por la pantalla: toca para soltarla. Si cae derecha, la torre crece alta. Si fallas el centro, el borde que sobra se corta, la siguiente capa sale más angosta y la torre empieza a tambalearse. ¿Qué tan alto puedes apilar?
+
+UN TOQUE, HABILIDAD DE VERDAD
+Varias caídas perfectas seguidas forman un combo, vuelven a ensanchar la capa y calman el bamboleo. Las caídas descuidadas hacen más difícil cada tiro siguiente. Una partida dura uno o dos minutos, así que siempre dan ganas de jugar otra.
+
+12 CRIATURAS POSTRE TIERNAS CON PODERES
+Pastel de miel, gelatina, una dona con chispas, un macaron, una tarta de limón, un fantasma de merengue y más. Cada sexta capa una criatura se une a la torre y usa su poder: Honey perdona una caída un poco torcida, Jelly calma el bamboleo, Caramel duplica tus monedas, Frosty hace más lentas las capas, Brownie te da un escudo contra un fallo.
+
+ARMA TU EQUIPO Y SUBE DE NIVEL
+Elige tres criaturas para cada partida y encuentra el trío que va con tu estilo: cuidadoso o ambicioso. Súbelas de nivel para que sus poderes sean más fuertes. Al llegar a la maestría, cada criatura estrena un look nuevo.
+
+CADA CAPA ESTÁ VIVA
+Los postres parpadean, bostezan, entran en pánico cuando la torre se inclina y celebran cuando logras una caída perfecta. Se aplastan cuando cae la siguiente capa y cabecean de sueño por la noche.
+
+LLUVIA, NIEVE Y TORMENTA
+El clima cambia de una partida a otra. La lluvia escurre por la ventana, la nieve se acumula en las repisas, pasan hojas volando y un relámpago hace saltar toda la torre.
+
+DE LA COCINA AL ESPACIO
+Cada 20 capas la torre sube a una nueva zona con su propia regla: Cocina, Vitrina, Azotea, Nubes, Estrellas y Espacio.
+
+UNA TORRE NUEVA CADA DÍA
+La Torre del día (Daily Tower) es la misma para todos los jugadores del mundo: una sola distribución, un equipo para el día, tres intentos y premios por tu mejor altura.
+
+SIEMPRE HAY ALGO QUE HACER
+Cada partida cuenta: monedas, experiencia, misiones, una racha diaria y una colección de criaturas tiernas por completar.
+
+NOVEDADES DE LA VERSIÓN 1.1
+¡Un motivo para volver! El Diario del pastelero (Baker's Journal) lleva la cuenta de las capas que horneaste, las torres que tiraste y las moscas que aplastaste. El Mapa de la subida (Climb Map) muestra todas las zonas y tu récord en una sola cinta. Y una línea en la partida marca tu resultado anterior, para que veas cuánto te falta apilar para superarte.
+
+JUSTO Y TRANQUILO
+- Sin registro y sin cuenta.
+- Juega sin conexión, sin internet: un juego casual para el camino, la fila o una noche tranquila.
+- Sin energía, sin vidas, sin cajas de botín. La victoria no se compra.
+- Música lofi relajante y colores suaves.
+
+Tippy Treats es gratis. Los anuncios con recompensa son siempre opcionales; entre algunas partidas puede aparecer un anuncio corto, pero no en tus primeras partidas, y una sola compra los quita para siempre. Compras opcionales dentro de la app: bayas y un paquete de inicio. Puedes desactivarlas en la configuración de tu dispositivo.
+
+### play es-ES · название (30)
+Tippy Treats: Torre de tartas
+
+### play es-ES · краткое описание (80)
+Toca y apila postres vivos en una torre de tartas. Colecciona 12 criaturas monas
+
+### play es-ES · полное описание (4000)
+Idioma del juego: inglés y ruso (aún no está traducido al español).
+
+Tippy Treats es un juego casual y monísimo de apilar con un solo toque: construye una torre de tartas que se tambalea, hecha de postres vivos. Una capa de tarta se desliza por la pantalla: toca para soltarla. Si cae recta, la torre crece. Si fallas el centro, el borde que sobra se corta, la siguiente capa sale más estrecha y la torre empieza a tambalearse. ¿Hasta dónde puedes apilar?
+
+UN TOQUE, HABILIDAD DE VERDAD
+Varias caídas perfectas seguidas forman un combo, vuelven a ensanchar la capa y calman el bamboleo. Las caídas descuidadas complican cada tiro siguiente. Una partida dura uno o dos minutos, así que siempre apetece echar otra.
+
+12 CRIATURAS POSTRE MONÍSIMAS CON PODERES
+Bizcocho de miel, gelatina, un dónut con virutas, un macaron, una tarta de limón, un fantasma de merengue y muchos más. Cada sexta capa una criatura se une a la torre y usa su poder: Honey perdona una caída algo torcida, Jelly calma el bamboleo, Caramel duplica tus monedas, Frosty frena las capas, Brownie te da un escudo contra un fallo.
+
+MONTA TU EQUIPO Y SUBE DE NIVEL
+Elige tres criaturas para cada partida y encuentra el trío que encaja con tu estilo: prudente o ambicioso. Súbelas de nivel para que sus poderes sean más fuertes. Al llegar a la maestría, cada criatura estrena un aspecto nuevo.
+
+CADA CAPA ESTÁ VIVA
+Los postres parpadean, bostezan, entran en pánico cuando la torre se inclina y lo celebran cuando clavas una caída perfecta. Se aplastan cuando cae la siguiente capa y dan cabezadas a altas horas de la noche.
+
+LLUVIA, NIEVE Y TORMENTA
+El tiempo cambia de una partida a otra. La lluvia resbala por la ventana, la nieve se posa en las repisas, pasan hojas volando y un relámpago hace saltar toda la torre.
+
+DE LA COCINA AL ESPACIO
+Cada 20 capas la torre sube a una nueva zona con su propia regla: Cocina, Escaparate, Azotea, Nubes, Estrellas y Espacio.
+
+UNA TORRE NUEVA CADA DÍA
+La Torre del día (Daily Tower) es la misma para todos los jugadores del mundo: una sola distribución, un equipo para el día, tres intentos y premios por tu mejor altura.
+
+SIEMPRE HAY ALGO QUE HACER
+Cada partida cuenta: monedas, experiencia, misiones, una racha diaria y una colección de criaturas monísimas por completar.
+
+NOVEDADES DE LA VERSIÓN 1.1
+¡Un motivo para volver! El Diario del pastelero (Baker's Journal) lleva la cuenta de las capas que has horneado, las torres que has tirado y las moscas que has aplastado. El Mapa de la subida (Climb Map) muestra todas las zonas y tu récord en una sola cinta. Y una línea en la partida marca tu resultado anterior, para que veas cuánto te falta apilar para superarte.
+
+JUSTO Y TRANQUILO
+- Sin registro y sin cuenta.
+- Juega sin conexión, sin internet: un juego casual para el móvil en el transporte, la cola o una tarde tranquila.
+- Sin energía, sin vidas, sin cajas de botín. La victoria no se compra.
+- Música lofi relajante y colores suaves.
+
+Tippy Treats es gratis. Los anuncios con recompensa son siempre opcionales; entre algunas partidas puede aparecer un anuncio corto, pero no en tus primeras partidas, y una sola compra los elimina para siempre. Compras opcionales en la aplicación: bayas y un pack de inicio. Puedes desactivarlas en los ajustes de tu dispositivo.
+
+### play pt-BR · название (30)
+Tippy Treats: Torre de bolo
+
+### play pt-BR · краткое описание (80)
+Toque e empilhe doces vivos numa torre de bolo. Colecione 12 criaturas fofas
+
+### play pt-BR · полное описание (4000)
+Idioma do jogo: inglês e russo (ainda não tem tradução para o português).
+
+Tippy Treats é um jogo casual e fofo de empilhar com um toque só: monte uma torre de bolo bamba feita de doces vivos. Uma camada de bolo desliza pela tela: toque para soltá-la. Caiu certinho, a torre cresce reta. Errou o centro, a sobra é cortada, a próxima camada fica mais estreita e a torre começa a balançar. Até onde você consegue empilhar?
+
+UM TOQUE, HABILIDADE DE VERDADE
+Quedas perfeitas seguidas formam um combo, alargam a camada de novo e acalmam o balanço. Quedas descuidadas deixam cada jogada seguinte mais difícil. Uma partida dura um ou dois minutos, então é fácil jogar só mais uma.
+
+12 CRIATURAS DE SOBREMESA FOFAS COM PODERES
+Bolo de mel, gelatina, uma rosquinha com granulado, um macaron, uma torta de limão, um fantasma de merengue e muito mais. A cada sexta camada uma criatura entra na torre e usa seu poder: Honey perdoa uma queda um pouco torta, Jelly acalma o balanço, Caramel dobra suas moedas, Frosty deixa as camadas mais lentas, Brownie dá um escudo contra um erro.
+
+MONTE SEU TIME E SUBA DE NÍVEL
+Escolha três criaturas para cada partida e encontre o trio que combina com o seu estilo: cuidadoso ou ousado. Suba o nível delas para deixar os poderes mais fortes. Na maestria, cada criatura ganha um visual novo.
+
+CADA CAMADA ESTÁ VIVA
+Os doces piscam, bocejam, entram em pânico quando a torre inclina e comemoram quando você acerta uma queda perfeita. Eles se achatam quando a próxima camada cai e cochilam tarde da noite.
+
+CHUVA, NEVE E TROVOADA
+O tempo muda de uma partida para outra. A chuva escorre pela janela, a neve se acumula nos parapeitos, folhas passam voando e um relâmpago faz a torre inteira dar um pulo.
+
+DA COZINHA AO ESPAÇO
+A cada 20 camadas a torre sobe para uma nova zona com sua própria regra: Cozinha, Vitrine, Telhado, Nuvens, Estrelas e Espaço.
+
+UMA TORRE NOVA TODO DIA
+A Torre do Dia (Daily Tower) é a mesma para todos os jogadores do mundo: uma só montagem, um time para o dia, três tentativas e prêmios pela sua melhor altura.
+
+SEMPRE TEM O QUE FAZER
+Toda partida conta: moedas, experiência, missões, uma sequência diária e uma coleção de criaturas fofas para completar.
+
+NOVIDADES DA VERSÃO 1.1
+Um motivo para voltar! O Diário do Confeiteiro (Baker's Journal) conta as camadas que você assou, as torres que derrubou e as moscas que esmagou. O Mapa da Subida (Climb Map) mostra todas as zonas e o seu recorde numa só faixa. E uma linha na partida marca o seu resultado anterior, para você ver quanto falta empilhar para superar a si mesmo.
+
+JUSTO E TRANQUILO
+- Sem cadastro e sem conta.
+- Jogue offline, sem internet: um jogo casual para a viagem, a fila ou uma noite tranquila.
+- Sem energia, sem vidas, sem caixas de recompensa. Não dá para comprar a vitória.
+- Música lofi calma e cores suaves.
+
+Tippy Treats é grátis. Anúncios com recompensa são sempre opcionais; um anúncio curto pode aparecer entre algumas partidas, mas não nas primeiras, e uma única compra remove esses anúncios para sempre. Compras opcionais no app: frutinhas e um pacote inicial. Você pode desativá-las nas configurações do aparelho.
+
+### play de-DE · название (30)
+Tippy Treats: Torten stapeln
+
+### play de-DE · краткое описание (80)
+Tippe und staple lebende Desserts zum wackligen Tortenturm. Sammle 12 Kreaturen
+
+### play de-DE · полное описание (4000)
+Spielsprache: Englisch und Russisch (eine deutsche Übersetzung gibt es noch nicht).
+
+Tippy Treats ist ein süßes Casual-Stapelspiel mit nur einem Tipp: Baue einen wackligen Tortenturm aus lebendigen Desserts. Eine Tortenschicht gleitet über den Bildschirm: Tippe, um sie fallen zu lassen. Triffst du genau, wächst der Turm gerade in die Höhe. Verfehlst du die Mitte, wird der Überstand abgeschnitten, die nächste Schicht wird schmaler und der Turm fängt an zu wackeln. Wie hoch kannst du stapeln?
+
+EIN TIPP, ECHTES KÖNNEN
+Perfekte Landungen in Folge bauen eine Combo auf, machen die Schicht wieder breiter und beruhigen das Wackeln. Schlampige Landungen machen jeden nächsten Wurf schwerer. Eine Runde dauert ein, zwei Minuten, da spielt man gern noch eine.
+
+12 SÜSSE DESSERT-KREATUREN MIT FÄHIGKEITEN
+Honigkuchen, Wackelpudding, ein Donut mit Streuseln, ein Macaron, eine Zitronentarte, ein Baiser-Gespenst und viele mehr. Auf jeder sechsten Schicht kommt eine Kreatur in den Turm und setzt ihre Fähigkeit ein: Honey verzeiht eine leicht schiefe Landung, Jelly beruhigt das Wackeln, Caramel verdoppelt deine Münzen, Frosty bremst die Schichten, Brownie gibt dir einen Schild gegen einen Fehlwurf.
+
+STELL DEIN TEAM ZUSAMMEN UND LEVEL ES AUF
+Nimm drei Kreaturen mit in eine Runde und finde das Trio, das zu deinem Stil passt: vorsichtig oder gierig. Level sie auf, damit ihre Fähigkeiten stärker werden. Auf Meisterstufe bekommt jede Kreatur einen neuen Look.
+
+JEDE SCHICHT LEBT
+Die Desserts blinzeln, gähnen, geraten in Panik, wenn der Turm sich neigt, und jubeln über eine perfekte Landung. Sie werden platt gedrückt, wenn die nächste Schicht aufsetzt, und nicken spät in der Nacht ein.
+
+REGEN, SCHNEE UND GEWITTER
+Das Wetter wechselt von Runde zu Runde. Regen läuft am Fenster herunter, Schnee bleibt auf den Simsen liegen, Blätter wehen vorbei, und ein Blitz lässt den ganzen Turm zusammenzucken.
+
+VON DER KÜCHE BIS INS WELTALL
+Alle 20 Schichten steigt der Turm in eine neue Zone mit eigener Regel: Küche, Schaufenster, Dach, Wolken, Sterne und Weltall.
+
+JEDEN TAG EIN NEUER TAGESTURM
+Der Tagesturm (Daily Tower) ist für alle Spieler der Welt gleich: ein Aufbau, ein Team für den Tag, drei Versuche und Belohnungen für deine beste Höhe.
+
+IMMER ETWAS ZU TUN
+Jede Runde zählt: Münzen, Erfahrung, Aufgaben, eine Tagesserie und eine Sammlung süßer Kreaturen, die vollständig werden will.
+
+NEU IN VERSION 1.1
+Ein Grund zurückzukommen! Das Bäcker-Tagebuch (Baker's Journal) zählt die gebackenen Schichten, die umgeworfenen Türme und die erwischten Fliegen. Die Aufstiegskarte (Climb Map) zeigt alle Zonen und deinen Rekord auf einem Band. Und eine Linie in der Runde markiert dein letztes Ergebnis, damit du siehst, wie weit du noch stapeln musst, um dich selbst zu schlagen.
+
+FAIR UND ENTSPANNT
+- Keine Anmeldung, kein Konto.
+- Offline spielbar, ohne Internet: ein Casual-Game für unterwegs, die Warteschlange oder einen ruhigen Abend.
+- Keine Energie, keine Leben, keine Lootboxen. Einen Sieg kann man nicht kaufen.
+- Entspannte Lofi-Musik und sanfte Farben.
+
+Tippy Treats ist kostenlos spielbar. Werbung gegen Belohnung schaust du immer freiwillig; zwischen manchen Runden kann kurze Werbung erscheinen, aber nicht in deinen ersten Runden, und ein einziger Kauf entfernt sie für immer. Optionale In-App-Käufe: Beeren und ein Starterpaket. Sie lassen sich in den Geräteeinstellungen deaktivieren.
+
+### play fr-FR · название (30)
+Tippy Treats: Tour de gâteaux
+
+### play fr-FR · краткое описание (80)
+Empile des desserts vivants en tour de gâteaux et collectionne 12 créatures
+
+### play fr-FR · полное описание (4000)
+Langue du jeu : anglais et russe (pas encore de version française).
+
+Tippy Treats est un jeu d'empilement casual et mignon à une seule touche : bâtis une tour de gâteaux bancale faite de desserts vivants. Une couche de gâteau glisse sur l'écran : touche pour la lâcher. Bien centrée, la tour grandit bien droite. À côté, le bord qui dépasse est coupé, la couche suivante rétrécit et la tour se met à vaciller. Jusqu'où pourras-tu empiler ?
+
+UNE TOUCHE, DU VRAI SAVOIR-FAIRE
+Les chutes parfaites à la suite forment un combo, élargissent à nouveau la couche et calment le vacillement. Les chutes bâclées rendent chaque lancer suivant plus difficile. Une partie dure une minute ou deux : facile d'en refaire une.
+
+12 CRÉATURES-DESSERTS MIGNONNES AVEC DES POUVOIRS
+Gâteau au miel, gelée, un donut aux vermicelles, un macaron, une tarte au citron, un fantôme en meringue et bien d'autres. Toutes les six couches, une créature rejoint la tour et utilise son pouvoir : Honey pardonne une chute un peu décalée, Jelly calme le vacillement, Caramel double tes pièces, Frosty ralentit les couches, Brownie offre un bouclier contre un raté.
+
+FORME TON ÉQUIPE ET FAIS-LA PROGRESSER
+Choisis trois créatures pour une partie et trouve le trio qui colle à ton style : prudent ou gourmand. Fais-les monter de niveau pour renforcer leurs pouvoirs. Au rang de maître, chaque créature change de look.
+
+CHAQUE COUCHE EST VIVANTE
+Les desserts clignent des yeux, bâillent, paniquent quand la tour penche et applaudissent une chute parfaite. Ils s'écrasent quand la couche suivante atterrit et piquent du nez tard le soir.
+
+PLUIE, NEIGE ET ORAGE
+La météo change d'une partie à l'autre. La pluie ruisselle sur la vitre, la neige se dépose sur les rebords, des feuilles passent en tourbillonnant et un éclair fait sursauter toute la tour.
+
+DE LA CUISINE À L'ESPACE
+Toutes les 20 couches, la tour monte dans une nouvelle zone avec sa propre règle : Cuisine, Vitrine, Toit, Nuages, Étoiles et Espace.
+
+UNE NOUVELLE TOUR CHAQUE JOUR
+La Tour du jour (Daily Tower) est la même pour tous les joueurs du monde : une seule disposition, une équipe pour la journée, trois essais et des récompenses pour ta meilleure hauteur.
+
+TOUJOURS QUELQUE CHOSE À FAIRE
+Chaque partie compte : pièces, expérience, missions, une série de jours et une collection de créatures mignonnes à compléter.
+
+NOUVEAUTÉS DE LA VERSION 1.1
+Une raison de revenir ! Le Journal du pâtissier (Baker's Journal) compte les couches cuites, les tours tombées et les mouches écrasées. La Carte de l'ascension (Climb Map) montre toutes les zones et ton record sur un seul ruban. Et une ligne dans la partie marque ton résultat précédent, pour voir combien il te reste à empiler pour te battre toi-même.
+
+JUSTE ET APAISANT
+- Sans inscription ni compte.
+- Jouable hors ligne, sans internet : un jeu casual pour le trajet, la file d'attente ou une soirée tranquille.
+- Pas d'énergie, pas de vies, pas de loot boxes. Impossible d'acheter la victoire.
+- Musique lofi douce et couleurs pastel.
+
+Tippy Treats est gratuit. Les pubs avec récompense restent toujours ton choix ; une courte pub peut apparaître entre certaines parties, mais pas lors de tes premières parties, et un seul achat les supprime pour de bon. Achats intégrés facultatifs : baies et un pack de départ. Ils peuvent être désactivés dans les réglages de ton appareil.
