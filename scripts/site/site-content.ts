@@ -13,16 +13,26 @@ export type SiteLang = (typeof SITE_LANGS)[number];
 
 /** App Store id of the game (the store page and the Smart App Banner). */
 export const APP_STORE_ID = '6835430596';
-/** Google Play package; the Play button stays off until the game is out there. */
+/**
+ * App Store provider token (`pt` of a campaign link, App Store Connect → App Analytics →
+ * Campaigns). With it, `ct` of every App Store link of the site counts in App Analytics; empty,
+ * the links carry `ct` and `mt` only.
+ */
+export const APP_STORE_PROVIDER = '';
+/** Google Play package (`appId` of capacitor.config.json). */
 export const PLAY_PACKAGE = 'app.tippytreats.game';
-export const PLAY_LIVE = false;
+/**
+ * GoatCounter site code (`<code>.goatcounter.com`): page views and clicks on the store buttons.
+ * Empty, the pages load no counter (the buttons still carry their event names).
+ */
+export const GOATCOUNTER_CODE = '';
 /** Store names now in App Store Connect (structured data); change them with the chosen variant of docs/store-listing.md. */
 export const STORE_NAMES = {
   en: 'Tippy Treats: Stack Tower',
   ru: 'Tippy Treats: башня десертов',
 } as const;
 /** Date of the texts: goes into the sitemap; change it when the texts of the pages change. */
-export const UPDATED = '2026-12-06';
+export const UPDATED = '2026-12-09';
 
 /** App Store screenshots (`npm run store:shots`) the pages show, in this order. */
 export const SITE_SHOTS = [
@@ -91,8 +101,9 @@ export interface LangText {
   brand: string;
   nav: { home: string; howTo: string; creatures: string; zones: string; faq: string };
   appStore: { small: string; big: string; aria: string };
-  play: { soon: string; big: string };
-  footer: { privacy: string; terms: string; support: string; made: string };
+  /** The Google Play badge: its words, the alt text of the official picture. */
+  play: { badge: string };
+  footer: { privacy: string; terms: string; support: string; made: string; marks: string };
   langName: string;
   /** Accessible names of the living tower of the home page and of its run recording. */
   towerAlt: string;
@@ -179,12 +190,13 @@ export const TEXT: Record<SiteLang, LangText> = {
       big: 'Download on the App Store',
       aria: 'Tippy Treats in the App Store',
     },
-    play: { soon: 'Google Play: coming soon', big: 'Get it on Google Play' },
+    play: { badge: 'Get it on Google Play' },
     footer: {
       privacy: 'Privacy Policy',
       terms: 'Terms of Use',
       support: 'Support',
       made: 'Tippy Treats is made and supported by an independent developer.',
+      marks: 'Google Play and the Google Play logo are trademarks of Google LLC.',
     },
     langName: 'English',
     towerAlt: 'Dessert creatures of the game stack into a wobbly tower',
@@ -202,7 +214,7 @@ export const TEXT: Record<SiteLang, LangText> = {
       desc: 'Tippy Treats: tap to stack living desserts into a wobbly tower, collect 12 cute dessert creatures with powers and climb from the kitchen to space.',
       h1: 'Tippy Treats: stack a wobbly tower of living desserts',
       lead: [
-        'Tippy Treats is a one-tap stacking game for iPhone and iPad. A cake layer slides across the screen, you tap, it drops. Land it dead centre and the tower grows straight and tall. Land it off-centre and the overhang is cut off, the next layer gets narrower and the tower starts to wobble.',
+        'Tippy Treats is a one-tap stacking game for iPhone, iPad and Android. A cake layer slides across the screen, you tap, it drops. Land it dead centre and the tower grows straight and tall. Land it off-centre and the overhang is cut off, the next layer gets narrower and the tower starts to wobble.',
         'Every layer is a living dessert with a face: it blinks, yawns, panics when the tower leans and cheers when you land a perfect drop. How high can you go?',
       ],
       features: [
@@ -382,7 +394,7 @@ export const TEXT: Record<SiteLang, LangText> = {
     },
     faq: {
       title: 'Tippy Treats FAQ: free, offline, Android, progress',
-      desc: 'Tippy Treats questions: is it free, does it play offline, when it comes to Android, where progress is saved and how to restore purchases.',
+      desc: 'Tippy Treats questions: is it free, does it play offline, is it on Android, where progress is saved and how to restore purchases.',
       h1: 'Questions and answers',
       items: [
         {
@@ -395,7 +407,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         },
         {
           q: 'Is there an Android version?',
-          a: 'Tippy Treats is on the App Store for iPhone and iPad now. The Google Play version is in preparation; this site will link to it when it is out.',
+          a: 'Yes. Tippy Treats is on Google Play for Android and on the App Store for iPhone and iPad; the buttons on this site lead to both.',
         },
         {
           q: 'Which languages does the game speak?',
@@ -407,7 +419,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         },
         {
           q: 'Where is my progress saved?',
-          a: 'On your device. On iPhone and iPad a copy is also kept in your own iCloud, if iCloud is on for your Apple account, so progress can come back on a new device. The Android version will keep progress on the device.',
+          a: 'On your device. On iPhone and iPad a copy is also kept in your own iCloud, if iCloud is on for your Apple account, so progress can come back on a new device. On Android progress stays on the device.',
         },
         {
           q: 'What is the Daily Tower?',
@@ -479,12 +491,13 @@ export const TEXT: Record<SiteLang, LangText> = {
       big: 'Загрузить в App Store',
       aria: 'Tippy Treats в App Store',
     },
-    play: { soon: 'Google Play: скоро', big: 'Доступно в Google Play' },
+    play: { badge: 'Скачать из Google Play' },
     footer: {
       privacy: 'Политика конфиденциальности',
       terms: 'Условия использования',
       support: 'Поддержка',
       made: 'Tippy Treats разрабатывает и поддерживает независимый разработчик.',
+      marks: 'Google Play и логотип Google Play являются товарными знаками Google LLC.',
     },
     langName: 'Русский',
     towerAlt: 'Существа-десерты из игры складываются в шаткую башню',
@@ -502,7 +515,7 @@ export const TEXT: Record<SiteLang, LangText> = {
       desc: 'Tippy Treats — игра про шаткую башню из живых десертов: роняй слои одним касанием, собирай 12 милых существ и поднимайся от кухни до космоса.',
       h1: 'Tippy Treats: шаткая башня из живых десертов',
       lead: [
-        'Tippy Treats — игра на одно касание для iPhone и iPad. Корж торта едет по экрану, ты касаешься, он падает. Попал точно в центр — башня растёт ровно. Попал криво — свисающий край откусывается, следующий слой становится уже, а башня начинает качаться.',
+        'Tippy Treats — игра на одно касание для iPhone, iPad и Android. Корж торта едет по экрану, ты касаешься, он падает. Попал точно в центр — башня растёт ровно. Попал криво — свисающий край откусывается, следующий слой становится уже, а башня начинает качаться.',
         'Каждый слой — живой десерт с лицом: моргает, зевает, паникует, когда башня кренится, и радуется идеальному броску. Как высоко заберёшься ты?',
       ],
       features: [
@@ -682,7 +695,7 @@ export const TEXT: Record<SiteLang, LangText> = {
     },
     faq: {
       title: 'Tippy Treats: вопросы и ответы',
-      desc: 'Вопросы о Tippy Treats: бесплатна ли игра, работает ли без интернета, когда выйдет на Android, где хранится прогресс и как вернуть покупки.',
+      desc: 'Вопросы о Tippy Treats: бесплатна ли игра, работает ли без интернета, есть ли на Android, где хранится прогресс и как вернуть покупки.',
       h1: 'Вопросы и ответы',
       items: [
         {
@@ -695,7 +708,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         },
         {
           q: 'Есть ли версия для Android?',
-          a: 'Сейчас Tippy Treats есть в App Store для iPhone и iPad. Версия для Google Play готовится; когда она выйдет, ссылка появится на этом сайте.',
+          a: 'Да. Tippy Treats есть в Google Play для Android и в App Store для iPhone и iPad; кнопки на этом сайте ведут в оба магазина.',
         },
         {
           q: 'На каких языках игра?',
@@ -707,7 +720,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         },
         {
           q: 'Где хранится прогресс?',
-          a: 'На устройстве. На iPhone и iPad копия хранится ещё и в твоём собственном iCloud, если iCloud включён для аккаунта Apple, поэтому прогресс вернётся на новом устройстве. Версия для Android будет хранить прогресс на устройстве.',
+          a: 'На устройстве. На iPhone и iPad копия хранится ещё и в твоём собственном iCloud, если iCloud включён для аккаунта Apple, поэтому прогресс вернётся на новом устройстве. На Android прогресс хранится на устройстве.',
         },
         {
           q: 'Что такое башня дня?',

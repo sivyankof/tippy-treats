@@ -28,7 +28,8 @@ import en from '../../src/i18n/en.json';
 import ru from '../../src/i18n/ru.json';
 import {
   APP_STORE_ID,
-  PLAY_LIVE,
+  APP_STORE_PROVIDER,
+  GOATCOUNTER_CODE,
   PLAY_PACKAGE,
   SITE_LANGS,
   SITE_SHOTS,
@@ -129,8 +130,51 @@ const zoneName = (lang: SiteLang, id: string): string => {
 };
 
 const appStoreUrl = `https://apps.apple.com/app/id${APP_STORE_ID}`;
-const playUrl = (lang: SiteLang): string =>
-  `https://play.google.com/store/apps/details?id=${PLAY_PACKAGE}&hl=${lang}`;
+const playUrl = `https://play.google.com/store/apps/details?id=${PLAY_PACKAGE}`;
+/** The one script the pages load from another host: GoatCounter's counter. */
+export const GOATCOUNTER_JS = 'https://gc.zgo.at/count.js';
+
+/** Where a pair of store buttons stands: the campaign of its links and the name of its click events. */
+export type StorePlace = 'header' | 'hero' | 'footer' | 'root';
+
+/** The App Store link of a place: an App Analytics campaign (`ct`), with the provider token when known. */
+export function appStoreLink(place: StorePlace): string {
+  const pt = APP_STORE_PROVIDER ? `pt=${APP_STORE_PROVIDER}&` : '';
+  return `${appStoreUrl}?${pt}ct=landing-${place}&mt=8`;
+}
+
+/**
+ * The Google Play link of a place: the store page in the language of the site page, the install
+ * referrer carries the UTM campaign to Play Console.
+ */
+export function playLink(place: StorePlace, lang: SiteLang): string {
+  const referrer = `utm_source=landing&utm_medium=web&utm_campaign=${place}`;
+  return `${playUrl}&hl=${lang}&referrer=${encodeURIComponent(referrer)}`;
+}
+
+/** The click event of a store button (GoatCounter); the title says the language of the page. */
+function storeEvent(store: 'ios' | 'android', place: StorePlace, lang: SiteLang): string {
+  return ` data-goatcounter-click="store-${store}-${place}" data-goatcounter-title="${lang}"`;
+}
+
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+/** Width and height of a PNG, read from its header. */
+function pngSize(path: string): [number, number] {
+  const bytes = readFileSync(join(SITE_DIR, path));
+  if (!bytes.subarray(0, 8).equals(PNG_SIGNATURE)) throw new Error(`${path} is not a PNG`);
+  return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+}
+
+/** The official Google Play badge of the language (Google's artwork as it is, transparent margin trimmed). */
+function playBadge(t: LangText, lang: SiteLang, place: StorePlace, up: string): string {
+  const path = `img/badges/google-play-${lang}.png`;
+  const [w, h] = pngSize(path);
+  return (
+    `<a class="play-badge" href="${esc(playLink(place, lang))}" rel="noopener"${storeEvent('android', place, lang)}>` +
+    `<img src="${up}${path}" width="${String(w)}" height="${String(h)}" alt="${esc(t.play.badge)}" /></a>`
+  );
+}
 
 /** The look of a page's sky: the whole climb (home, zones), a day sky (other pages). */
 type SkyKind = 'climb' | 'day';
@@ -177,13 +221,10 @@ function blinker(up: string, id: CreatureId, alt: string, lazy = true): string {
   );
 }
 
-function storeButtons(t: LangText, lang: SiteLang): string {
-  const play = PLAY_LIVE
-    ? `<a class="btn" href="${esc(playUrl(lang))}" rel="noopener">${esc(t.play.big)}</a>`
-    : `<span class="btn off" aria-disabled="true">${esc(t.play.soon)}</span>`;
+function storeButtons(t: LangText, lang: SiteLang, place: StorePlace, up: string): string {
   return (
-    `<p class="store-buttons"><a class="btn" href="${appStoreUrl}" rel="noopener">` +
-    `${esc(t.appStore.big)}</a>${play}</p>`
+    `<p class="store-buttons"><a class="btn" href="${esc(appStoreLink(place))}" rel="noopener"${storeEvent('ios', place, lang)}>` +
+    `${esc(t.appStore.big)}</a>${playBadge(t, lang, place, up)}</p>`
   );
 }
 
@@ -291,6 +332,15 @@ function sky(kind: SkyKind, up: string): string {
   );
 }
 
+/**
+ * GoatCounter (docs/11-release-store.md, section 9): page views and the click events of the store
+ * buttons, no cookies. Nothing until `GOATCOUNTER_CODE` is set.
+ */
+function counter(): string {
+  if (!GOATCOUNTER_CODE) return '';
+  return `    <script data-goatcounter="https://${GOATCOUNTER_CODE}.goatcounter.com/count" async src="${GOATCOUNTER_JS}"></script>\n`;
+}
+
 /** The head of every page: tags for search engines and sharing, the font of the language, the style. */
 function head(o: {
   lang: SiteLang;
@@ -335,7 +385,7 @@ ${other.map((l) => `    <meta property="og:locale:alternate" content="${l}" />\n
     <link rel="stylesheet" href="${o.up}style.css" />
     <script src="${o.up}go.js"${o.root ? ' data-root' : ' defer'}></script>
     <script>${INLINE_HEAD}</script>
-${o.ld.map(json).join('')}  </head>`;
+${counter()}${o.ld.map(json).join('')}  </head>`;
 }
 
 /**
@@ -373,7 +423,7 @@ function header(t: LangText, lang: SiteLang, rel: string, up: string): string {
         <a class="brand" href="${up}${lang}/"><img src="${up}img/icon-64.png" width="32" height="32" alt="" />${esc(t.brand)}</a>
         <nav class="site-nav" aria-label="Tippy Treats">${navLinks}</nav>
         <nav class="lang-switch" aria-label="Language">${switcher}</nav>
-        <a class="btn small" href="${appStoreUrl}" rel="noopener" aria-label="${esc(t.appStore.aria)}">${esc(t.appStore.small)}</a>
+        <span class="header-stores"><a class="btn small" href="${esc(appStoreLink('header'))}" rel="noopener" aria-label="${esc(t.appStore.aria)}"${storeEvent('ios', 'header', lang)}>${esc(t.appStore.small)}</a>${playBadge(t, lang, 'header', up)}</span>
       </div>
     </header>`;
 }
@@ -384,10 +434,11 @@ function footer(t: LangText, lang: SiteLang, up: string): string {
   return `    <footer class="site-footer">
       <div class="wrap">
         <div class="panel foot reveal">
-          ${storeButtons(t, lang)}
+          ${storeButtons(t, lang, 'footer', up)}
           <div class="footer-links">${legal('privacy', t.footer.privacy)}${legal('terms', t.footer.terms)}${legal('support', t.footer.support)}</div>
           <p><a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a></p>
           <p>${esc(t.footer.made)}</p>
+          <p class="marks">${esc(t.footer.marks)}</p>
         </div>
       </div>
     </footer>`;
@@ -436,13 +487,13 @@ function gameLd(lang: SiteLang): object {
     image: `${SITE.base}img/icon-192.png`,
     screenshot: SITE_SHOTS.map((s) => `${SITE.base}img/shots/${lang}-${s}.webp`),
     inLanguage: [...SITE_LANGS],
-    operatingSystem: 'iOS',
+    operatingSystem: 'iOS, Android',
     applicationCategory: 'GameApplication',
     genre: lang === 'ru' ? ['Казуальная', 'Аркада'] : ['Casual', 'Arcade'],
-    gamePlatform: ['iPhone', 'iPad'],
+    gamePlatform: ['iPhone', 'iPad', 'Android'],
     playMode: 'SinglePlayer',
     installUrl: appStoreUrl,
-    sameAs: [appStoreUrl],
+    sameAs: [appStoreUrl, playUrl],
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   };
 }
@@ -547,7 +598,7 @@ function homePage(lang: SiteLang): PageSpec {
 ${kitchen()}
 <div class="panel hero-card">
 <h1>${esc(t.home.h1)}</h1>
-${storeButtons(t, lang)}
+${storeButtons(t, lang, 'hero', up)}
 ${t.home.lead.map((p) => `<p class="lead">${esc(p)}</p>`).join('\n')}
 </div>
 ${towerScene(lang)}
@@ -918,6 +969,8 @@ ${head({ lang: 'en', title: t.root.title, desc: t.root.desc, canonical: SITE.bas
         <ul class="root-langs">
 ${choices}
         </ul>
+        ${storeButtons(t, 'en', 'root', '')}
+        <p class="marks">${esc(t.footer.marks)}</p>
       </div>
     </main>
   </body>

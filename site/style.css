@@ -481,26 +481,60 @@ a {
   box-shadow: 0 1px 0 #7e0f2a;
 }
 
-.btn.off {
-  color: #4f3d5e;
-  text-shadow: none;
-  background: linear-gradient(180deg, #f1e8f6, #ddd0ea);
-  box-shadow: 0 5px 0 #b9a8cb;
-  cursor: default;
-}
-
-.btn.off:hover,
-.btn.off:active {
-  transform: none;
-  box-shadow: 0 5px 0 #b9a8cb;
-}
-
 .store-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px 14px;
+  align-items: center;
+  gap: 16px;
   margin: 18px 0 20px !important;
   padding-bottom: 6px;
+}
+
+/*
+ * The official Google Play badge, untouched: as tall as the App Store button with its shadow
+ * (Google: not smaller than the other store badges, at least 28 px), a quarter of its height clear.
+ */
+.play-badge {
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+  transition: transform 0.18s var(--pop);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.play-badge img {
+  width: auto;
+  height: 52px;
+}
+
+.play-badge:hover {
+  transform: translateY(-3px) scale(1.03);
+}
+
+.play-badge:active {
+  transform: translateY(3px);
+}
+
+.header-stores {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-stores .play-badge img {
+  height: 36px;
+}
+
+/* Between the phone and the wide header the Russian menu, both store buttons and the language fit one row. */
+@media (min-width: 900px) and (max-width: 1079px) {
+  .site-nav a {
+    padding: 8px 9px;
+  }
+}
+
+.marks {
+  font-size: 12px;
+  opacity: 0.75;
 }
 
 /* ---------- layout and glossy panels with glaze ---------- */
@@ -1459,6 +1493,11 @@ h3 {
   margin: 18px 0 0;
   padding: 0;
   list-style: none;
+}
+
+.root-choice .store-buttons {
+  justify-content: center;
+  margin: 28px 0 8px !important;
 }
 
 /* ---------- the calm pages: privacy, terms, support, 404 ---------- */

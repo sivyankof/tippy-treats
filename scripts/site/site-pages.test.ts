@@ -6,13 +6,13 @@ import { CREATURE_IDS } from '../../src/data/creatures/creatures';
 import en from '../../src/i18n/en.json';
 import ru from '../../src/i18n/ru.json';
 import { LANGS } from '../../src/i18n';
-import { buildSite, creatureSlug } from './gen-site';
-import { SITE_LANGS, type SiteImages } from './site-content';
+import { buildSite, creatureSlug, GOATCOUNTER_JS } from './gen-site';
+import { PLAY_PACKAGE, SITE_LANGS, type SiteImages } from './site-content';
 
 /**
  * The search pages of the site (docs/11-release-store.md, section 9, "Поисковые страницы"):
  * site/ is what gen-site.ts builds, every page carries what a search engine needs, every local
- * link leads to a file, and nothing is loaded from another host.
+ * link leads to a file, and nothing but the counter is loaded from another host.
  */
 const ROOT = join(__dirname, '..', '..');
 const SITE_DIR = join(ROOT, 'site');
@@ -136,10 +136,12 @@ describe('links and pictures', () => {
     }
   });
 
-  it('nothing is loaded from another host, and links leave only to the stores', () => {
+  it('nothing but the counter is loaded from another host, and links leave only to the stores', () => {
     for (const [name, html] of pages) {
-      for (const src of attr(html, /src="([^"]+)"/g))
+      for (const src of attr(html, /src="([^"]+)"/g)) {
+        if (src === GOATCOUNTER_JS) continue;
         expect(src, name).not.toMatch(/^(https?:)?\/\//);
+      }
       for (const css of attr(html, /<link rel="stylesheet" href="([^"]+)"/g)) {
         expect(css, name).not.toMatch(/^(https?:)?\/\//);
       }
@@ -160,6 +162,62 @@ describe('links and pictures', () => {
     }
     for (const path of Object.keys(images))
       expect(existsSync(join(SITE_DIR, path)), path).toBe(true);
+  });
+});
+
+describe('the store buttons', () => {
+  /** Every store link of a page: its address, the store and the event name it counts under. */
+  const storeLinks = (html: string): Array<{ href: string; event: string; title: string }> =>
+    [
+      ...html.matchAll(/<a [^>]*href="(https:\/\/(?:apps\.apple|play\.google)\.com[^"]+)"[^>]*>/g),
+    ].map((m) => ({
+      href: (m[1] ?? '').replace(/&amp;/g, '&'),
+      event: head(m[0], /data-goatcounter-click="([^"]+)"/) ?? '',
+      title: head(m[0], /data-goatcounter-title="([^"]+)"/) ?? '',
+    }));
+
+  it('pair every App Store link with a Google Play badge of the same place', () => {
+    for (const [name, html] of pages) {
+      const links = storeLinks(html);
+      const ios = links.filter((l) => l.event.startsWith('store-ios-'));
+      const android = links.filter((l) => l.event.startsWith('store-android-'));
+      expect(ios.length, name).toBeGreaterThan(0);
+      expect(links, name).toHaveLength(ios.length + android.length);
+      expect(
+        android.map((l) => l.event.slice('store-android-'.length)),
+        name,
+      ).toEqual(ios.map((l) => l.event.slice('store-ios-'.length)));
+    }
+  });
+
+  it('carry the campaign of their place, and the page language in the event', () => {
+    for (const [name, html] of pages) {
+      const lang = name === 'index.html' ? 'en' : name.split('/')[0];
+      for (const { href, event, title } of storeLinks(html)) {
+        const place = event.replace(/^store-(ios|android)-/, '');
+        expect(['header', 'hero', 'footer', 'root'], `${name}: ${event}`).toContain(place);
+        expect(title, `${name}: ${event}`).toBe(lang);
+        const url = new URL(href);
+        if (event.startsWith('store-ios-')) {
+          expect(url.searchParams.get('ct'), href).toBe(`landing-${place}`);
+          expect(url.searchParams.get('mt'), href).toBe('8');
+        } else {
+          expect(url.searchParams.get('id'), href).toBe(PLAY_PACKAGE);
+          expect(url.searchParams.get('referrer'), href).toBe(
+            `utm_source=landing&utm_medium=web&utm_campaign=${place}`,
+          );
+        }
+      }
+    }
+  });
+
+  it('show the Google Play badge in the language of the page', () => {
+    for (const [name, html] of pages) {
+      const lang = name === 'index.html' ? 'en' : name.split('/')[0];
+      const badges = attr(html, /<img src="[^"]*img\/badges\/google-play-([a-z]+)\.png"/g);
+      expect(badges.length, name).toBeGreaterThan(0);
+      expect(new Set(badges), name).toEqual(new Set([lang]));
+    }
   });
 });
 
