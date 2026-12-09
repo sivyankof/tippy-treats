@@ -88,9 +88,13 @@ export function fogBoundary(recordBand: number, bandCount: number): number {
   return (bandCount - 1 - recordBand) * LAND_H;
 }
 
-/** Index of the lowest shut band, or the band count when none is shut. */
-export function firstShutBand(bands: readonly { open: boolean }[]): number {
-  const i = bands.findIndex((band) => !band.open);
+/** A band hidden in the fog: not reached, and not the window to Space. */
+export const fogged = (band: { open: boolean; preview?: boolean }): boolean =>
+  !band.open && !band.preview;
+
+/** Index of the lowest band in the fog, or the band count when none is. */
+export function firstShutBand(bands: readonly { open: boolean; preview?: boolean }[]): number {
+  const i = bands.findIndex(fogged);
   return i < 0 ? bands.length : i;
 }
 

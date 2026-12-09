@@ -12,7 +12,12 @@ import {
   climbTowerSize,
 } from '../../../fx/zones/climb-map-textures';
 import { bakeFogEdges, bakeLandscape } from '../../../fx/climb-map/landscape-chunks';
-import { fogBoundary, firstShutBand, landscapeKind } from '../../../fx/climb-map/landscape-math';
+import {
+  fogBoundary,
+  fogged,
+  firstShutBand,
+  landscapeKind,
+} from '../../../fx/climb-map/landscape-math';
 import { ClimbFogEdge } from './climb-map-fog';
 import { createBandLabel } from './climb-map-label';
 import { ScrollPhysics } from '../../style/scroll-physics';
@@ -83,7 +88,7 @@ export class ClimbMapRibbon {
   private readonly startOffset: number;
   private readonly endOffset: number;
   private nextFlagAt = 0;
-  private fog: ClimbFogEdge | null = null;
+  private readonly fogs: ClimbFogEdge[] = [];
   private swaying: Phaser.Tweens.Tween | null = null;
   private running: { state: { p: number }; tween: Phaser.Tweens.Tween } | null = null;
   private timer: Phaser.Time.TimerEvent | null = null;
@@ -140,7 +145,7 @@ export class ClimbMapRibbon {
     input.on(Phaser.Input.Events.POINTER_WHEEL, this.onWheel, this);
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.onUpdate, this);
     this.refresh();
-    this.fog?.start();
+    for (const fog of this.fogs) fog.start();
     if (!animated) this.startSway();
   }
 
@@ -168,7 +173,7 @@ export class ClimbMapRibbon {
     this.running = null;
     this.swaying?.remove();
     this.swaying = null;
-    this.fog?.stop();
+    for (const fog of this.fogs) fog.stop();
     for (const placed of this.flags) this.scene.tweens.killTweensOf(placed.flag.inner);
   }
 
@@ -184,7 +189,7 @@ export class ClimbMapRibbon {
       const top = (count - 1 - i) * cfg.bandHeight;
       const span = { top, bottom: top + cfg.bandHeight };
       const land = this.scene.add
-        .image(0, top, bakeLandscape(this.scene, landscapeKind(band), band.lap, !band.open))
+        .image(0, top, bakeLandscape(this.scene, landscapeKind(band), band.lap, fogged(band)))
         .setOrigin(0.5, 0)
         .setDisplaySize(stripWidth, cfg.bandHeight);
       this.strip.add(land);
@@ -207,14 +212,20 @@ export class ClimbMapRibbon {
       }
       this.bands.push({ band, span, land, tower: column });
     });
-    // The fog stands over the first band the record has not reached, on the foot of it.
+    // The fog stands over the first band the record has not reached, on the foot of it; the window
+    // to Space above it has a rising edge on its own foot.
     if (shut < count) {
-      bakeFogEdges(this.scene);
-      this.fog = new ClimbFogEdge(this.scene, this.strip, fogBoundary(shut - 1, count), this.level);
+      const edge = (boundary: number, rising: boolean): void => {
+        bakeFogEdges(this.scene, rising);
+        this.fogs.push(new ClimbFogEdge(this.scene, this.strip, boundary, this.level, rising));
+      };
+      edge(fogBoundary(shut - 1, count), false);
+      const spaceWindow = map.bands.findIndex((band) => band.preview);
+      if (spaceWindow > shut) edge(fogBoundary(spaceWindow - 1, count), true);
     }
     // The labels were added before the towers: put the towers under them, over the pictures and the fog.
     for (const view of this.bands) if (view.tower) this.strip.sendToBack(view.tower);
-    this.fog?.sendToBack();
+    for (const fog of this.fogs) fog.sendToBack();
     for (const view of this.bands) this.strip.sendToBack(view.land);
   }
 
@@ -321,7 +332,7 @@ export class ClimbMapRibbon {
       }
     }
     this.placeTop(view);
-    this.fog?.refresh(view);
+    for (const fog of this.fogs) fog.refresh(view);
     for (const { holder, span } of this.fadings) {
       const alpha = edgeAlpha(span, view, cfg.anim.edgeFade);
       holder.setAlpha(alpha).setVisible(alpha > 0);

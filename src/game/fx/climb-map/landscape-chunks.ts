@@ -100,6 +100,9 @@ export function bakeLandscape(
 
 export const FOG_FRONT_KEY = 'climb_map_fog_front';
 export const FOG_BACK_KEY = 'climb_map_fog_back';
+/** The same banks upside down: the edge under the window to Space, its fringe rising into the window. */
+export const FOG_FRONT_RISING_KEY = 'climb_map_fog_front_rising';
+export const FOG_BACK_RISING_KEY = 'climb_map_fog_back_rising';
 
 /** A row of puffs for the top or the fringe of the bank: the two ends stand on the frame so the bank ends round. */
 function puffRow(seed: number, width: number): Puff[] {
@@ -124,20 +127,31 @@ function dips(row: readonly Puff[]): Puff[] {
 
 /**
  * One bank of the fog edge: a bumpy top, a body with soft patches and a fringe of puffs hanging
- * lower here and there. The ends stand on the frame. One picture, drawn once.
+ * lower here and there. The ends stand on the frame. One picture, drawn once. A `rising` bank is
+ * drawn upside down (the fringe on top), still lit from above, so it needs no flip on screen.
  */
-function bakeFogEdge(scene: Phaser.Scene, key: string, seed: number, tone: number): void {
+function bakeFogEdge(
+  scene: Phaser.Scene,
+  key: string,
+  seed: number,
+  tone: number,
+  rising: boolean,
+): void {
   const f = L.fog;
   const width = climbStripWidth();
-  const height = f.edgeHeight;
+  const height = rising ? f.risingHeight : f.edgeHeight;
+  /** A rising bank is drawn as if it were `pad` shorter, then moved down by `pad`. */
+  const pad = rising ? f.risingPad : 0;
   const topBase = f.topBase;
-  const fringeBase = height - f.fringeInset;
+  const fringeBase = height - pad - f.fringeInset;
   const topRow = puffRow(seed + 3, width).map((p) => ({ ...p, y: p.y * 0.6 }));
   const fringe = puffRow(seed, width).map((p, i) =>
     i % f.dropEvery === 1 ? { ...p, y: p.y + f.dropExtra, r: p.r + 4 } : p,
   );
   const bottom = [...fringe, ...dips(fringe)];
   const rng = new Rng(seed + 29);
+  /** Picture y of a point of the bank drawn the usual way up. */
+  const y = (v: number): number => (rising ? height - v : v);
   bakeTexture(scene, key, width, height, (g) => {
     const outline = shade(tone, -0.16);
     const rows = [
@@ -146,40 +160,55 @@ function bakeFogEdge(scene: Phaser.Scene, key: string, seed: number, tone: numbe
     ];
     g.fillStyle(outline, 1);
     for (const { base, puffs } of rows)
-      for (const p of puffs) g.fillCircle(p.x, base + p.y, p.r + 4);
+      for (const p of puffs) g.fillCircle(p.x, y(base + p.y), p.r + 4);
     g.fillStyle(shade(tone, -0.07), 1);
-    for (const { base, puffs } of rows) for (const p of puffs) g.fillCircle(p.x, base + p.y, p.r);
+    for (const { base, puffs } of rows)
+      for (const p of puffs) g.fillCircle(p.x, y(base + p.y), p.r);
     g.fillStyle(tone, 1);
     for (const { base, puffs } of rows) {
-      for (const p of puffs) g.fillCircle(p.x - p.r * 0.07, base + p.y - p.r * 0.1, p.r * 0.9);
+      for (const p of puffs) g.fillCircle(p.x - p.r * 0.07, y(base + p.y) - p.r * 0.1, p.r * 0.9);
     }
-    // The body joins the two rows: it covers the lower halves of the top bumps and the upper halves of the fringe.
-    g.fillStyle(tone, 1);
-    g.fillRect(0, topBase, width, fringeBase - topBase);
+    // The body joins the two rows: it covers the inner halves of the top bumps and of the fringe.
+    // A low rising bank has its two rows on one line and no body.
+    const body = fringeBase - topBase;
+    if (body > 0) {
+      g.fillStyle(tone, 1);
+      g.fillRect(0, Math.min(y(topBase), y(fringeBase)), width, body);
+    }
     // Soft patches, so the body is not one flat tint.
-    for (let i = 0; i < f.patches.count; i++) {
+    const patches = body > 0 ? f.patches.count : 0;
+    for (let i = 0; i < patches; i++) {
       g.fillStyle(shade(tone, i % 2 === 0 ? f.patches.shade : -f.patches.shade), f.patches.alpha);
       g.fillEllipse(
         rng.range(0, width),
-        rng.range(topBase, fringeBase),
+        y(rng.range(topBase, fringeBase)),
         rng.range(...f.patches.width),
         rng.range(...f.patches.height),
       );
     }
     g.fillStyle(0xffffff, 0.5);
-    for (const p of topRow.filter((_, i) => i % 2 === 0)) {
-      g.fillEllipse(p.x - p.r * 0.38, topBase + p.y - p.r * 0.45, p.r * 0.34, p.r * 0.16);
+    // Glints on the upper side of the outer puffs: the top bumps, or the fringe of a rising bank.
+    const glints = rising
+      ? fringe.filter((_, i) => i % 2 === 1).map((p) => ({ p, at: y(fringeBase + p.y) }))
+      : topRow.filter((_, i) => i % 2 === 0).map((p) => ({ p, at: topBase + p.y }));
+    for (const { p, at } of glints) {
+      g.fillEllipse(p.x - p.r * 0.38, at - p.r * 0.45, p.r * 0.34, p.r * 0.16);
     }
-    for (const p of fringe.filter((_, i) => i % 2 === 1)) {
-      g.fillEllipse(p.x - p.r * 0.35, fringeBase + p.y + p.r * 0.2, p.r * 0.34, p.r * 0.16);
+    if (!rising) {
+      for (const p of fringe.filter((_, i) => i % 2 === 1)) {
+        g.fillEllipse(p.x - p.r * 0.35, fringeBase + p.y + p.r * 0.2, p.r * 0.34, p.r * 0.16);
+      }
     }
   });
 }
 
-/** Bakes the two edge pictures of the fog (lazy). */
-export function bakeFogEdges(scene: Phaser.Scene): void {
-  bakeFogEdge(scene, FOG_BACK_KEY, L.fog.backSeed, L.fog.toneLight);
-  bakeFogEdge(scene, FOG_FRONT_KEY, L.fog.puffs.seed, L.fog.tone);
+/** Bakes the two edge pictures of the fog, or the two rising ones under the window to Space (lazy). */
+export function bakeFogEdges(scene: Phaser.Scene, rising = false): void {
+  const [back, front] = rising
+    ? [FOG_BACK_RISING_KEY, FOG_FRONT_RISING_KEY]
+    : [FOG_BACK_KEY, FOG_FRONT_KEY];
+  bakeFogEdge(scene, back, L.fog.backSeed, L.fog.toneLight, rising);
+  bakeFogEdge(scene, front, L.fog.puffs.seed, L.fog.tone, rising);
 }
 
 /** Bakes every picture the art sheet shows: each kind open, the shut ones and two laps. */
@@ -192,4 +221,5 @@ export function bakeLandscapeSheet(scene: Phaser.Scene): void {
   for (const lap of [1, 2, 3]) bakeLandscape(scene, 'lap', lap, false);
   bakeLandscape(scene, 'lap', 2, true);
   bakeFogEdges(scene);
+  bakeFogEdges(scene, true);
 }

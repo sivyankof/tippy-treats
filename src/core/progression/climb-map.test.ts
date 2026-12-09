@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { lapFirstIndex } from '../zones/space-laps';
 import { climbMap, type ClimbMapInput } from './climb-map';
 
 const base: ClimbMapInput = { record: null, todayBest: 0, checkpoints: [], bestLap: 0 };
@@ -22,6 +23,22 @@ describe('climbMap bands', () => {
     expect(open(20)).toEqual([true, false, false, false, false, false]);
     expect(open(21)).toEqual([true, true, false, false, false, false]);
     expect(open(47)).toEqual([true, true, true, false, false, false]);
+  });
+
+  it('shows the first lap of Space through the fog until the record reaches it', () => {
+    const space = lapFirstIndex(1);
+    const preview = (record: number | null): boolean[] =>
+      climbMap({ ...base, record }).bands.map((b) => b.preview);
+    expect(preview(null)).toEqual([false, false, false, false, false, true]);
+    expect(preview(space - 1)).toEqual([false, false, false, false, false, true]);
+    expect(preview(space)).toEqual([false, false, false, false, false, false, false]);
+  });
+
+  it('counts the layers from the record to each band, 0 once reached', () => {
+    const away = (record: number): number[] =>
+      climbMap({ ...base, record }).bands.map((b) => b.layersAway);
+    expect(away(47)).toEqual([0, 0, 0, 14, 34, 54]);
+    expect(away(0)).toEqual([0, 21, 41, 61, 81, lapFirstIndex(1)]);
   });
 
   it('shows one lap above the highest reached', () => {

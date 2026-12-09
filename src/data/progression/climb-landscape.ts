@@ -139,6 +139,13 @@ export const CLIMB_LANDSCAPE = {
     /** The edge: a bank of puffs with a bumpy top and a hanging fringe; its height, how far the fringe hangs into the band of the record, and the seeds of the front and back rows. */
     edgeHeight: 214,
     overlap: 46,
+    /**
+     * The edge under the window to Space is lower: one row of puffs with no body, so it neither
+     * shows a straight cut nor covers the sign of the fogged band under it. `risingPad` is free
+     * room above its fringe, so the puffs that hang lower keep round tops inside the picture.
+     */
+    risingHeight: 180,
+    risingPad: 30,
     puffs: { count: 9, radius: [34, 60] as const, seed: 7 },
     /** The back row is lighter, has puffs of its own and stands this much higher. */
     backRise: 30,

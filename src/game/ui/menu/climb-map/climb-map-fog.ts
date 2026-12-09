@@ -1,7 +1,12 @@
 import * as Phaser from 'phaser';
 import { CLIMB_LANDSCAPE } from '../../../../data/progression/climb-landscape';
 import type { EffectLevel } from '../../../../data/app/effect-levels';
-import { FOG_BACK_KEY, FOG_FRONT_KEY } from '../../../fx/climb-map/landscape-chunks';
+import {
+  FOG_BACK_KEY,
+  FOG_BACK_RISING_KEY,
+  FOG_FRONT_KEY,
+  FOG_FRONT_RISING_KEY,
+} from '../../../fx/climb-map/landscape-chunks';
 import { climbStripWidth } from '../../../fx/climb-map/landscape-math';
 import { visibleSlice, type Span } from './climb-map-layout';
 
@@ -15,31 +20,42 @@ interface Row {
 }
 
 /**
- * The edge of the fog above the band of the record (docs/07, section 2.3): two baked pictures of
- * puffs, the back row lighter and higher. On the full level they slowly breathe (a tween of the
- * ready pictures: height and a little stretch, no redraw); on lite and minimal they stand still.
+ * An edge of the fog (docs/07, section 2.3): two baked pictures of puffs, the back row lighter and
+ * further into the fog. The edge above the band of the record hangs down; the edge under the window
+ * to Space is the same banks baked upside down, rising into the window. On the full level they
+ * slowly breathe (a tween of the ready pictures: height and a little stretch, no redraw); on lite
+ * and minimal they stand still.
  */
 export class ClimbFogEdge {
   private readonly rows: Row[] = [];
   private tweens: Phaser.Tweens.Tween[] = [];
+  /** Which way the back row stands off and the rows breathe: into the fog (−1 up, +1 down). */
+  private readonly dir: number;
 
-  /** `boundary` is the strip y of the top of the band of the record; the puffs hang `overlap` into it. */
+  /**
+   * `boundary` is the strip y where the fog ends: the puffs reach `overlap` past it, down into the
+   * band of the record, or up into the window to Space when `rising`.
+   */
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly strip: Phaser.GameObjects.Container,
     boundary: number,
     private readonly level: EffectLevel,
+    rising = false,
   ) {
-    const bottom = boundary + fog.overlap;
+    this.dir = rising ? 1 : -1;
     for (const [key, rise] of [
-      [FOG_BACK_KEY, fog.backRise],
-      [FOG_FRONT_KEY, 0],
+      [rising ? FOG_BACK_RISING_KEY : FOG_BACK_KEY, fog.backRise],
+      [rising ? FOG_FRONT_RISING_KEY : FOG_FRONT_KEY, 0],
     ] as const) {
-      const top = bottom - fog.edgeHeight - rise;
+      const height = rising ? fog.risingHeight : fog.edgeHeight;
+      const top =
+        (rising ? boundary - fog.overlap - fog.risingPad : boundary + fog.overlap - height) +
+        this.dir * rise;
       const image = scene.add.image(0, top, key).setOrigin(0.5, 0);
-      image.setDisplaySize(climbStripWidth(), fog.edgeHeight);
+      image.setDisplaySize(climbStripWidth(), height);
       strip.add(image);
-      this.rows.push({ image, top, height: fog.edgeHeight });
+      this.rows.push({ image, top, height });
     }
   }
 
@@ -65,7 +81,7 @@ export class ClimbFogEdge {
       this.tweens.push(
         this.scene.tweens.add({
           targets: image,
-          y: top - b.rise,
+          y: top + this.dir * b.rise,
           scaleY: (image.displayHeight / image.height) * (1 + b.scale),
           duration: b.ms,
           ease: b.ease,

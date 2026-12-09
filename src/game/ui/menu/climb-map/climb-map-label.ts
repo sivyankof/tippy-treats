@@ -2,10 +2,11 @@ import * as Phaser from 'phaser';
 import type { ClimbBand } from '../../../../core/progression/climb-map';
 import { CLIMB_LANDSCAPE } from '../../../../data/progression/climb-landscape';
 import { CLIMB_MAP } from '../../../../data/progression/climb-map';
-import { formatNumber, t } from '../../../../i18n';
+import { formatNumber, t, tn } from '../../../../i18n';
 import { signKindOf } from '../../../fx/climb-map/landscape-signs';
 import {
   LAND_H,
+  fogged,
   landscapeKind,
   signCentreOffset,
   signRect,
@@ -49,7 +50,7 @@ export function createBandLabel(
 ): BandLabel {
   const { text } = cfg;
   const kind = landscapeKind(band);
-  const shut = !band.open;
+  const shut = fogged(band);
   const rect = signRect(kind, shut);
   const left = -stripWidth / 2 + rect.x;
   const centreY = LAND_H / 2 + signCentreOffset(kind, shut);
@@ -88,13 +89,28 @@ export function createBandLabel(
         scene,
         x,
         centreY + (sign.rows[1] ?? 0),
-        t('climbMap.range', { from: formatNumber(band.from), to: formatNumber(band.to) }),
+        band.preview
+          ? t('climbMap.spaceFrom', { n: formatNumber(band.from) })
+          : t('climbMap.range', { from: formatNumber(band.from), to: formatNumber(band.to) }),
         text.rangeFont,
       ),
       room,
     );
   }
   let bottom = centreY + sign.height / 2;
+  if (band.preview) {
+    // Right of the sign, where the tower will grow: the record is below this band, so the room is free.
+    const from = cfg.tower.x - cfg.tower.width / 2;
+    const to = stripWidth / 2 - rect.x;
+    const away = createOutlinedText(
+      scene,
+      (from + to) / 2,
+      centreY,
+      tn('climbMap.spaceIn', band.layersAway),
+      text.nameFont,
+    );
+    holder.add(fitInRoom(away, to - from));
+  }
   if (bestLap > 0) {
     const y = bottom + sign.bestLapGap;
     const bl = text.bestLap;

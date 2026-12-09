@@ -24,6 +24,13 @@ export interface ClimbBand {
   to: number;
   /** The record reached its first layer (the kitchen is always open): shown with its name, not as a silhouette. */
   open: boolean;
+  /**
+   * The first lap of Space while the record has not reached it: shown clear through a gap in the
+   * fog, the window to Space, so every player sees where the tower leads.
+   */
+  preview: boolean;
+  /** Layers from the record to the first layer of the band; 0 once the record has reached it. */
+  layersAway: number;
 }
 
 export type ClimbMarkKind = 'record' | 'today' | 'checkpoint' | 'bestLap';
@@ -73,13 +80,16 @@ export function climbMap(input: ClimbMapInput): ClimbMap {
   ZONES.forEach((zone, i) => {
     if (i >= SPACE_ZONE_INDEX) return;
     const from = i * size + 1;
+    const open = i === 0 || record >= from;
     bands.push({
       kind: 'zone',
       zone: zone.id,
       lap: 0,
       from,
       to: from + size - 1,
-      open: i === 0 || record >= from,
+      open,
+      preview: false,
+      layersAway: open ? 0 : from - record,
     });
   });
   const laps = Math.max(1, reached + 1);
@@ -92,6 +102,8 @@ export function climbMap(input: ClimbMapInput): ClimbMap {
       from,
       to: from + size - 1,
       open: record >= from,
+      preview: lap === 1 && record < from,
+      layersAway: Math.max(0, from - record),
     });
   }
 

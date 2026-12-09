@@ -6,6 +6,7 @@ import {
   climbStripWidth,
   firstShutBand,
   fogBoundary,
+  fogged,
   landscapeKey,
   lapLook,
   lapPlanet,
@@ -83,6 +84,13 @@ describe('fogBoundary and firstShutBand', () => {
       2,
     );
     expect(firstShutBand([{ open: true }])).toBe(1);
+  });
+  it('keeps the window to Space out of the fog', () => {
+    const window = { open: false, preview: true };
+    expect(fogged(window)).toBe(false);
+    expect(fogged({ open: false, preview: false })).toBe(true);
+    expect(firstShutBand([{ open: true }, { open: false }, window])).toBe(1);
+    expect(firstShutBand([{ open: true }, { open: true }, window])).toBe(3);
   });
 });
 
