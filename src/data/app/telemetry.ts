@@ -6,6 +6,8 @@ export const TELEMETRY = {
   /** Longest text of a parameter value (Firebase: 100) and of a user property value (36). */
   valueMax: 100,
   propertyValueMax: 36,
+  /** `run_end.assist_level` until the assist levels exist: always 0. */
+  assistLevel: 0,
   /** Most parameters of one event (Firebase: 25). */
   paramsMax: 25,
   /**

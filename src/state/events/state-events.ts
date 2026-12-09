@@ -103,9 +103,29 @@ export function settingsEvents(
   return events;
 }
 
-/** Parameters of `run_end`. */
-export function runEndParams(result: RunResult, extras: RunExtras): EventParams {
+/** `run_index` of `run_start` and `run_end`: the runs finished before this one plus one. */
+export const runIndexOf = (runsBefore: number): number => runsBefore + 1;
+
+/**
+ * Parameters of `run_end`. `runsBefore`: finished runs in the save before this one. The fall
+ * parameters come with a miss or a sneeze only; a quit (and a draft from before they existed) has none.
+ */
+export function runEndParams(
+  result: RunResult,
+  extras: RunExtras,
+  runsBefore: number,
+): EventParams {
+  const fell =
+    result.endReason !== 'quit' &&
+    result.fallLayer !== undefined &&
+    result.fallDx !== undefined &&
+    result.fallWidth !== undefined;
   return {
+    run_index: runIndexOf(runsBefore),
+    assist_level: TELEMETRY.assistLevel,
+    ...(fell
+      ? { fall_layer: result.fallLayer, fall_dx: result.fallDx, fall_width: result.fallWidth }
+      : {}),
     mode: result.mode,
     height: result.height,
     score: result.score,
@@ -132,7 +152,9 @@ export function runEvents(
   summary: RunSummary,
   extras: RunExtras,
 ): TelemetryEvent[] {
-  const events: TelemetryEvent[] = [{ name: 'run_end', params: runEndParams(result, extras) }];
+  const events: TelemetryEvent[] = [
+    { name: 'run_end', params: runEndParams(result, extras, before.stats.runs) },
+  ];
   if (summary.isRecord)
     events.push({
       name: 'new_record',

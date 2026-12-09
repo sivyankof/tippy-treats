@@ -39,8 +39,17 @@ function result(over: Partial<RunResult> = {}): RunResult {
 describe('runEndParams', () => {
   it('carries every parameter of the table', () => {
     expect(
-      runEndParams(result(), { floatingCoins: 0, abilities: 3, maxWobble: 0, flies: 0 }),
+      runEndParams(
+        result({ fallLayer: 41, fallDx: 133.5, fallWidth: 240 }),
+        { floatingCoins: 0, abilities: 3, maxWobble: 0, flies: 0 },
+        6,
+      ),
     ).toEqual({
+      run_index: 7,
+      assist_level: 0,
+      fall_layer: 41,
+      fall_dx: 133.5,
+      fall_width: 240,
       mode: 'classic',
       height: 40,
       score: 900,
@@ -53,6 +62,44 @@ describe('runEndParams', () => {
       zone: 2,
       end_reason: 'miss',
     });
+  });
+});
+
+describe('runEndParams: how the run ended', () => {
+  const extras = { floatingCoins: 0, abilities: 0, maxWobble: 0, flies: 0 };
+  const fallKeys = (params: Record<string, unknown>): string[] =>
+    Object.keys(params).filter((k) => k.startsWith('fall_'));
+
+  it('a miss tells the layer, the offset and the width', () => {
+    const params = runEndParams(result({ fallLayer: 12, fallDx: 300, fallWidth: 180 }), extras, 0);
+    expect(params).toMatchObject({
+      run_index: 1,
+      assist_level: 0,
+      fall_layer: 12,
+      fall_dx: 300,
+      fall_width: 180,
+    });
+  });
+
+  it('a sneeze falls dead centre with the width after the sneeze', () => {
+    const sneeze = result({ endReason: 'sneeze', fallLayer: 30, fallDx: 0, fallWidth: 38 });
+    expect(runEndParams(sneeze, extras, 3)).toMatchObject({
+      fall_layer: 30,
+      fall_dx: 0,
+      fall_width: 38,
+      run_index: 4,
+    });
+  });
+
+  it('a quit and a result without the fall carry no fall parameters', () => {
+    const quit = result({ endReason: 'quit', fallLayer: 5, fallDx: 1, fallWidth: 2 });
+    expect(fallKeys(runEndParams(quit, extras, 0))).toEqual([]);
+    expect(fallKeys(runEndParams(result(), extras, 0))).toEqual([]);
+  });
+
+  it('stays inside the parameter limit', () => {
+    const full = result({ fallLayer: 1, fallDx: 1, fallWidth: 1 });
+    expect(Object.keys(runEndParams(full, extras, 0)).length).toBeLessThanOrEqual(25);
   });
 });
 

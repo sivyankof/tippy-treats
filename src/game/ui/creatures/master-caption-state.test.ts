@@ -24,7 +24,11 @@ const mastery = (creature: 'ghost' | 'lemon', coins: number): SimEvent => ({
 describe('MasterFeed', () => {
   it('keeps only mastery events and empties after a drain', () => {
     const feed = new MasterFeed();
-    feed.take([mastery('ghost', 0), { type: 'miss', shielded: false }, mastery('lemon', 10)]);
+    feed.take([
+      mastery('ghost', 0),
+      { type: 'miss', shielded: false, dx: 0, width: 0 },
+      mastery('lemon', 10),
+    ]);
     const seen: MasterNote[] = [];
     feed.drain((n) => seen.push({ ...n }));
     expect(seen).toEqual([{ creature: 'ghost' }, { creature: 'lemon' }]);

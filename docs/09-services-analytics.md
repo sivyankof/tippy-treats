@@ -188,7 +188,7 @@ export interface AnalyticsService {
 | `run_start` | `mode`, `team` (ид. через запятую), `run_index`, `start_height` (0 или контрольная точка) | Начало забега |
 | `checkpoint_offer` | `max_height` | Открыто окно выбора старта |
 | `checkpoint_start` | `height`, `method` (`ad`/`berries`), `price` | Начат забег с контрольной точки |
-| `run_end` | `mode`, `height`, `score`, `duration_s`, `perfects`, `best_combo`, `coins`, `abilities_used`, `continues`, `zone`, `end_reason` (`miss`/`sneeze`/`quit`) | Конец забега |
+| `run_end` | `mode`, `height`, `score`, `duration_s`, `perfects`, `best_combo`, `coins`, `abilities_used`, `continues`, `zone`, `end_reason` (`miss`/`sneeze`/`quit`), `run_index` (число законченных забегов + 1, как в `run_start`), `assist_level` (пока всегда 0, `TELEMETRY.assistLevel`); при `miss` и `sneeze` ещё `fall_layer` (номер слоя, на котором кончился забег), `fall_dx` (px, модуль смещения центра упавшего слоя от центра верхнего слоя башни, с учётом раскачки; при чихе 0), `fall_width` (ширина летящего слоя в момент падения; при чихе ширина после чиха). При `quit` параметров падения нет | Конец забега |
 | `new_record` | `height`, `prev` | Побит рекорд |
 | `continue_offer` | `height`, `option` (`ad`/`berries`/`both`: что окно предлагает) | Показано окно продолжения |
 | `continue_used` | `height`, `method` | Игрок продолжил |

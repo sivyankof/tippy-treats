@@ -17,6 +17,13 @@ export interface RunResult {
   /** Simulated time, pauses for the continue offer excluded. */
   durationMs: number;
   endReason: RunEndReason;
+  /**
+   * How the run fell, for `run_end`; absent for a quit and in drafts written before they existed.
+   * The layer number, the offset (px, absolute) of its centre from the top layer's and its width.
+   */
+  fallLayer?: number;
+  fallDx?: number;
+  fallWidth?: number;
 }
 
 /** A run left before anything was earned: nothing to keep, so it is not counted as a run. */

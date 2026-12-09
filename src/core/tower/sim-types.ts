@@ -190,7 +190,14 @@ export type SimEvent =
       /** Width a protected layer kept that a normal drop would have cut off (rainbow). */
       savedWidth: number;
     }
-  | { type: 'miss'; shielded: boolean }
+  | {
+      type: 'miss';
+      shielded: boolean;
+      /** Distance of the missed layer's centre from the tower top's (wobble included); 0 for a sneeze. */
+      dx: number;
+      /** Width of the flying layer at the moment of the miss (after the sneeze for a sneeze). */
+      width: number;
+    }
   | { type: 'combo'; value: number; widened: number }
   | { type: 'wobble_sneeze'; newWidth: number }
   /** The streak reward began: this many layers fly slower, the one that just spawned first. */

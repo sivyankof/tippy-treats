@@ -32,6 +32,8 @@ const RESULT_COUNTS = [
   'zoneIndex',
   'durationMs',
 ] as const;
+/** Fall parameters of a result: optional, so a draft written before they existed still reads. */
+const FALL_KEYS = ['fallLayer', 'fallDx', 'fallWidth'] as const;
 const EXTRA_COUNTS = ['floatingCoins', 'abilities', 'maxWobble', 'flies'] as const;
 
 type Obj = Record<string, unknown>;
@@ -76,6 +78,10 @@ function readResult(raw: unknown): RunResult | null {
   }
   const result = { mode: raw.mode as RunMode, endReason: raw.endReason as RunEndReason };
   for (const key of RESULT_COUNTS) Object.assign(result, { [key]: Math.floor(raw[key] as number) });
+  // All three or none; a partial or malformed set is left out rather than failing the draft.
+  if (FALL_KEYS.every((key) => isCount(raw[key]))) {
+    for (const key of FALL_KEYS) Object.assign(result, { [key]: raw[key] });
+  }
   return result as RunResult;
 }
 
