@@ -88,7 +88,7 @@ export function openMapWindow(
     bestLap: gameState.data.bestLap,
   });
   // "Leaderboard" under the goal, only where the game services are: the ribbon gives up its room.
-  const board = gamesShown();
+  const board = gamesShown('classic_height');
   const buttonHeight = MENU.gamesButton.height;
   const height = ribbonHeight(contentHeight, board ? [buttonHeight] : []);
   ribbon = new ClimbMapRibbon(scene, { width: popup.innerWidth, height }, map);

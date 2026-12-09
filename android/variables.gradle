@@ -13,4 +13,6 @@ ext {
     androidxJunitVersion = '1.3.0'
     androidxEspressoCoreVersion = '3.7.0'
     cordovaAndroidVersion = '14.0.1'
+    // Google Play Games v2 (docs/09-services-analytics.md, section 13): a pinned version, never '+'.
+    playGamesVersion = '22.1.0'
 }

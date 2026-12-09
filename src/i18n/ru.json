@@ -925,7 +925,12 @@
     "achievements": "Достижения",
     "signIn": "Войти в Game Center",
     "signedIn": "Game Center: вход выполнен",
-    "signInHint": "Вход: Настройки iPhone › Game Center"
+    "signInHint": "Вход: Настройки iPhone › Game Center",
+    "play": {
+      "signIn": "Войти в Play Игры",
+      "signedIn": "Play Игры: вход выполнен",
+      "signInHint": "Не удалось войти в Play Игры"
+    }
   },
   "cloud": {
     "found": {

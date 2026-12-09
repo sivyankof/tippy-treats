@@ -63,6 +63,7 @@ export class GamesSync {
     const save = this.deps.save();
     const day = this.deps.utcToday();
     for (const score of newScores(boardScores(save, day), this.sentScores, day)) {
+      if (!games.hasBoard(score.board)) continue;
       const settle = remember(this.sentScores, sentKey(score.board, day), score.value);
       void games.submitScore(score.board, score.value).then(settle);
     }

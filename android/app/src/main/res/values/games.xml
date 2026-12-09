@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The project id of Google Play Games (Play Console, Play Games Services, Configuration),
+         digits only; not a secret. "0" keeps Play Games off (TippyGamesPlugin.supported). -->
+    <string name="game_services_project_id" translatable="false">0</string>
+</resources>

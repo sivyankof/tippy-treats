@@ -76,13 +76,13 @@ export class DailyScene extends Phaser.Scene {
         this,
         () => this.startRun(),
         () => this.watchAd(),
-        gamesShown() ? (button) => this.openBoard(button) : undefined,
+        gamesShown('daily_height') ? (button) => this.openBoard(button) : undefined,
       );
       this.sections.push(this.attempts, this.play);
     } else {
       this.sections.push(new DailyLock(this));
       // Before the tower opens there is no Play: the board of the day is a row of its own.
-      if (gamesShown()) this.sections.push(new DailyBoard(this, () => this.leaving));
+      if (gamesShown('daily_height')) this.sections.push(new DailyBoard(this, () => this.leaving));
     }
     this.refresh();
     this.showTime(info.msUntilNext);

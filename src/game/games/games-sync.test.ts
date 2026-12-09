@@ -45,6 +45,14 @@ describe('GamesSync', () => {
     expect(sent.every((a) => a.percent > 0)).toBe(true);
   });
 
+  it('never sends a score to a board the platform lacks', async () => {
+    const t = setup();
+    vi.spyOn(t.games, 'hasBoard').mockImplementation((board) => board === 'classic_height');
+    await t.games.start();
+    t.sync.bind();
+    expect(t.submit.mock.calls).toEqual([['classic_height', 25]]);
+  });
+
   it('waits for the sign-in and then sends', async () => {
     const t = setup('signed_out');
     await t.games.start();

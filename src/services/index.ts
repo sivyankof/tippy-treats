@@ -66,6 +66,7 @@ import { NativeNotifications } from './notifications/native';
 import type { GamesService } from './games/types';
 import { WebGames } from './games/web';
 import { NativeGames, type GamesPlugin } from './games/native';
+import { googleGamesIds } from './games/ids';
 import type { CloudSaveService } from './cloud-save/types';
 import { WebCloudSave } from './cloud-save/web';
 import { NativeCloudSave, type CloudPlugin } from './cloud-save/native';
@@ -91,9 +92,9 @@ export interface Services {
   appShell: AppShellService;
   /** The system's rating window; a stub in the browser. */
   rating: RatingService;
-  /** Game Center on iOS; unavailable on Android (stage 1.1-A) and in the browser (`?games=` plays it in dev). */
+  /** Game Center on iOS, Google Play Games on Android; unavailable in the browser (`?games=` plays it in dev). */
   games: GamesService;
-  /** The cloud copy of the save: iCloud on iOS; no cloud on Android (stage 1.1-A) and in the browser (`?cloud=` plays it in dev). */
+  /** The cloud copy of the save: iCloud on iOS; no cloud on Android (Saved Games come later in 1.2) and in the browser (`?cloud=` plays it in dev). */
   cloudSave: CloudSaveService;
 }
 
@@ -168,9 +169,24 @@ const ads: AdsService = native
 /** Dev and internal builds: the browser stubs write their calls to the console. */
 const debugLog = DEBUG_TOOLS ? (line: string): void => console.info(line) : null;
 
-/** `TippyGames` (`ios/App/App/TippyGamesPlugin.swift`): Game Center and the iCloud key-value store. */
-const tippyGames =
-  native && platform === 'ios' ? registerPlugin<GamesPlugin & CloudPlugin>('TippyGames') : null;
+/**
+ * `TippyGames`: on iOS Game Center and the iCloud key-value store (`ios/App/App/TippyGamesPlugin.swift`),
+ * on Android Google Play Games (`android/.../TippyGamesPlugin.java`, no cloud there yet).
+ */
+const tippyGames = native ? registerPlugin<GamesPlugin & CloudPlugin>('TippyGames') : null;
+const iosCloud = platform === 'ios' ? tippyGames : null;
+
+/** Whose game services the texts name: Google Play Games inside the Android app, Game Center elsewhere. */
+export const gamesBrand: 'game_center' | 'play_games' =
+  native && platform === 'android' ? 'play_games' : 'game_center';
+
+/** Play Games is on once every id is in `src/data/games/google-ids.ts`. */
+const androidGamesIds = native && platform === 'android' ? googleGamesIds() : null;
+
+function nativeGames(plugin: GamesPlugin): GamesService | null {
+  if (platform === 'ios') return new NativeGames(plugin);
+  return androidGamesIds ? new NativeGames(plugin, androidGamesIds) : null;
+}
 
 /** `localStorage`; under `?device=` (dev) a save of that name, so two tabs play two devices. */
 function browserStorage(): StorageService {
@@ -185,7 +201,7 @@ const webCloudMode =
   native || typeof window === 'undefined' ? 'none' : (readDebugParams().cloud ?? 'none');
 
 /** The platform has a cloud save at all (iOS, or the browser stub in a debug mode): the settings show its line. */
-export const cloudSaveShown = tippyGames !== null || webCloudMode !== 'none';
+export const cloudSaveShown = iosCloud !== null || webCloudMode !== 'none';
 
 /** The app's own plugin (`ios/App/App/TippyDevicePlugin.swift`, `android/.../TippyDevicePlugin.java`). */
 const tippyDevice = registerPlugin<DevicePlugin & ConsentSignalsPlugin>('TippyDevice');
@@ -261,15 +277,13 @@ export const services: Services = {
   notifications: native
     ? new NativeNotifications(LocalNotifications, (key) => t(key))
     : new WebNotifications(import.meta.env.DEV),
-  cloudSave: tippyGames
-    ? new NativeCloudSave(tippyGames)
-    : new WebCloudSave(webCloudMode, debugLog),
-  games: tippyGames
-    ? new NativeGames(tippyGames)
-    : new WebGames(
-        native || typeof window === 'undefined' ? 'unavailable' : readDebugParams().games,
-        debugLog,
-      ),
+  cloudSave: iosCloud ? new NativeCloudSave(iosCloud) : new WebCloudSave(webCloudMode, debugLog),
+  games:
+    (tippyGames && nativeGames(tippyGames)) ??
+    new WebGames(
+      native || typeof window === 'undefined' ? 'unavailable' : readDebugParams().games,
+      debugLog,
+    ),
 };
 
 /** Dev switch of the ad stub (debug panel). Not part of the services: native ads have none. */

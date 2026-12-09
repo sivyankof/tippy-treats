@@ -79,7 +79,39 @@ describe('NativeGames', () => {
     await games.reportAchievements([]);
     expect(p.reportAchievements).not.toHaveBeenCalled();
     expect(await games.reportAchievements([{ id: 'runs_1', percent: 10 }])).toBe(true);
-    expect(p.reportAchievements).toHaveBeenCalledWith({ items: [{ id: 'runs_1', percent: 10 }] });
+    expect(p.reportAchievements).toHaveBeenCalledWith({
+      items: [{ id: 'runs_1', percent: 10, tiered: true }],
+    });
     expect(games.status()).toBe('signed_in');
+  });
+
+  it('turns our ids into the platform ids and never sends one the platform lacks', async () => {
+    const { p, emit } = plugin();
+    const ids = {
+      board: (board: string) => (board === 'classic_height' ? 'G_board' : null),
+      achievement: (id: string) => (id === 'lap_3' ? 'G_lap' : null),
+    };
+    const games = new NativeGames(p, ids);
+    await games.start();
+    emit('signed_in');
+    expect(games.hasBoard('classic_height')).toBe(true);
+    expect(games.hasBoard('daily_height')).toBe(false);
+    expect(await games.submitScore('daily_height', 9)).toBe(false);
+    await games.showBoard('daily_height');
+    expect(p.submitScore).not.toHaveBeenCalled();
+    expect(p.showBoard).not.toHaveBeenCalled();
+    await games.submitScore('classic_height', 9);
+    await games.showBoard('classic_height');
+    expect(p.submitScore).toHaveBeenCalledWith({ board: 'G_board', value: 9 });
+    expect(p.showBoard).toHaveBeenCalledWith({ board: 'G_board' });
+    await games.reportAchievements([
+      { id: 'runs_1', percent: 40 },
+      { id: 'lap_3', percent: 100 },
+    ]);
+    expect(p.reportAchievements).toHaveBeenCalledWith({
+      items: [{ id: 'G_lap', percent: 100, tiered: false }],
+    });
+    expect(await games.reportAchievements([{ id: 'runs_1', percent: 40 }])).toBe(true);
+    expect(p.reportAchievements).toHaveBeenCalledTimes(1);
   });
 });

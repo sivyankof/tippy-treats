@@ -925,7 +925,12 @@
     "achievements": "Achievements",
     "signIn": "Sign in to Game Center",
     "signedIn": "Game Center: signed in",
-    "signInHint": "Sign in: iPhone Settings › Game Center"
+    "signInHint": "Sign in: iPhone Settings › Game Center",
+    "play": {
+      "signIn": "Sign in to Play Games",
+      "signedIn": "Play Games: signed in",
+      "signInHint": "Couldn't sign in to Play Games"
+    }
   },
   "cloud": {
     "found": {

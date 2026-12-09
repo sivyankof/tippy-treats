@@ -2,7 +2,7 @@ import type * as Phaser from 'phaser';
 import type { Button } from '../ui/common/button';
 import type { BoardId } from '../../data/games/boards';
 import { t } from '../../i18n';
-import { services } from '../../services';
+import { gamesBrand, services } from '../../services';
 import { gameState } from '../../state';
 import { utcDay } from '../../util/calendar';
 import { now } from '../../util/clock';
@@ -17,6 +17,25 @@ import {
 } from './games-telemetry';
 
 let sync: GamesSync | null = null;
+
+/** Texts that name the platform's game services. */
+const BRAND_TEXT = {
+  game_center: {
+    signIn: 'games.signIn',
+    signedIn: 'games.signedIn',
+    signInHint: 'games.signInHint',
+  },
+  play_games: {
+    signIn: 'games.play.signIn',
+    signedIn: 'games.play.signedIn',
+    signInHint: 'games.play.signInHint',
+  },
+} as const;
+
+/** A text that names the game services of this platform: "Sign in to Game Center" / "… Play Games". */
+export function gamesText(name: keyof (typeof BRAND_TEXT)['game_center']): string {
+  return t(BRAND_TEXT[gamesBrand][name]);
+}
 
 /**
  * Ties the game services to the save once per launch (docs/04-meta-retention.md, section 13).
@@ -44,9 +63,13 @@ export function startGamesOnHome(): void {
   sync?.push();
 }
 
-/** The buttons of the game services are there unless the services are unavailable. */
-export function gamesShown(): boolean {
-  return services.games.status() !== 'unavailable';
+/**
+ * The buttons of the game services are there unless the services are unavailable; a board's
+ * button also needs the platform to have that board (Android has no daily board).
+ */
+export function gamesShown(board?: BoardId): boolean {
+  const games = services.games;
+  return games.status() !== 'unavailable' && (board === undefined || games.hasBoard(board));
 }
 
 /**
@@ -64,7 +87,7 @@ export async function ensureSignedIn(
   if (games.status() === 'unavailable') return false;
   const ok = await games.signIn();
   logGamesSignIn(source, ok);
-  if (!ok && scene.sys.isActive()) showToast(scene, t('games.signInHint'), button);
+  if (!ok && scene.sys.isActive()) showToast(scene, gamesText('signInHint'), button);
   return ok;
 }
 

@@ -36,6 +36,16 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${admobAppId}" />
 
+        <!-- Google Play Games (docs/09-services-analytics.md, section 13): the project id lives in
+             res/values/games.xml; the SDK starts only when the game asks (TippyGamesPlugin), and a
+             player without a Play Games profile is not asked to make one by itself. -->
+        <meta-data
+            android:name="com.google.android.gms.games.APP_ID"
+            android:value="@string/game_services_project_id" />
+        <meta-data
+            android:name="com.google.android.gms.games.SUPPRESS_GAME_PROFILE_CREATION"
+            android:value="true" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

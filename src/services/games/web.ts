@@ -1,3 +1,4 @@
+import { BOARD_IDS } from '../../data/games/boards';
 import { StatusHub } from './status-hub';
 import type { AchievementReport, BoardId, GamesService, GamesStatus } from './types';
 
@@ -53,6 +54,11 @@ export class WebGames implements GamesService {
     if (this.hub.status === 'signed_out' && this.mode !== 'refused') this.hub.set('signed_in');
     this.note(`signIn → ${this.hub.status}`);
     return Promise.resolve(this.hub.status === 'signed_in');
+  }
+
+  /** The stub plays every board. */
+  hasBoard(board: BoardId): boolean {
+    return BOARD_IDS.includes(board);
   }
 
   submitScore(board: BoardId, value: number): Promise<boolean> {
