@@ -15,6 +15,11 @@ export const BASE_SEED = 20261113;
 /** Safety net for a bot that never misses. */
 /** A bot with a strong team may never miss; analysis runs are cut off at this height. */
 export const ANALYSIS_MAX_HEIGHT = 1500;
+/**
+ * Owner's noise tolerance of the sim checks, percentage points: medians are whole layers, and one
+ * layer is about 2-3 points for the regular profile, so a check fails only this far past its bound.
+ */
+export const NOISE_TOLERANCE_PP = 3;
 const MAX_RUN_MS = 60 * 60 * 1000;
 
 /** The part of a difficulty target that decides how the bot plays. */

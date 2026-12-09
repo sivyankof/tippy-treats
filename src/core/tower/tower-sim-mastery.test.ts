@@ -125,7 +125,12 @@ describe('mastery in the run', () => {
     );
     const spawn = only(untilFlying(sim), 'spawn');
     expect(spawn.layer.speed).toBeGreaterThan(0);
-    const rime = dropAt(sim, 22);
+    // Exactly between the plain and the Rime tolerance on a still tower, whatever the frame step.
+    const state = mutable(sim);
+    state.wobble = 0;
+    if (state.flying) state.flying.x = sim.topLayerX() + BALANCE.drop.perfectTolerance + 2;
+    sim.drop();
+    const rime = untilSettled(sim);
     expect(only(rime, 'land').quality).toBe('perfect');
     expect(only(rime, 'effect_end').effect).toBe('frosty');
   });

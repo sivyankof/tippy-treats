@@ -62,7 +62,7 @@ describe('rollFloatingCoin', () => {
     expect(fresh.next()).toBe(before);
   });
 
-  it('spawns about 35% of the time within the allowed offset', () => {
+  it('spawns at about the spawn chance within the allowed offset', () => {
     const rng = new Rng(42);
     const xs: number[] = [];
     const total = 4000;
@@ -70,8 +70,7 @@ describe('rollFloatingCoin', () => {
       const x = rollFloatingCoin(rng, BALANCE.coins.fromLayer, 400);
       if (x !== null) xs.push(x);
     }
-    expect(xs.length / total).toBeGreaterThan(0.31);
-    expect(xs.length / total).toBeLessThan(0.39);
+    expect(Math.abs(xs.length / total - BALANCE.coins.spawnChance)).toBeLessThan(0.04);
     expect(Math.min(...xs)).toBeGreaterThanOrEqual(400 - BALANCE.coins.maxOffset);
     expect(Math.max(...xs)).toBeLessThan(400 + BALANCE.coins.maxOffset);
     expect(Math.min(...xs)).toBeLessThan(400 - 200);

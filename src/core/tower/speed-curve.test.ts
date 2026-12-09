@@ -9,16 +9,18 @@ describe('speedCurve', () => {
   it('matches the control values of docs/02', () => {
     const control: [number, number][] = [
       [0, 540],
-      [20, 669],
-      [40, 785],
-      [60, 889],
-      [80, 981],
-      [100, 1060],
-      [120, 1125],
-      [140, 1178],
-      [160, 1217],
-      [180, 1241],
-      [200, 1250],
+      [20, 632],
+      [40, 720],
+      [60, 802],
+      [80, 879],
+      [100, 950],
+      [120, 1016],
+      [140, 1075],
+      [160, 1128],
+      [180, 1173],
+      [200, 1210],
+      [220, 1237],
+      [240, 1250],
     ];
     for (const [height, speed] of control) expect(Math.round(speedCurve(height))).toBe(speed);
   });
@@ -26,7 +28,7 @@ describe('speedCurve', () => {
   it('is one arc from the first layer: start, power and the ceiling from BALANCE.speed', () => {
     const { start, top, arcTo, power } = BALANCE.speed;
     expect(speedCurve(0)).toBe(start);
-    for (const h of [1, 17, 40, 41, 99, 159, 199]) {
+    for (const h of [1, 17, 40, 41, 99, 159, 199, 239]) {
       expect(speedCurve(h)).toBeCloseTo(start + (top - start) * (1 - (1 - h / arcTo) ** power), 9);
     }
   });

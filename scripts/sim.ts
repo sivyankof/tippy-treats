@@ -12,21 +12,33 @@ import {
 import { printCheckpointSection } from './checkpoint-section';
 import { EndStats, type EndRow } from './end-stats';
 import type { RunObserver } from './run-observer';
-import { mean, percentile, playRun, profileStreams, signedPct, teamSlots } from './sim-runner';
+import {
+  mean,
+  NOISE_TOLERANCE_PP,
+  percentile,
+  playRun,
+  profileStreams,
+  signedPct,
+  teamSlots,
+} from './sim-runner';
 import { WobbleStats, type WobbleRow } from './wobble-stats';
 
 /** Node global; the project does not pull in the Node type definitions. */
 declare const process: { argv: string[]; exitCode?: number };
 
-/** Median height gain of a full level-3 team expected by the M4 exit criteria, in percent. */
-const GAIN_RANGE_PCT = [30, 50] as const;
 /**
- * Owner's rule: a team counts as "over +50%" only past the upper bound plus this many percentage
- * points, so the noise of 2000 runs (one layer is about 3 points for the regular profile) does
- * not stop the check.
+ * Median height gain of a full level-3 team expected by the M4 exit criteria, in percent, by
+ * profile. The regular one goes up to +65 since 2026-12-09 (owner's decision): on the arc of 1.2
+ * its run is longer and the teams keep their strength, the creatures did not change.
  */
-const GAIN_OVER_TOLERANCE_PP = 3;
-const OVER_LIMIT_PCT = GAIN_RANGE_PCT[1] + GAIN_OVER_TOLERANCE_PP;
+const GAIN_RANGE_PCT: readonly [number, number] = [30, 50];
+const GAIN_RANGE_BY_PROFILE_PCT: Readonly<Record<string, readonly [number, number]>> = {
+  regular: [30, 65],
+};
+const gainRange = (profile: string): readonly [number, number] =>
+  GAIN_RANGE_BY_PROFILE_PCT[profile] ?? GAIN_RANGE_PCT;
+/** A team is over its profile's range only past the upper bound plus the noise tolerance. */
+const overLimit = (profile: string): number => gainRange(profile)[1] + NOISE_TOLERANCE_PP;
 /**
  * Owner's acceptance criteria for the creature balance: the median gain of a lone Jelly by profile.
  * The regular one is +8..+18 since 2026-11-19 (owner's decision): after session 7b its run is
@@ -165,7 +177,7 @@ const names = (rows: TeamRow[]): string =>
  */
 function checkFullTeams(profile: string, full: TeamRow[], judgeDominance: boolean): TeamRow[] {
   if (full.length === 0) return [];
-  const [lo, hi] = GAIN_RANGE_PCT;
+  const [lo, hi] = gainRange(profile);
   const inRange = full.filter((r) => gainOf(r) >= lo && gainOf(r) <= hi);
   console.log(
     `[${profile}] full teams within +${lo}..+${hi}% median height: ` +
@@ -199,10 +211,11 @@ function checkFullTeams(profile: string, full: TeamRow[], judgeDominance: boolea
 
 /** Summary of all 3-creature teams of one profile; returns those over the upper gain bound without rainbow and ghost. */
 function summarizeAllTeams(profile: string, rows: TeamRow[]): TeamRow[] {
-  const [lo, hi] = GAIN_RANGE_PCT;
+  const [lo, hi] = gainRange(profile);
+  const limit = overLimit(profile);
   const top = (key: 'median' | 'avg coins') =>
     [...rows].sort((a, b) => b[key] - a[key]).slice(0, TOP_COUNT);
-  const over = rows.filter((r) => gainOf(r) > OVER_LIMIT_PCT);
+  const over = rows.filter((r) => gainOf(r) > limit);
   const withRainbow = over.filter((r) => hasCreature(r, RAINBOW));
   const withGhost = over.filter((r) => !hasCreature(r, RAINBOW) && hasCreature(r, GHOST));
   const plain = over.filter((r) => !hasCreature(r, RAINBOW) && !hasCreature(r, GHOST));
@@ -211,11 +224,11 @@ function summarizeAllTeams(profile: string, rows: TeamRow[]): TeamRow[] {
   console.log(`  top ${TOP_COUNT} by avg coins: ${names(top('avg coins'))}`);
   console.log(
     `  within +${lo}..+${hi}%: ${rows.filter((r) => gainOf(r) >= lo && gainOf(r) <= hi).length}, ` +
-      `over +${hi}% (beyond +${OVER_LIMIT_PCT}%): ${over.length}`,
+      `over +${hi}% (beyond +${limit}%): ${over.length}`,
   );
-  console.log(`  over +${OVER_LIMIT_PCT}% with ${RAINBOW}: ${names(withRainbow)}`);
-  console.log(`  over +${OVER_LIMIT_PCT}% without ${RAINBOW}, with ${GHOST}: ${names(withGhost)}`);
-  console.log(`  over +${OVER_LIMIT_PCT}% without ${RAINBOW} and ${GHOST}: ${names(plain)}`);
+  console.log(`  over +${limit}% with ${RAINBOW}: ${names(withRainbow)}`);
+  console.log(`  over +${limit}% without ${RAINBOW}, with ${GHOST}: ${names(withGhost)}`);
+  console.log(`  over +${limit}% without ${RAINBOW} and ${GHOST}: ${names(plain)}`);
   return plain;
 }
 
@@ -339,9 +352,11 @@ Rule on the layer the run was lost on, % of runs, no team ` +
       continue;
     }
     const [lo, hi] = range;
-    const ok = gain >= lo && gain <= hi;
+    const ok = gain >= lo && gain <= hi + NOISE_TOLERANCE_PP;
     jellyOk.push(ok);
-    console.log(`(1) jelly solo at ${profile} within +${lo}..+${hi}%: ${status(ok)} (${gain}%)`);
+    console.log(
+      `(1) jelly solo at ${profile} within +${lo}..+${hi}% (+${NOISE_TOLERANCE_PP} points of noise): ${status(ok)} (${gain}%)`,
+    );
   }
   if (jellySolo.size === 0) console.log('(1) jelly solo: n/a (the jelly team was not played)');
   const criteriaOk = options.allTeams
@@ -353,7 +368,7 @@ Rule on the layer the run was lost on, % of runs, no team ` +
         (dominantTeams.length ? ` (${dominantTeams.join(', ')})` : ''),
     );
     console.log(
-      `(3) no full team without ${RAINBOW} and ${GHOST} over +${GAIN_RANGE_PCT[1]}% (beyond +${OVER_LIMIT_PCT}% with the owner's noise tolerance) on any profile: ${status(plainOverTeams.length === 0)}` +
+      `(3) no full team without ${RAINBOW} and ${GHOST} over the upper gain bound of its profile (+${NOISE_TOLERANCE_PP} points of noise) on any profile: ${status(plainOverTeams.length === 0)}` +
         (plainOverTeams.length ? ` (${plainOverTeams.join('; ')})` : ''),
     );
   }

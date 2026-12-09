@@ -28,8 +28,8 @@ export const BALANCE = {
   speed: {
     start: 540,
     top: 1250,
-    arcTo: 200,
-    power: 1.9,
+    arcTo: 240,
+    power: 1.6,
   },
   drop: {
     perfectTolerance: 20,
@@ -73,7 +73,7 @@ export const BALANCE = {
   },
   coins: {
     fromLayer: 5,
-    spawnChance: 0.35,
+    spawnChance: 0.28,
     maxOffset: 260,
     /** Coins for one collected floating coin before the caramel multiplier. */
     collectAmount: 1,
@@ -89,7 +89,7 @@ export const BALANCE = {
   golden: {
     every: 25,
     perfectBerries: 1,
-    normalCoins: 10,
+    normalCoins: 8,
   },
   zones: {
     length: 20,
@@ -203,8 +203,8 @@ export const DIFFICULTY = {
   tolerance: 0.25,
   targets: [
     { id: 'novice', timingSdMs: 70, medianHeight: [18, 26] },
-    { id: 'regular', timingSdMs: 45, medianHeight: [30, 45] },
-    { id: 'expert', timingSdMs: 25, medianHeight: [80, 120] },
+    { id: 'regular', timingSdMs: 45, medianHeight: [42, 56] },
+    { id: 'expert', timingSdMs: 25, medianHeight: [120, 160] },
     // Live-player calibration (a tester's runs, no ads, no debug), not a design target:
     // sd 20 ms puts the median near 100 layers and a 100-layer run near 80 coins (docs/02, section 12).
     { id: 'strong', timingSdMs: 20, medianHeight: [110, 130], analysisOnly: true },

@@ -9,7 +9,7 @@ import {
   type CheckpointSample,
 } from './checkpoint-runs';
 import { SESSION_TIME } from './session-time';
-import { mean, percentile, signedPct } from './sim-runner';
+import { mean, NOISE_TOLERANCE_PP, percentile, signedPct } from './sim-runner';
 
 /**
  * The checkpoint section of `npm run sim`: runs from every start height for the bot profiles,
@@ -30,8 +30,6 @@ const SECTION_PLAYERS: ReadonlyArray<{ profile: string; team: SimTeamSet; level:
   { profile: 'strong', team: NO_TEAM, level: 1 },
   { profile: 'strong', team: STRONG_COIN_TEAM, level: COIN_TEAM_LEVEL },
 ];
-/** Owner's noise tolerance: about one layer for the regular profile. */
-const TOLERANCE_PP = 3;
 
 /**
  * Checks printed for reference only, not in the verdict (owner's decision 2026-11-19): (c) and (d)
@@ -106,7 +104,7 @@ export function judgeCheck(
   if (REFERENCE_CHECKS.has(check))
     return { kind: 'reference', text: `${signedPct(delta)} reference` };
   const accepted = ACCEPTED[acceptedKey];
-  if (accepted !== undefined && delta <= TOLERANCE_PP) {
+  if (accepted !== undefined && delta <= NOISE_TOLERANCE_PP) {
     // The advantage is gone: the check passes, and the accepted entry is no longer needed.
     return { kind: 'ok', text: `${signedPct(delta)} ok (accepted entry no longer needed)` };
   }
@@ -119,7 +117,7 @@ export function judgeCheck(
           text: `${signedPct(delta)} reference (accepted, limit ${signedPct(limit)})`,
         };
   }
-  return delta > TOLERANCE_PP
+  return delta > NOISE_TOLERANCE_PP
     ? { kind: 'fail', text: `${signedPct(delta)} FAIL` }
     : { kind: 'ok', text: `${signedPct(delta)} ok` };
 }
@@ -167,7 +165,7 @@ export function printCheckpointSection(runs: number, profile: string | null): Ch
   );
   console.log(
     'Duration is the sim clock of the run (placed layers only). A start from a checkpoint must not beat the run from zero by more than ' +
-      `${TOLERANCE_PP} percentage points on (a) median placed layers vs median height from zero, (b) median coins per run, (c) coins per minute, (d) placed layers per minute; (e) and (f) are (c) and (d) per minute of play with the ${SESSION_TIME.resultsSec} s results screen after every run; (g) and (h) count the price of the start, with berries at the worst exchange rate (${COINS_PER_BERRY} coins per berry): value = mean coins + (mean berries earned - berry price) x rate, per minute of run + ${SESSION_TIME.resultsSec} s results; (g) a berry start, (h) an ad start (heights with an ad only: no berry price, + ${SESSION_TIME.adSec} s ad). Both are compared with the same value of the run from zero (its berries counted, no price). ` +
+      `${NOISE_TOLERANCE_PP} percentage points on (a) median placed layers vs median height from zero, (b) median coins per run, (c) coins per minute, (d) placed layers per minute; (e) and (f) are (c) and (d) per minute of play with the ${SESSION_TIME.resultsSec} s results screen after every run; (g) and (h) count the price of the start, with berries at the worst exchange rate (${COINS_PER_BERRY} coins per berry): value = mean coins + (mean berries earned - berry price) x rate, per minute of run + ${SESSION_TIME.resultsSec} s results; (g) a berry start, (h) an ad start (heights with an ad only: no berry price, + ${SESSION_TIME.adSec} s ad). Both are compared with the same value of the run from zero (its berries counted, no price). ` +
       `The verdict is (a), (b) and (e)-(h); (c) and (d) count the run minute alone and print for reference (owner's decision 2026-11-19). Accepted advantages print for reference with the limit past which they fail again (accepted value + ${ACCEPTED_DRIFT_PP} points): ${Object.entries(
         ACCEPTED,
       )
@@ -183,7 +181,7 @@ export function printCheckpointSection(runs: number, profile: string | null): Ch
     counts[kind]++;
     if (kind === 'fail') failures.push(`${label}: ${text}`);
     // Reference values over the tolerance are listed with their numbers, so a drift stays in sight.
-    if ((kind === 'reference' && d > TOLERANCE_PP) || text.includes('no longer needed')) {
+    if ((kind === 'reference' && d > NOISE_TOLERANCE_PP) || text.includes('no longer needed')) {
       references.push(`${label}: ${text}`);
     }
     return text;
@@ -266,7 +264,7 @@ export function printCheckpointSection(runs: number, profile: string | null): Ch
   widthRows.forEach((row) => console.log(row));
   const list = (lines: string[]): string => lines.map((line) => `\n  ${line}`).join('');
   console.log(
-    `\nReference, not in the verdict ((c) and (d) over +${TOLERANCE_PP}%, accepted advantages): ${references.length}${list(references)}`,
+    `\nReference, not in the verdict ((c) and (d) over +${NOISE_TOLERANCE_PP}%, accepted advantages): ${references.length}${list(references)}`,
   );
   console.log(
     `\nCheckpoint checks: ${counts.ok} ok, ${counts.reference} reference, ${counts.fail} FAIL${list(failures)}`,

@@ -675,12 +675,13 @@ describe('golden layers', () => {
     expect(sim.state.layers.at(-1)?.kind).toBe('golden');
   });
 
-  it('pays 10 coins for a normal golden layer', () => {
+  it('pays BALANCE.golden.normalCoins for a normal golden layer', () => {
+    const { normalCoins } = BALANCE.golden;
     const sim = goldenSim();
     const events = drop(sim, 100);
     expect(only(events, 'golden')).toEqual({ type: 'golden', perfect: false });
-    expect(only(events, 'coin_collect').amount).toBe(10);
-    expect(sim.state).toMatchObject({ berries: 0, score: 12, coins: 10 });
+    expect(only(events, 'coin_collect').amount).toBe(normalCoins);
+    expect(sim.state).toMatchObject({ berries: 0, score: 12, coins: normalCoins });
   });
 
   it('does not multiply the golden coins or the golden score', () => {
@@ -690,7 +691,7 @@ describe('golden layers', () => {
       { id: 'sprinkle', layersLeft: 5, level: 1, boosted: false, value: 2 },
     );
     drop(sim, 100);
-    expect(sim.state.coins).toBe(10);
+    expect(sim.state.coins).toBe(BALANCE.golden.normalCoins);
     expect(sim.state.score).toBe(24);
   });
 
