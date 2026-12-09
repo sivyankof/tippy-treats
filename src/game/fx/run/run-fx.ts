@@ -151,6 +151,7 @@ export class RunFx {
       this.flyingView,
       this.landingFx.particles,
       weather,
+      this.landingFx.ring,
     );
     this.lapEdges = new LapEdges(scene, this.tower);
     this.goalLine =
@@ -353,7 +354,7 @@ export class RunFx {
     const ability = this.abilityFx;
     fxGuard.call('ability-events', ability, ability.handleEvents, events, state, memo, mods, cam);
     fxGuard.call('coin-events', this.coinFx, this.coinFx.handleEvents, events, state, cam);
-    fxGuard.call('flying-events', this.flyingFx, this.flyingFx.handleEvents, events);
+    fxGuard.call('flying-events', this.flyingFx, this.flyingFx.handleEvents, events, state);
     fxGuard.call('guest-events', this.guest, this.guest.handleEvents, events, state);
   }
 

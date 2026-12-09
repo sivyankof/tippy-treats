@@ -16,6 +16,7 @@ import { effectsMode } from '../../app/effects-mode';
 import { fxGuard } from '../../common/fx-guard';
 import { waveStep } from '../../fx/common/anim-curves';
 import { moodForWobble, type MouthKind, type Reaction } from '../creatures/face-state';
+import { Admiration } from './admiration';
 import { CollapsePrep } from './collapse-prep';
 import { GlazeDripGrowth } from '../glaze/glaze-drip-growth';
 import { LandingPrep } from './landing-prep';
@@ -123,6 +124,9 @@ export class TowerView {
   private bandBottom = Infinity;
   private calm = true;
   private lookTarget: { x: number; y: number } | null = null;
+  /** The layers below a landed master look up at it. */
+  private readonly admiration = new Admiration();
+  private joyMs = 0;
   private topMouthHint: MouthKind | undefined;
 
   constructor(
@@ -385,13 +389,20 @@ export class TowerView {
       dtMs,
       this.weatherContext(),
     );
+    this.admiration.advance(dtMs);
+    const joy = this.admiration.takeJoy();
+    if (joy) {
+      for (let i = joy.from; i <= joy.to; i++)
+        this.active.get(i)?.faceView.react('joy', this.joyMs);
+    }
+    const admired = this.active.get(this.admiration.target);
     for (const [index, view] of this.active) {
       const face = view.faceView;
       const drift = mood === 'calm' ? 0 : -this.sway.shownOffset(index) * swayEyeLag;
       face.setMood(mood);
       face.setMouthHint(index === top ? this.topMouthHint : undefined);
       face.setPupilDrift(Math.max(-swayEyeMax, Math.min(swayEyeMax, drift)));
-      const target = this.lookTarget;
+      const target = admired && this.admiration.looks(index) ? admired : this.lookTarget;
       face.lookAt(target ? target.x - view.x : 0, target ? target.y - view.y : 0);
       this.motion.phase = index * MATERIAL_PHASE_STEP;
       if (view.tick(dtMs, this.motion)) this.rainbowJoke(index, view);
@@ -403,6 +414,15 @@ export class TowerView {
       this.licks.stop();
       this.glazeGrowth.clearFalls();
     }
+  }
+
+  /**
+   * The `count` layers right below layer `index` (0-based) look up at it for `lookMs`, then look
+   * pleased for `joyMs` (a master has landed).
+   */
+  admire(index: number, count: number, lookMs: number, joyMs: number): void {
+    this.admiration.start(index, count, lookMs);
+    this.joyMs = joyMs;
   }
 
   /** Every drawn face looks at the world point; `undefined` makes them look straight ahead. */

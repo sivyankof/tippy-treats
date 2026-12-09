@@ -236,6 +236,14 @@ export const SFX = {
     ] satisfies TimedTone[],
   },
 
+  /** A level-5 creature layer makes its entrance: a short two-note rising trill, quieter than the chime. */
+  masterEntrance: {
+    notes: [
+      { delay: 0, wave: 'triangle', freq: 1047, attack: 0.004, duration: 0.12, gain: 0.08 },
+      { delay: 0.06, wave: 'triangle', freq: 1568, attack: 0.004, duration: 0.3, gain: 0.09 },
+    ] satisfies TimedTone[],
+  },
+
   /** The star of the Rainbow layer pops a small rainbow: a quiet two-note rising ding. */
   rainbowJoke: {
     notes: [

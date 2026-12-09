@@ -45,6 +45,7 @@ import { bakeGoalArt } from '../fx/run/goal-line';
 import { GOAL_LINE } from '../../data/run/goal-line';
 import { bakeTongue } from '../objects/glaze/tongue-view';
 import { bakeStripTextures } from '../objects/glaze/tongue-strip-texture';
+import { bakeMasterEntranceTextures } from '../fx/creatures/master-entrance-textures';
 import { bakeMasteryFrame } from '../ui/creatures/mastery-frame';
 import { bakeHudGlyphs } from '../ui/creatures/hud-glyphs';
 import { bakeTallyGlyphs } from '../ui/economy/tally-glyphs';
@@ -73,6 +74,7 @@ const PRIME_STEPS: ReadonlyArray<(scene: Phaser.Scene) => void> = [
   createCreatureIconTextures,
   createGrownCreatureIconTextures,
   bakeMasteryFrame,
+  bakeMasterEntranceTextures,
   bakeHudGlyphs,
   bakeTowerHudGlyphs,
   bakeTallyGlyphs,
