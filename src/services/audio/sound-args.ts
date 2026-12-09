@@ -19,6 +19,7 @@ export interface SoundArgs {
   berry: [];
   ability: [rarity: Rarity];
   rainbowChime: [];
+  masterEntrance: [];
   rainbowJoke: [];
   cloudPuff: [];
   shieldPop: [];

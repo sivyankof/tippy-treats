@@ -8,6 +8,9 @@ import { GoldenFx } from '../economy/golden-fx';
 import { wallGlazeDrops, wallKnockBurst } from '../creatures/material-fx';
 import type { Particles } from '../common/particles';
 import { RuleFx } from '../zones/rule-fx';
+import { MasterEntrance } from '../creatures/master-entrance';
+import type { PerfectRing } from './perfect-ring';
+import { fxGuard } from '../../common/fx-guard';
 
 /**
  * What is laid around the flying layer beyond its own picture: the look of the zone rules
@@ -18,6 +21,7 @@ export class FlyingFx {
   private readonly rules: RuleFx;
   private readonly golden: GoldenFx;
   private readonly bursts: AbilityBursts;
+  private readonly master: MasterEntrance;
 
   constructor(
     scene: Phaser.Scene,
@@ -25,14 +29,17 @@ export class FlyingFx {
     private readonly flying: FlyingLayerView,
     particles: Particles,
     weather: WeatherId,
+    ring: PerfectRing,
   ) {
     this.rules = new RuleFx(scene, flying, particles, weather);
     this.golden = new GoldenFx(scene, tower, flying, particles);
     this.bursts = new AbilityBursts(particles);
+    this.master = new MasterEntrance(scene, tower, flying, particles, ring);
   }
 
-  handleEvents(events: readonly SimEvent[]): void {
+  handleEvents(events: readonly SimEvent[], state: Readonly<TowerState>): void {
     this.rules.handleEvents(events);
+    fxGuard.call('master-entrance-events', this.master, this.master.handleEvents, events, state);
   }
 
   /** Call after the flying view was synced for this frame. `ghostMaster`: the clouds are see-through (meringue level 5). */
@@ -40,6 +47,7 @@ export class FlyingFx {
     const pos = this.flying.position();
     const hidden = this.rules.update(dtMs, timeMs, state, pos, ghostMaster);
     this.golden.update(dtMs, timeMs, state, pos, hidden);
+    fxGuard.call('master-entrance', this.master, this.master.update, dtMs, state, hidden);
     const touch = this.flying.takeWallTouch();
     if (touch && !hidden) {
       const { knock, creature, x, y, directionDeg, drops, dropSize, glaze } = touch;

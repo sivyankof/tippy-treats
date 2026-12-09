@@ -12,7 +12,7 @@ import {
 
 const cfg = RULE_ANIM.outline;
 /** Room the outline takes beyond the layer body on each side: the gap and the glow around the stroke. */
-const REACH = cfg.pad + OUTLINE_MARGIN;
+export const OUTLINE_REACH = cfg.pad + OUTLINE_MARGIN;
 
 /**
  * A pulsing red outline laid around the flying layer of a rush: it shows from the spawn on, so
@@ -60,7 +60,7 @@ export class RushOutline {
   ): void {
     this.image.setVisible(on);
     if (!on) return;
-    const wide = Math.max(Math.round(width + REACH * 2), cfg.slice * 2);
+    const wide = Math.max(Math.round(width + OUTLINE_REACH * 2), cfg.slice * 2);
     if (wide !== this.width) {
       this.width = wide;
       this.image.setSize(wide, OUTLINE_HEIGHT);

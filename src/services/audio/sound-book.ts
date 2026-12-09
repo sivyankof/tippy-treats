@@ -267,6 +267,11 @@ export const SOUND_BOOK: SoundBook = {
     priority: 'normal',
     play: (s) => s.sequence(SFX.rainbowChime.notes),
   },
+  masterEntrance: {
+    group: 'creature',
+    priority: 'normal',
+    play: (s) => s.sequence(SFX.masterEntrance.notes),
+  },
   rainbowJoke: {
     group: 'creature',
     priority: 'normal',

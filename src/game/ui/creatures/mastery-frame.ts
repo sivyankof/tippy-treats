@@ -36,6 +36,32 @@ export function masteryFrameKey(body: FrameBody = COLLECTION_BODY): string {
 const CROWN_LIGHT_SHARE = 0.55;
 const GLINT_RADIUS_SHARE = 0.22;
 
+/** Draws the crown-star of the gold frame (gold, a dark outline, a light inner star and a white glint) around (cx, cy). */
+export function drawCrownStar(
+  g: Phaser.GameObjects.Graphics,
+  cx: number,
+  cy: number,
+  r: number,
+): void {
+  const f = MASTERY_FRAME;
+  fillOutlinedPolygon(
+    g,
+    starPoints(cx, cy, r, f.crown.notch, f.crown.points),
+    parseHex(f.gold),
+    parseHex(f.goldDark),
+    f.crown.outline,
+  );
+  fillOutlinedPolygon(
+    g,
+    starPoints(cx, cy, r * CROWN_LIGHT_SHARE, f.crown.notch, f.crown.points),
+    parseHex(f.goldLight),
+    parseHex(f.goldLight),
+    0,
+  );
+  g.fillStyle(parseHex(f.crown.white), 1);
+  g.fillCircle(cx, cy, r * GLINT_RADIUS_SHARE);
+}
+
 /** Bakes the gold frame of a plate once (the key is kept when it exists); returns the key. Put it at the plate centre. */
 export function bakeMasteryFrame(scene: Phaser.Scene, body: FrameBody = COLLECTION_BODY): string {
   const size = masteryFrameSize(body);
@@ -79,22 +105,7 @@ export function bakeMasteryFrame(scene: Phaser.Scene, body: FrameBody = COLLECTI
     const cx = x + spot.cx;
     const cy = y + spot.cy;
     const r = spot.r;
-    fillOutlinedPolygon(
-      g,
-      starPoints(cx, cy, r, f.crown.notch, f.crown.points),
-      gold,
-      dark,
-      f.crown.outline,
-    );
-    fillOutlinedPolygon(
-      g,
-      starPoints(cx, cy, r * CROWN_LIGHT_SHARE, f.crown.notch, f.crown.points),
-      light,
-      light,
-      0,
-    );
-    g.fillStyle(parseHex(f.crown.white), 1);
-    g.fillCircle(cx, cy, r * GLINT_RADIUS_SHARE);
+    drawCrownStar(g, cx, cy, r);
   });
   return key;
 }

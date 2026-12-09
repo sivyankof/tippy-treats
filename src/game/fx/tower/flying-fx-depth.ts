@@ -6,6 +6,9 @@ export const FLYING_FX_DEPTH = {
   behind: DEPTH.flying - 0.5,
   /** The red outline of a rush layer, over the layer and its coats. */
   outline: DEPTH.flyingCoat + 0.5,
+  /** The gold outline and the crown of a master's entrance: over the layer and its coats. */
+  masterOutline: DEPTH.flyingCoat + 0.52,
+  masterCrown: DEPTH.flyingCoat + 0.56,
   /** Sparkles that circle the golden layer. */
   sparkles: DEPTH.flyingCoat + 0.6,
   /** A cloud bank: over everything that belongs to the layer, so that it hides all of it. */
