@@ -26,6 +26,14 @@
 
         </activity>
 
+        <!-- Resumes the game once after the Play Games SDK starts (TippyGamesPlugin.start). -->
+        <activity
+            android:name=".GamesWakeActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/GamesWakeTheme" />
+
         <!-- Firebase Analytics starts off; the game turns it on or off by the consent (docs/09, section 6). -->
         <meta-data
             android:name="firebase_analytics_collection_enabled"

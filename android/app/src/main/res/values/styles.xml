@@ -14,6 +14,12 @@
         <item name="android:windowBackground">@color/game_background</item>
     </style>
 
+    <!-- GamesWakeActivity: nothing to see, no animation in or out. -->
+    <style name="GamesWakeTheme" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowNoDisplay">false</item>
+    </style>
+
     <!-- Launch theme: the system splash of Android 12+ (and its compat version) in the game colour. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>

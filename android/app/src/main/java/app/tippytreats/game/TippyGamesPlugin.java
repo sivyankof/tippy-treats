@@ -2,8 +2,11 @@ package app.tippytreats.game;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.Logger;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -26,9 +29,12 @@ import org.json.JSONObject;
  * game maps its own ids, src/data/games/google-ids.ts). Every method resolves; nothing rejects.
  *
  * The SDK starts on the first `start`, not at app launch: the game calls it on Home once the first
- * run is over, so Google's welcome banner never covers the first launch and the tutorial. A player
- * without a Play Games profile is not asked to make one by itself (SUPPRESS_GAME_PROFILE_CREATION
- * in the manifest); the sign-in on a tap does it.
+ * run is over, so Google's sign-in sheet and welcome banner never cover the first launch and the
+ * tutorial. The SDK learns the current activity only when one resumes, so right after it starts
+ * the invisible GamesWakeActivity opens and closes, the game resumes, and only then the first
+ * answer is asked (without it Google's windows could not open). A player without a Play Games
+ * profile is not asked to make one by itself (SUPPRESS_GAME_PROFILE_CREATION in the manifest);
+ * the sign-in on a tap does it.
  */
 @CapacitorPlugin(name = "TippyGames")
 public class TippyGamesPlugin extends Plugin {
@@ -37,25 +43,51 @@ public class TippyGamesPlugin extends Plugin {
     private static final int REQUEST_BOARD = 9004;
     private static final int REQUEST_ACHIEVEMENTS = 9003;
 
+    /** How long the first answer waits for the game to resume after GamesWakeActivity. */
+    private static final long WAKE_TIMEOUT_MS = 2000;
+
     /** `unavailable` until the SDK answers the first time, then `signed_out` or `signed_in`. */
     private String status = "unavailable";
     private boolean started = false;
+    /** The first `start` waits here until the game resumed once after the SDK started. */
+    private Runnable afterWake;
 
     @PluginMethod
     public void start(PluginCall call) {
-        if (!started) {
-            if (!supported()) {
-                resolveStatus(call);
-                return;
-            }
-            PlayGamesSdk.initialize(getContext());
-            started = true;
+        if (started) {
+            askStatus(call);
+            return;
         }
+        if (!supported()) {
+            resolveStatus(call);
+            return;
+        }
+        PlayGamesSdk.initialize(getContext());
+        started = true;
+        afterWake = () -> askStatus(call);
+        try {
+            getActivity().startActivity(new Intent(getActivity(), GamesWakeActivity.class));
+            getActivity().overridePendingTransition(0, 0);
+        } catch (Exception e) {
+            runAfterWake();
+            return;
+        }
+        new Handler(Looper.getMainLooper()).postDelayed(this::runAfterWake, WAKE_TIMEOUT_MS);
+    }
+
+    private void askStatus(PluginCall call) {
         PlayGames.getGamesSignInClient(getActivity()).isAuthenticated()
             .addOnCompleteListener(task -> {
                 setStatus(authenticated(task) ? "signed_in" : "signed_out");
                 resolveStatus(call);
             });
+    }
+
+    /** Runs the waiting first answer once: on the resume after the wake, or on its timeout. */
+    private void runAfterWake() {
+        Runnable next = afterWake;
+        afterWake = null;
+        if (next != null) next.run();
     }
 
     @PluginMethod
@@ -82,13 +114,18 @@ public class TippyGamesPlugin extends Plugin {
     @PluginMethod
     public void submitScore(PluginCall call) {
         String board = call.getString("board");
-        Long value = call.getLong("value");
+        // A whole number from the page arrives as an Integer, which getLong does not take.
+        Object raw = call.getData().opt("value");
+        Long value = raw instanceof Number ? ((Number) raw).longValue() : null;
         if (!signedIn() || board == null || value == null) {
             resolveOk(call, false);
             return;
         }
         PlayGames.getLeaderboardsClient(getActivity()).submitScoreImmediate(board, value)
-            .addOnCompleteListener(task -> resolveOk(call, task.isSuccessful()));
+            .addOnCompleteListener(task -> {
+                if (!task.isSuccessful()) warn("submitScore", task);
+                resolveOk(call, task.isSuccessful());
+            });
     }
 
     /**
@@ -125,7 +162,10 @@ public class TippyGamesPlugin extends Plugin {
         }
         Tasks.whenAllComplete(tasks).addOnCompleteListener(done -> {
             boolean ok = true;
-            for (Task<?> task : tasks) ok &= task.isSuccessful();
+            for (Task<?> task : tasks) {
+                if (!task.isSuccessful()) warn("reportAchievements", task);
+                ok &= task.isSuccessful();
+            }
             resolveOk(call, ok);
         });
     }
@@ -155,6 +195,10 @@ public class TippyGamesPlugin extends Plugin {
     @Override
     protected void handleOnResume() {
         super.handleOnResume();
+        if (afterWake != null) {
+            runAfterWake();
+            return;
+        }
         if (!started || getActivity() == null) return;
         PlayGames.getGamesSignInClient(getActivity()).isAuthenticated()
             .addOnCompleteListener(task -> setStatus(authenticated(task) ? "signed_in" : "signed_out"));
@@ -180,6 +224,12 @@ public class TippyGamesPlugin extends Plugin {
             }
         }
         call.resolve();
+    }
+
+    /** A failed call goes to the log only: the game treats it as not delivered and tries again later. */
+    private void warn(String what, Task<?> task) {
+        Exception e = task.getException();
+        Logger.warn(getLogTag(), what + " failed: " + (e == null ? "cancelled" : e.getMessage()));
     }
 
     private boolean signedIn() {
