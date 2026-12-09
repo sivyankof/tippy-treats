@@ -58,6 +58,8 @@ export interface DebugParams {
   games?: WebGamesMode;
   /** `?cloud=on|off|fail|slow` plays the iCloud save in the browser (no cloud without it). */
   cloud?: WebCloudMode;
+  /** `?brand=play`: the texts name Google Play Games and their Saved Games, as on Android. */
+  brand?: 'play';
   /** `?device=b` (letters and digits): the browser keeps a save of its own under that name, so two tabs play two devices of the cloud stub. */
   device?: string;
 }
@@ -141,6 +143,7 @@ export function parseDebugParams(search: string): DebugParams {
   if (isWebGamesMode(games)) result.games = games;
   const cloud = params.get('cloud');
   if (isWebCloudMode(cloud)) result.cloud = cloud;
+  if (params.get('brand') === 'play') result.brand = 'play';
   const device = params.get('device');
   if (device !== null && /^[a-z0-9]{1,12}$/i.test(device)) result.device = device;
   const safe = parseSafeInsets(params.get('safe'));

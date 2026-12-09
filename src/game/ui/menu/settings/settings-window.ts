@@ -34,6 +34,7 @@ import { createLinkButton } from './link-button';
 import { createGamesRow } from './games-row';
 import { gamesShown } from '../../../games/games-actions';
 import { cloudAfterReset, cloudSync } from '../../../cloud/cloud-actions';
+import { brandText } from '../../../common/brand-text';
 import { createCloudRow } from './cloud-row';
 
 const cfg = MENU.settings;
@@ -331,7 +332,7 @@ function askReset(scene: Phaser.Scene, onReset: () => void): void {
   const cloudOn = status !== 'unsupported' && status !== 'off';
   openConfirmWindow(scene, {
     title: t('settings.resetAsk.title'),
-    text: t(cloudOn ? 'settings.resetAsk.textCloud' : 'settings.resetAsk.text'),
+    text: brandText(cloudOn ? 'settings.resetAsk.textCloud' : 'settings.resetAsk.text'),
     cancelLabel: t('settings.resetAsk.cancel'),
     confirmLabel: t('settings.resetAsk.next'),
     confirmFill: PALETTE.accentSecondary,

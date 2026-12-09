@@ -1,8 +1,8 @@
 import type * as Phaser from 'phaser';
 import type { Button } from '../ui/common/button';
 import type { BoardId } from '../../data/games/boards';
-import { t } from '../../i18n';
-import { gamesBrand, services } from '../../services';
+import { services } from '../../services';
+import { brandText } from '../common/brand-text';
 import { gameState } from '../../state';
 import { utcDay } from '../../util/calendar';
 import { now } from '../../util/clock';
@@ -18,23 +18,9 @@ import {
 
 let sync: GamesSync | null = null;
 
-/** Texts that name the platform's game services. */
-const BRAND_TEXT = {
-  game_center: {
-    signIn: 'games.signIn',
-    signedIn: 'games.signedIn',
-    signInHint: 'games.signInHint',
-  },
-  play_games: {
-    signIn: 'games.play.signIn',
-    signedIn: 'games.play.signedIn',
-    signInHint: 'games.play.signInHint',
-  },
-} as const;
-
 /** A text that names the game services of this platform: "Sign in to Game Center" / "… Play Games". */
-export function gamesText(name: keyof (typeof BRAND_TEXT)['game_center']): string {
-  return t(BRAND_TEXT[gamesBrand][name]);
+export function gamesText(name: 'signIn' | 'signedIn' | 'signInHint'): string {
+  return brandText(`games.${name}`);
 }
 
 /**

@@ -15,7 +15,7 @@ import { createAdMobAdsPlugin } from './rewarded-video/plugin';
 import type { ConsentService } from './consent/types';
 import { WebConsent } from './consent/web';
 import { NativeConsent } from './consent/native';
-import { readDebugParams } from '../util/debug-params';
+import { readDebugParams, type DebugParams } from '../util/debug-params';
 import type { AdsDevControl, AdsService } from './rewarded-video/types';
 import { createBrowserAudioContext, WebAudioService } from './audio/web';
 import { audioLog } from './audio/audio-log';
@@ -94,7 +94,7 @@ export interface Services {
   rating: RatingService;
   /** Game Center on iOS, Google Play Games on Android; unavailable in the browser (`?games=` plays it in dev). */
   games: GamesService;
-  /** The cloud copy of the save: iCloud on iOS; no cloud on Android (Saved Games come later in 1.2) and in the browser (`?cloud=` plays it in dev). */
+  /** The cloud copy of the save: iCloud on iOS, Saved Games of Play Games on Android; none in the browser (`?cloud=` plays it in dev). */
   cloudSave: CloudSaveService;
 }
 
@@ -171,16 +171,26 @@ const debugLog = DEBUG_TOOLS ? (line: string): void => console.info(line) : null
 
 /**
  * `TippyGames`: on iOS Game Center and the iCloud key-value store (`ios/App/App/TippyGamesPlugin.swift`),
- * on Android Google Play Games (`android/.../TippyGamesPlugin.java`, no cloud there yet).
+ * on Android Google Play Games and their Saved Games (`android/.../TippyGamesPlugin.java`).
  */
 const tippyGames = native ? registerPlugin<GamesPlugin & CloudPlugin>('TippyGames') : null;
-const iosCloud = platform === 'ios' ? tippyGames : null;
 
 /** Play Games is on once every id is in `src/data/games/google-ids.ts`. */
 const androidGamesIds = native && platform === 'android' ? googleGamesIds() : null;
 
-/** Whose game services the texts name: Google Play Games where they run, Game Center elsewhere. */
-export const gamesBrand: 'game_center' | 'play_games' = androidGamesIds ? 'play_games' : 'game_center';
+/** Debug parameters of the page (dev and internal builds); none in the app. */
+const pageDebug: Partial<DebugParams> =
+  native || typeof window === 'undefined' ? {} : readDebugParams();
+
+/** The cloud of the app: iCloud on iOS, Saved Games where Play Games is on. */
+const nativeCloud = platform === 'ios' || androidGamesIds ? tippyGames : null;
+
+/**
+ * Whose game services and cloud the texts name: Google Play Games where they run, Game Center
+ * and iCloud elsewhere; `?brand=play` shows the Android texts in the browser (dev).
+ */
+export const gamesBrand: 'game_center' | 'play_games' =
+  androidGamesIds || pageDebug.brand === 'play' ? 'play_games' : 'game_center';
 
 function nativeGames(plugin: GamesPlugin): GamesService | null {
   if (platform === 'ios') return new NativeGames(plugin);
@@ -195,12 +205,11 @@ function browserStorage(): StorageService {
     : new PrefixedStorage(new WebStorage(), `device_${device}:`);
 }
 
-/** The browser stub's mode; `none` (no cloud) in the store build, on Android and without `?cloud=`. */
-const webCloudMode =
-  native || typeof window === 'undefined' ? 'none' : (readDebugParams().cloud ?? 'none');
+/** The browser stub's mode; `none` (no cloud) in the store build, in the app and without `?cloud=`. */
+const webCloudMode = pageDebug.cloud ?? 'none';
 
-/** The platform has a cloud save at all (iOS, or the browser stub in a debug mode): the settings show its line. */
-export const cloudSaveShown = iosCloud !== null || webCloudMode !== 'none';
+/** The platform has a cloud save at all (iOS, Android with Play Games, or the browser stub in a debug mode): the settings show its line. */
+export const cloudSaveShown = nativeCloud !== null || webCloudMode !== 'none';
 
 /** The app's own plugin (`ios/App/App/TippyDevicePlugin.swift`, `android/.../TippyDevicePlugin.java`). */
 const tippyDevice = registerPlugin<DevicePlugin & ConsentSignalsPlugin>('TippyDevice');
@@ -276,7 +285,9 @@ export const services: Services = {
   notifications: native
     ? new NativeNotifications(LocalNotifications, (key) => t(key))
     : new WebNotifications(import.meta.env.DEV),
-  cloudSave: iosCloud ? new NativeCloudSave(iosCloud) : new WebCloudSave(webCloudMode, debugLog),
+  cloudSave: nativeCloud
+    ? new NativeCloudSave(nativeCloud)
+    : new WebCloudSave(webCloudMode, debugLog),
   games:
     (tippyGames && nativeGames(tippyGames)) ??
     new WebGames(

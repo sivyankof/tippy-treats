@@ -1,10 +1,11 @@
-import type * as Phaser from 'phaser';
+import * as Phaser from 'phaser';
 import type { CloudCopy } from '../../core/save/cloud-merge';
 import { gameState } from '../../state';
 import type { HomeAsk } from '../ui/menu/home/home-asks';
 import { openChoiceWindow, openFoundWindow } from '../ui/menu/cloud/cloud-windows';
 import { applySavedSettings, notificationsAnyOn } from '../app/apply-settings';
 import { askNotifPermission } from '../app/ask-notif-permission';
+import { windowDuck } from '../audio/music-cues';
 import { cloudSync } from './cloud-actions';
 import type { TakeHow } from './cloud-sync';
 import { summarize } from './cloud-summary';
@@ -66,3 +67,31 @@ export const cloudAsk: HomeAsk = {
     });
   },
 };
+
+/**
+ * A cloud decision that comes after this Home entry asked its questions (on Android the quiet
+ * sign-in to Play Games comes after the first cloud answer) is asked once Home is free: no window
+ * stands (it waits for the window of the day to close) and `idle` says Home is not leaving. Once
+ * per entry; a decision Home leaves before it is asked waits for the next entry, as before.
+ */
+export function askLateCloud(scene: Phaser.Scene, idle: () => boolean): void {
+  // A decision already due now is the entry's own question (`HOME_ASKS`): never asked twice.
+  let asked = cloudAsk.due();
+  // While a window stands, Home tries again every frame: a few booleans until Home is free.
+  const tryAsk = (): void => {
+    if (asked || !scene.sys.isActive() || !idle() || windowDuck.held) return;
+    scene.events.off(Phaser.Scenes.Events.UPDATE, tryAsk);
+    if (!cloudAsk.due()) return;
+    asked = true;
+    cloudAsk.run(scene, () => undefined);
+  };
+  const off = cloudSync().onStatus(() => {
+    if (asked || !cloudAsk.due()) return;
+    scene.events.off(Phaser.Scenes.Events.UPDATE, tryAsk).on(Phaser.Scenes.Events.UPDATE, tryAsk);
+    tryAsk();
+  });
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+    off();
+    scene.events.off(Phaser.Scenes.Events.UPDATE, tryAsk);
+  });
+}

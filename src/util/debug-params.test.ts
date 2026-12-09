@@ -75,6 +75,12 @@ describe('parseDebugParams', () => {
     expect(parseDebugParams('').stuckLeaf).toBeUndefined();
   });
 
+  it('reads the Play Games texts switch only as play', () => {
+    expect(parseDebugParams('?brand=play').brand).toBe('play');
+    expect(parseDebugParams('?brand=gc').brand).toBeUndefined();
+    expect(parseDebugParams('').brand).toBeUndefined();
+  });
+
   it('reads a signed whole day offset', () => {
     expect(parseDebugParams('?dayOffset=3').dayOffset).toBe(3);
     expect(parseDebugParams('?dayOffset=-2').dayOffset).toBe(-2);

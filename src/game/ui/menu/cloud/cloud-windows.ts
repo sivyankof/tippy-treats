@@ -3,6 +3,7 @@ import { CLOUD_WINDOW } from '../../../../data/common/cloud-window-layout';
 import { PALETTE } from '../../../../data/common/palette';
 import { getLang, t } from '../../../../i18n';
 import { formatSavedAt, type SaveSummary } from '../../../cloud/cloud-summary';
+import { brandText } from '../../../common/brand-text';
 import { createTextButton, type Button } from '../../common/button';
 import { createOutlinedText } from '../../common/outlined-text';
 import { PopupWindow } from '../../style/dialog-window';
@@ -131,7 +132,7 @@ export function openFoundWindow(
   const veil: VeilHandover = { in: shown ? 'shown' : 'fade' };
   let next: (() => void) | null = null;
   const popup = openBound(scene, t('cloud.found.title'), veil, () => next?.());
-  const text = bodyText(scene, t('cloud.found.text'), popup.innerWidth);
+  const text = bodyText(scene, brandText('cloud.found.text'), popup.innerWidth);
   const card = createSummaryCard(scene, cloud, popup.innerWidth);
   card.container.setPosition(0, text.height + cfg.textGap + card.height / 2);
   const cardBottom = text.height + cfg.textGap + card.height;
@@ -175,7 +176,7 @@ function openStartOverSure(scene: Phaser.Scene, cloud: SaveSummary, handlers: Fo
   const veil: VeilHandover = { in: 'shown' };
   let next: (() => void) | null = null;
   const popup = openBound(scene, t('cloud.startOverSure.title'), veil, () => next?.());
-  const text = bodyText(scene, t('cloud.startOverSure.text'), popup.innerWidth);
+  const text = bodyText(scene, brandText('cloud.startOverSure.text'), popup.innerWidth);
   const rowY = (row: number): number =>
     text.height + cfg.textGap + cfg.button.height / 2 + row * (cfg.button.height + cfg.buttonGap);
   const buttons: Button[] = [];
@@ -219,7 +220,7 @@ export function openChoiceWindow(
   handlers: ChoiceHandlers,
 ): void {
   const popup = openBound(scene, t('cloud.choice.title'), {});
-  const text = bodyText(scene, t('cloud.choice.text'), popup.innerWidth);
+  const text = bodyText(scene, brandText('cloud.choice.text'), popup.innerWidth);
   const cardWidth = (popup.innerWidth - cfg.cardGap) / 2;
   const { height: keepHeight, radius, shadowOffset, font } = cfg.keepButton;
   const layout = { width: cardWidth, height: keepHeight, radius, shadowOffset };
@@ -258,7 +259,7 @@ export function openChoiceWindow(
   const dx = (cardWidth + cfg.cardGap) / 2;
   const parts = [
     ...column(local, t('cloud.choice.device'), -dx, handlers.keepLocal),
-    ...column(cloud, t('cloud.choice.cloud'), dx, handlers.keepCloud),
+    ...column(cloud, brandText('cloud.choice.cloud'), dx, handlers.keepCloud),
   ];
   popup.content.add([text, ...parts]);
   popup.setContentHeight(

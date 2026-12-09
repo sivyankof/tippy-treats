@@ -29,6 +29,7 @@ import { openGiftWindow } from '../ui/menu/home/gift-window';
 import { HomeMapOpener } from '../ui/menu/climb-map/home-map-opener';
 import { startGamesOnHome } from '../games/games-actions';
 import { waitCloudOnHome } from '../cloud/cloud-actions';
+import { askLateCloud } from '../cloud/cloud-ask';
 import { openJournalFromHome } from '../ui/menu/journal/journal-window';
 import { openMissionsWindow } from '../ui/menu/missions/missions-window';
 import { openSettingsWindow } from '../ui/menu/settings/settings-window';
@@ -170,6 +171,7 @@ export class HomeScene extends Phaser.Scene {
       void waitCloudOnHome().then(() => {
         if (!this.sys.isActive() || this.leaving) return;
         this.setEnabled(true);
+        askLateCloud(this, () => !this.leaving);
         startGamesOnHome();
         if (data?.reopenSettings) this.openSettings();
         else if (!perfSession()) {

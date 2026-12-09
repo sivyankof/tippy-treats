@@ -25,8 +25,10 @@ import org.json.JSONObject;
 /**
  * Google Play Games for the game (src/services/games/native.ts, docs/09-services-analytics.md,
  * section 13), the Android side of the plugin TippyGames: the quiet sign-in, the sign-in on the
- * player's tap, the height leaderboard, achievements and Google's windows. Ids are Google's (the
- * game maps its own ids, src/data/games/google-ids.ts). Every method resolves; nothing rejects.
+ * player's tap, the height leaderboard, achievements and Google's windows, and the cloud copy of
+ * the save on Saved Games (TippySavedGames, section 14). Ids are Google's (the game maps its own
+ * ids, src/data/games/google-ids.ts). Every method resolves except a failed `cloudRead`, which
+ * rejects so the game can tell it from an empty cloud.
  *
  * The SDK starts on the first `start`, not at app launch: the game calls it on Home once the first
  * run is over, so Google's sign-in sheet and welcome banner never cover the first launch and the
@@ -52,6 +54,7 @@ public class TippyGamesPlugin extends Plugin {
     private volatile boolean started = false;
     /** The first `start` waits here until the game resumed once after the SDK started. */
     private volatile Runnable afterWake;
+    private final TippySavedGames savedGames = new TippySavedGames();
 
     @PluginMethod
     public void start(PluginCall call) {
@@ -184,6 +187,51 @@ public class TippyGamesPlugin extends Plugin {
         }
         PlayGames.getAchievementsClient(getActivity()).getAchievementsIntent()
             .addOnCompleteListener(task -> showWindow(call, task, REQUEST_ACHIEVEMENTS));
+    }
+
+    /** Saved Games answer only for a signed-in player (Saved Games are on in Play Console). */
+    @PluginMethod
+    public void cloudAvailable(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("available", signedIn());
+        call.resolve(result);
+    }
+
+    /** `{ text }` of the snapshot `key`, `{}` when there is none; rejects when Google fails. */
+    @PluginMethod
+    public void cloudRead(PluginCall call) {
+        String key = call.getString("key");
+        if (!signedIn() || key == null) {
+            call.reject("Saved Games unavailable");
+            return;
+        }
+        savedGames.read(getActivity(), key, call.getString("previousKey"), (text, error) -> {
+            if (error != null) {
+                Logger.warn(getLogTag(), "cloudRead failed: " + error.getMessage());
+                call.reject("Saved Games read failed", error);
+                return;
+            }
+            JSObject result = new JSObject();
+            if (text != null) result.put("text", text);
+            call.resolve(result);
+        });
+    }
+
+    /** Writes `previous` (when given), then `text` under `key`; a conflict's losing side goes under `previousKey`. `{ ok }`. */
+    @PluginMethod
+    public void cloudWrite(PluginCall call) {
+        String key = call.getString("key");
+        String text = call.getString("text");
+        String previousKey = call.getString("previousKey");
+        if (!signedIn() || key == null || text == null || previousKey == null) {
+            resolveOk(call, false);
+            return;
+        }
+        savedGames.write(getActivity(), key, text, previousKey, call.getString("previous"),
+            (ok, error) -> {
+                if (error != null) Logger.warn(getLogTag(), "cloudWrite failed: " + error.getMessage());
+                resolveOk(call, Boolean.TRUE.equals(ok));
+            });
     }
 
     /** The player may sign out in Google's windows or in the Play Games app meanwhile. */

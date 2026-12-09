@@ -3,22 +3,23 @@ import { MENU } from '../../../../data/common/menu-layout';
 import { t } from '../../../../i18n';
 import { realNow } from '../../../../util/clock';
 import { cloudSync } from '../../../cloud/cloud-actions';
+import { brandText } from '../../../common/brand-text';
 import { agoOf } from '../../../cloud/cloud-summary';
 import { createOutlinedText } from '../../common/outlined-text';
 import { fitText } from '../widgets/fit-text';
 
 const cfg = MENU.settings;
 
-/** The line of the iCloud row for the current status of the cloud copy. */
+/** The line of the cloud row (iCloud or Play Games) for the current status of the cloud copy. */
 function cloudLine(): string {
   const sync = cloudSync();
-  if (sync.status !== 'saved') return t(`cloud.status.${sync.status}`);
+  if (sync.status !== 'saved') return brandText(`cloud.status.${sync.status}`);
   const { key, n } = agoOf(sync.savedAt ?? realNow(), realNow());
-  return t('cloud.status.saved', { ago: t(`cloud.ago.${key}`, { n }) });
+  return brandText('cloud.status.saved', { ago: t(`cloud.ago.${key}`, { n }) });
 }
 
 /**
- * The iCloud line of the settings (docs/07-ui-screens.md, section 13), one info line high with
+ * The cloud line of the settings (docs/07-ui-screens.md, section 13), one info line high with
  * its top edge at `top`. It follows the status while the window stands and rewrites the "ago"
  * part on a timer.
  */

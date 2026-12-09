@@ -30,7 +30,10 @@ describe('NativeCloudSave', () => {
   it('reads the one key; no value is null; a failure rejects', async () => {
     const { p } = plugin();
     expect(await new NativeCloudSave(p).read()).toBe('copy');
-    expect(p.cloudRead).toHaveBeenCalledWith({ key: CLOUD.keys.copy });
+    expect(p.cloudRead).toHaveBeenCalledWith({
+      key: CLOUD.keys.copy,
+      previousKey: CLOUD.keys.previous,
+    });
     const empty = plugin({ cloudRead: vi.fn(() => Promise.resolve({})) });
     expect(await new NativeCloudSave(empty.p).read()).toBeNull();
     const broken = plugin({ cloudRead: vi.fn(() => Promise.reject(new Error('store'))) });
@@ -41,7 +44,11 @@ describe('NativeCloudSave', () => {
     const { p } = plugin();
     const cloud = new NativeCloudSave(p);
     expect(await cloud.write('new')).toBe(true);
-    expect(p.cloudWrite).toHaveBeenLastCalledWith({ key: CLOUD.keys.copy, text: 'new' });
+    expect(p.cloudWrite).toHaveBeenLastCalledWith({
+      key: CLOUD.keys.copy,
+      previousKey: CLOUD.keys.previous,
+      text: 'new',
+    });
     expect(await cloud.write('new', 'old')).toBe(true);
     expect(p.cloudWrite).toHaveBeenLastCalledWith({
       key: CLOUD.keys.copy,

@@ -53,6 +53,9 @@ export function bindCloud(outcome: LoadOutcome | null, afterAdopt: () => Promise
   }
   sync.start();
   gameState.onRunRecorded(() => void sync.sync());
+  // Saved Games answer only for a player signed in to Play Games, and the quiet sign-in comes
+  // on Home after the first answer: a sign-in or a sign-out reads the cloud again.
+  services.games.onStatus(() => void sync.sync());
   // Going to the background writes (within the interval); coming back reads what changed.
   // In the background the timers of the page stop: the write there does not wait for the interval.
   document.addEventListener(
