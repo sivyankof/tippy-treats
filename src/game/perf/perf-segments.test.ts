@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { zoneIndexOf } from '../../core/zones/zones';
 import { checkpointStartWidth, isCheckpointHeight } from '../../core/zones/checkpoints';
 import { BALANCE } from '../../data/tower/balance';
-import { missReachable } from './perf-drivers';
+import { config, MAX_STEPS, STEP } from '../../core/tower/sim-test-utils';
+import { TowerSim } from '../../core/tower/tower-sim';
+import { MissDriver } from './perf-drivers';
 import {
+  PERF,
   PERF_BUDGET,
   PERF_MENU,
   PERF_SEGMENTS,
@@ -62,14 +65,21 @@ describe('menu segments', () => {
 });
 
 describe('segments that wait for a miss', () => {
-  it('start on a tower whose top layer is narrow enough to be missed', () => {
+  it('start where the miss driver gets to a miss, at once or after one cut-down', () => {
     const misses = PERF_SEGMENTS.filter((segment) => segment.driver.kind === 'miss');
     expect(misses.map((segment) => segment.id)).toEqual(['collapse', 'results']);
     for (const segment of misses) {
-      const width = isCheckpointHeight(segment.start)
+      const startWidth = isCheckpointHeight(segment.start)
         ? checkpointStartWidth(segment.start)
         : BALANCE.layer.firstWidth;
-      expect(missReachable(width), segment.id).toBe(true);
+      const sim = new TowerSim(config({ seed: PERF.seed, startHeight: segment.start, startWidth }));
+      const driver = new MissDriver();
+      driver.arm();
+      for (let step = 0; step < MAX_STEPS && !driver.fired; step++) {
+        driver.observe(sim.update(STEP));
+        if (driver.shouldDrop(sim)) sim.drop();
+      }
+      expect(driver.fired, segment.id).toBe(true);
     }
   });
 });

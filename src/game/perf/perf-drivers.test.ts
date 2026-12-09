@@ -42,6 +42,32 @@ describe('MissDriver', () => {
     expect(driver.fired).toBe(true);
     expect(driver.shouldDrop(simWith(far, width))).toBe(false);
   });
+
+  it('cuts a layer too wide to miss near the wall, then fires on the miss that follows', () => {
+    const wide = 430;
+    const wall = BALANCE.layer.minCenterX;
+    const driver = new MissDriver();
+    driver.arm();
+    expect(driver.shouldDrop(simWith(wall + 40, wide))).toBe(false);
+    expect(driver.shouldDrop(simWith(wall + 5, wide))).toBe(true);
+    expect(driver.fired).toBe(false);
+    driver.observe([{ type: 'miss', shielded: false }]);
+    expect(driver.fired).toBe(true);
+    expect(driver.shouldDrop(simWith(far, width))).toBe(false);
+  });
+
+  it('does not count a miss the shield saved', () => {
+    const driver = new MissDriver();
+    driver.arm();
+    driver.observe([{ type: 'miss', shielded: true }]);
+    expect(driver.fired).toBe(false);
+  });
+
+  it('does not count a miss before it is armed', () => {
+    const driver = new MissDriver();
+    driver.observe([{ type: 'miss', shielded: false }]);
+    expect(driver.fired).toBe(false);
+  });
 });
 
 describe('createDriver', () => {
