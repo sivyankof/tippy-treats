@@ -34,3 +34,25 @@ Do you give your game objects faces, or is that cheating?
 Обрезка воспроизводится так: верхние 2200 из 2622 пикселей исходника.
 
 Метрики записать через сутки и через 7 дней.
+
+## Резерв (backlog, нужна запись 9:16)
+
+Не опубликован, дата не назначена; без «ок» Артёма не выходит. Нужна запись экрана 9:16 без субтитров (`../../../tippy-treats-store-assets/video/make/record.cjs`, веб-сборка в headless); запись — после отдельной просьбы Артёма. Не ставить в один день с постом A: другая идея, но те же слои с лицами.
+
+### Р3 · POV: 12 десертов моргают, зевают и паникуют
+
+- **Тема:** Game Dev. **Язык:** EN. Приём: «POV…» в первой строке (kevzh №1).
+- **Зачем:** узнаваемость игры у коллег; вопрос про idle-анимации, на такие в Game Dev отвечают.
+- **Факты:** 12 существ, реакции «моргают, зевают, паникуют, радуются» — из `../../../tippy-treats-store-assets/store-listing-draft.md`; разработчик — соло (подтверждено Артёмом 17.12).
+
+```text
+POV you teach 12 desserts to blink, yawn and panic 🍰
+
+Every layer in Tippy Treats has a face, and each creature reacts differently when the tower starts to lean. Solo dev, one tap, no account.
+
+Which indie game has the best idle animations?
+```
+
+Ответ 2/2: те же ссылки с `ct=threads`, что у поста A.
+
+Медиа: запись 9:16 крупным планом башни (моргание, зевок, испуг при наклоне), 8–12 с, без субтитров. Не брать: скрины стора с подписью, промо-ролик (вшиты субтитры, играет бот), `IMG_5597.MP4` (старая сборка, диалог ATT, «Demo: Puff»).
