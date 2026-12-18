@@ -35,6 +35,17 @@ Do you give your game objects faces, or is that cheating?
 
 Метрики записать через сутки и через 7 дней.
 
+## Журнал
+
+### 18.12.2026 — ответы в чужих постах (опубликованы по «ок» Артёма, тексты без правок)
+
+Все три ответа — под постами 17–18.12 из сообществ Indie Games и Game Dev. Лайков и подписок не ставили; реакции смотреть через сутки.
+
+- **@jaldikarbaka** (Indie Games), «Share your indie games and I will repost each one! No AI slop please» — https://www.threads.com/@jaldikarbaka/post/DhE72w4mmpE. Наш ответ со ссылками на оба магазина: https://www.threads.com/@asivyan/post/DhFouHvjaAp. Текст: «Solo dev here 👋 Tippy Treats: tap to stack living desserts into a tower that wobbles with every sloppy drop. 12 creatures with powers, 6 zones, plays offline, no lives or energy. iOS + Android 👇». Ссылки в том же ответе: App Store `…/id6835430596?ct=threads_reply`, Google Play с `referrer=utm_source=threads&utm_medium=social&utm_campaign=threads_reply`. Установки с метки смотреть в Play Console («Источники трафика» → UTM); у `ct=threads_reply` в App Store без provider ID данные в App Analytics могут не появиться — проверить.
+- **@blackhansoftware** (Game Dev), «What's one small detail in your game that you're ridiculously proud of» — https://www.threads.com/@blackhansoftware/post/DhFSEZ-jXEo. Наш ответ, без ссылки: https://www.threads.com/@asivyan/post/DhFqoXSjVHr. Текст: «A small one: in my stacking game the tower sways more with every sloppy drop, so you feel a run going wrong before it actually falls. Players may not notice it, but I love it.»
+- **@superyellows** (Game Dev), «I built my game's cover art in the game engine (Godot)…» — https://www.threads.com/@superyellows/post/DhDu-QWFEBZ. Наш ответ, без приложения и ссылки: https://www.threads.com/@asivyan/post/DhFwpo3DXRi. Текст: «Hand-drawn sprites assembled in 3D is a nice trick. Cover art made in-engine also means it can follow every build. Did you have to fight Godot's lighting to get that look?»
+- Порядок и интервал: #2 → #4 → #5 → #6 → #7, пауза 15–20 мин. Два других ответа этой серии (про таро, без ссылок) записаны в `arcanum/docs/marketing/threads-plan.md`.
+
 ## Резерв (backlog, нужна запись 9:16)
 
 Не опубликован, дата не назначена; без «ок» Артёма не выходит. Нужна запись экрана 9:16 без субтитров (`../../../tippy-treats-store-assets/video/make/record.cjs`, веб-сборка в headless); запись — после отдельной просьбы Артёма. Не ставить в один день с постом A: другая идея, но те же слои с лицами.
