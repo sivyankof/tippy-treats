@@ -31,7 +31,7 @@ type FileResponse = Pick<Response, 'ok' | 'status' | 'type'>;
  * The response carries the file. Status 0 counts too unless the response is opaque: the iOS app
  * serves its own files through Capacitor's `capacitor://` scheme, which answers a whole media
  * file (`.m4a`, `.mp3`...) with a plain URL response that has no HTTP status at all, so `fetch`
- * reports 0 while the body is the whole file (docs/08-architecture.md, journal 2026-11-20).
+ * reports 0 while the body is the whole file (docs/_archive/08-tech-journal.md, 2026-11-20).
  */
 export function carriesFile(response: FileResponse): boolean {
   return response.ok || (response.status === 0 && response.type !== 'opaque');

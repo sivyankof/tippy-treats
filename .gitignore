@@ -36,6 +36,8 @@ android/local.properties
 *.dSYM.zip
 *.apk
 *.aab
+*.zip
+/builds/
 
 # Signing keys and store credentials: never in the repository (docs/11a-device-build.md)
 *.jks

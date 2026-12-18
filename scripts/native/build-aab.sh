@@ -4,7 +4,8 @@
 # and a JDK 21 plus the Android SDK; by default the portable copies in ~/android-tools:
 #   bash scripts/native/build-aab.sh <build number> [--store]
 # Without --store the bundle is the internal build (debug menu in the settings). The bundle is
-# copied to ../tippy-treats-store-assets/builds/tippy-treats-<version>-<build>-<kind>.aab.
+# copied to ../tippy-treats-store-assets/builds/android/<version>-<build>/tippy-treats-<version>-<build>-<kind>.aab
+# (storage rule: docs/11a-device-build.md, section 0.1).
 set -euo pipefail
 
 build="${1:-}"
@@ -33,7 +34,7 @@ if [ "$kind" = "store" ]; then npm run app:sync; else npm run app:sync:internal;
 (cd android && ./gradlew --no-daemon bundleRelease -PbuildNumber="$build")
 
 version="$(node scripts/native/app-version.cjs)"
-out_dir="$repo/../tippy-treats-store-assets/builds"
+out_dir="$repo/../tippy-treats-store-assets/builds/android/$version-$build"
 out="$out_dir/tippy-treats-$version-$build-$kind.aab"
 mkdir -p "$out_dir"
 cp android/app/build/outputs/bundle/release/app-release.aab "$out"
