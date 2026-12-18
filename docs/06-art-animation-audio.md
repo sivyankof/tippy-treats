@@ -66,7 +66,7 @@
 
 Ключи текстур стабильны (`face_eye_open`, `fx_circle`…). Позже графику можно заменить работой художника без правок кода.
 
-**Исключение: иконка приложения.** Иконка для iPhone и Android — маркетинговый материал, она сделана вне правила «графика только кодом» и лежит вне репозитория (`tippy-treats-store-assets`: `tippy-icon-ios-1024.png`, `tippy-icon-android-foreground-1024.png`, `tippy-icon-android-background-1024.png`). Все размеры генерирует `scripts/native/make-icons.ps1`, результат закоммичен в `ios/` и `android/`. Заставка — сплошной цвет фона страницы `#2b1d16` (`docs/11a-device-build.md`), за ней загрузочный экран `index.html` (раздел 6, строка «Загрузочный экран»).
+**Исключение: иконка приложения.** Иконка для iPhone и Android — маркетинговый материал, она сделана вне правила «графика только кодом» и лежит вне репозитория (`tippy-treats-store-assets`: `tippy-icon-ios-1024.png`, `tippy-icon-android-foreground-1024.png`, `tippy-icon-android-background-1024.png`). Все размеры генерирует `scripts/native/make-icons.ps1` (только Windows; на macOS вручную, `11a-device-build.md`, раздел 0.2), результат закоммичен в `ios/` и `android/`. Заставка — сплошной цвет фона страницы `#2b1d16` (`docs/11a-device-build.md`), за ней загрузочный экран `index.html` (раздел 6, строка «Загрузочный экран»).
 
 ## 3. Анатомия слоя
 

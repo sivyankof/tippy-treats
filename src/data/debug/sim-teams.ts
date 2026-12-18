@@ -49,7 +49,7 @@ export function allFullTeams(): SimTeamSet[] {
 /**
  * Level-5 team numbers after the speed arc to 1250 (strong profile), kept for comparison only: the
  * team goal (best team without the rainbow at most x2.2, p99 at most 900, no run to the cut-off)
- * is paused until 1.1 (docs/03-creatures.md, "Цель бригад приостановлена"). Nothing fails on them.
+ * is paused until 1.3 (together with auto-difficulty; docs/03-creatures.md, "Цель бригад приостановлена"). Nothing fails on them.
  */
 export const TEAM_REFERENCE = {
   ratio: 2.66,

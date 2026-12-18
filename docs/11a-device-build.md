@@ -10,9 +10,9 @@
 | Проект Android | `android/` |
 | Настройки оболочки (идентификатор `app.tippytreats.game`, цвета заставки, системные панели) | `capacitor.config.json` |
 | Сборки в GitHub | вкладка **Actions** репозитория: процессы **iOS** и **Android**, запускаются только вручную |
-| Иконки (исходники) | `../tippy-treats-store-assets/` (папка рядом с репозиторием, вне git), все размеры генерирует `scripts/native/make-icons.ps1` (Windows PowerShell 5.1 и `System.Drawing`: запускается только на Windows, нужен при смене иконок) |
+| Иконки (исходники) | `../tippy-treats-store-assets/` (папка рядом с репозиторием, вне git), готовые размеры лежат в `ios/` и `android/`; при смене иконок их пересоздают вручную на macOS (раздел 0.2) |
 | Ключ подписи Android | `../tippy-treats-store-assets/android-signing/` (вне репозитория) |
-| Готовые файлы (подписанный AAB в сторе, примечания к выпуску) | `../tippy-treats-store-assets/builds/android/<версия>-<сборка>/` (вне репозитория), правило хранения: раздел 0.1 |
+| Готовые файлы (подписанный AAB в сторе, примечания к выпуску) | папка сборки в `../tippy-treats-store-assets/builds/` (вне репозитория), место и правило хранения: раздел 0.1 |
 
 Версия, которую видит игрок, одна на всё: она выводится из `version` в `package.json` (сейчас 1.2.0: идёт работа над выпуском 1.2, правило отдаёт «1.2»; в App Store 1.1 (37) с 2026-12-01, в Google Play 1.1 (17) с 2026-12-09) правилом `scripts/native/app-version.cjs`: нулевой третий номер отбрасывается (1.0.0 → **1.0**, 1.2.0 → 1.2, 1.0.3 → 1.0.3). Эту версию показывает окно настроек, она уходит в `CFBundleShortVersionString` iPhone (`MARKETING_VERSION`: его пишет `scripts/native/native-ids.cjs` в `ios/App/ids.local.xcconfig`, сборка в GitHub передаёт его и в `xcodebuild`) и в `versionName` Android (Gradle сам спрашивает `node scripts/native/app-version.cjs` при каждой сборке, поэтому версия не отстаёт от `package.json`). Предварительная версия (`1.1.0-rc.1`) в магазины не уходит: правило её не принимает, игра в разработке показывает её как есть.
 
@@ -33,7 +33,17 @@
 - Внутренние, отладочные и промежуточные артефакты (внутренний AAB, отладочный APK, `android/app/build`, `dist`, архивы) не хранятся и удаляются: они пересобираются командами.
 - iOS-сборки локально не хранятся: TestFlight и GitHub Actions.
 - После публикации новой версии предыдущая сборка удаляется вручную.
-- `scripts/native/build-aab.sh` кладёт AAB в `builds/android/<версия>-<сборка>/`, там же лежат примечания к выпуску (`release-notes.md`). Внутренний AAB (без `--store`) скрипт кладёт туда же: после проверки его удаляют.
+- `scripts/native/build-aab.sh` сам создаёт папку сборки и кладёт в неё AAB; рядом лежат примечания к выпуску (`release-notes.md`). Внутренний AAB (без `--store`) скрипт кладёт туда же: после проверки его удаляют.
+
+### 0.2. Иконки и заставки на macOS
+
+Скрипт `scripts/native/make-icons.ps1` написан для Windows PowerShell (`System.Drawing`), на Mac не запускается, версии для sh у него нет. Результаты лежат в репозитории, пересоздавать их нужно только при смене файлов иконок в `../tippy-treats-store-assets/`. Вручную это делается так (команды проверены на macOS: `sips` встроен, для двух шагов нужен Python с Pillow, `python3 -m pip install pillow`):
+
+1. Иконка iPhone: файл `tippy-icon-ios-1024.png` без прозрачности, 1024 × 1024. `sips -z 1024 1024 <папка>/tippy-icon-ios-1024.png --out ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`.
+2. Слои адаптивной иконки Android: размер 108 × масштаб плотности (mdpi 108, hdpi 162, xhdpi 216, xxhdpi 324, xxxhdpi 432). В `android/app/src/main/res/mipmap-<плотность>/` кладутся `ic_launcher_foreground.png` (из `tippy-icon-android-foreground-1024.png`) и `ic_launcher_background.png` (из `tippy-icon-android-background-1024.png`): `sips -z <размер> <размер> <исходник> --out <файл>`, по циклу `for pair in mdpi:108 hdpi:162 xhdpi:216 xxhdpi:324 xxxhdpi:432; do d=${pair%%:*}; n=${pair##*:}; …; done`.
+3. Значки Android 7 (`ic_launcher.png` и круглый `ic_launcher_round.png`; 48, 72, 96, 144 и 192 px): берётся середина слоёв (72 из 108 dp), фон и передний план накладываются (`Image.alpha_composite`, оба слоя открыты как `.convert('RGBA')`), круглый значок вырезается эллипсом. Делается в Pillow; край круга у маски жёстче, чем у скрипта.
+4. Заставка iPhone: три файла `splash-2732x2732.png`, `-1` и `-2` в `ios/App/App/Assets.xcassets/Splash.imageset/` — один цвет `#2b1d16` (фон страницы игры, `src/style.css`), 2732 × 2732 без прозрачности: `python3 -c "from PIL import Image; Image.new('RGB', (2732, 2732), (0x2b, 0x1d, 0x16)).save('splash-2732x2732.png')"`, затем две копии.
+5. После замены: `npm run app:sync` и проверка значков и заставки на устройстве.
 
 ## 1. iPhone: подпись и семь секретов в GitHub
 
@@ -55,7 +65,7 @@
 
 ### 1.4. Семь секретов
 
-Готовые команды с точными путями и значениями сессия выдаёт в отчёте, их нужно выполнить в терминале (на Windows — Git Bash). `gh` уже вошёл в аккаунт `sivyankof` с правом на репозиторий. Значение секрета нигде не печатается: файлы и пароль передаются в `gh` напрямую. Вид команд:
+Готовые команды с точными путями и значениями сессия выдаёт в отчёте, их нужно выполнить в терминале (zsh или bash). `gh` уже вошёл в аккаунт `sivyankof` с правом на репозиторий. Значение секрета нигде не печатается: файлы и пароль передаются в `gh` напрямую. Вид команд:
 
 | Секрет | Откуда |
 |---|---|
@@ -125,16 +135,16 @@ TIPPY_KEY_PASSWORD='ваш пароль' bash scripts/native/make-upload-key.sh
 ```
 Скрипт создаёт `android-signing/tippy-upload.p12` (ключ загрузки, псевдоним `upload`, на 30 лет) и локальный файл `android/keystore.properties`, которого нет в git (в нём `storeFile` — полный путь к файлу ключа на этом компьютере; после переноса проекта на другой компьютер путь поправить). Пароль храните сами (менеджер паролей). **Ключ и пароль нельзя терять**: с Google Play App Signing потерянный ключ загрузки можно заменить только через поддержку Google, это неделя-две без обновлений. Сделайте копию папки `android-signing` на другой диск.
 
-Пароль — только латиница, цифры и знаки ASCII: Java (Gradle, `jarsigner`) не принимает пароль хранилища PKCS12 с другими буквами, а OpenSSL в Git Bash на Windows читает кириллицу в кодировке 1251. Скрипт такой пароль отклоняет.
+Пароль — только латиница, цифры и знаки ASCII: Java (Gradle, `jarsigner`) не принимает пароль хранилища PKCS12 с другими буквами, а OpenSSL читает пароль в кодировке локали, и ключ с таким паролем потом открывался бы только в нём. Скрипт такой пароль отклоняет.
 
-**Сборка AAB** (терминал в папке проекта, на Windows — Git Bash; номер сборки — первый параметр):
+**Сборка AAB** (терминал в папке проекта; номер сборки — первый параметр):
 ```
 bash scripts/native/build-aab.sh 4            # внутренняя сборка (отладочное меню)
 bash scripts/native/build-aab.sh 4 --store    # сборка для игроков
 ```
 Ориентация: игра только вертикальная (`screenOrientation="portrait"`), из-за этого Google Play сам добавлял требование `android.hardware.screen.portrait` и предупреждал при отправке, что приложение недоступно устройствам без вертикального экрана. В манифесте оно объявлено необязательным (`<uses-feature android:name="android.hardware.screen.portrait" android:required="false" />`), предупреждения больше нет; на телефонах игра по-прежнему только вертикальная.
 
-Скрипт собирает веб-часть, переносит её в `android/`, собирает подписанный пакет, кладёт его в `../tippy-treats-store-assets/builds/android/<версия>-<номер>/tippy-treats-<версия>-<номер>-<internal|store>.aab` (что из этого хранить: раздел 0.1) и проверяет подпись (`jarsigner -verify`: «jar verified», подписант `CN=Tippy Treats`, отпечаток SHA-256 — тот же, что у `tippy-upload-certificate.pem`). Каждый следующий AAB для Google Play — с номером больше всех загруженных раньше: Play не примет номер, который уже был.
+Скрипт собирает веб-часть, переносит её в `android/`, собирает подписанный пакет, кладёт его в папку сборки как `tippy-treats-<версия>-<номер>-<internal|store>.aab` (раздел 0.1: что хранить) и проверяет подпись (`jarsigner -verify`: «jar verified», подписант `CN=Tippy Treats`, отпечаток SHA-256 — тот же, что у `tippy-upload-certificate.pem`). Каждый следующий AAB для Google Play — с номером больше всех загруженных раньше: Play не примет номер, который уже был.
 
 **Загрузка во внутреннее тестирование:**
 1. https://play.google.com/console → Tippy Treats → слева **Тестирование** (Testing) → **Внутреннее тестирование** (Internal testing).
@@ -257,7 +267,7 @@ base64 < android/app/google-services.json | tr -d '\n' | gh secret set FIREBASE_
 
 Состояние: iOS 1.1 (37) в App Store с 2026-12-01 (Game Center, копия сохранения в iCloud). Android 1.1 (17) «Доступен в Google Play» с 2026-12-09, 178 стран, полное внедрение, управляемая публикация выключена: выпуск выходит сам после проверки Google. На Android сервисы `games` и `cloud-save` пока заглушки: Play Игры и Saved Games придут в 1.2 (`plan-1.2.md`). Таблица сборок 1.1 и проверка на эмуляторе — `_archive/11a-history.md`, раздел «6.7».
 
-Пакет Android 1.1 (17): подпись ключом загрузки (`CN=Tippy Treats`, SHA-256 `FA:B8:02:34:…:8C:9E:F7:A1`), `versionCode` 17, `versionName` 1.1, `minSdkVersion` 24, `targetSdkVersion` 36. Примечания к выпуску en-US и ru-RU лежат рядом с пакетом: `../tippy-treats-store-assets/builds/android/1.1-17/release-notes.md`.
+Пакет Android 1.1 (17): подпись ключом загрузки (`CN=Tippy Treats`, SHA-256 `FA:B8:02:34:…:8C:9E:F7:A1`), `versionCode` 17, `versionName` 1.1, `minSdkVersion` 24, `targetSdkVersion` 36. Примечания к выпуску en-US и ru-RU лежат рядом с пакетом (`release-notes.md`, раздел 0.1).
 
 **Как выпускать обновление.**
 - iPhone: поднять версию и номер сборки (раздел 0), GitHub Actions **iOS** с `target: testflight`, **Internal build** без галочки; в App Store Connect завести версию, приложить сборку, отправить на проверку.

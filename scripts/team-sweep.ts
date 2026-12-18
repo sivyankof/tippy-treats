@@ -47,7 +47,7 @@ const DEFAULT_RUNS = 200;
 const DEFAULT_TOP = 5;
 const PCT_DIGITS = 1;
 /**
- * The owner's team goal (docs/03-creatures.md, "Цель бригад приостановлена") is paused until 1.1:
+ * The owner's team goal (docs/03-creatures.md, "Цель бригад приостановлена") is paused until 1.3 (together with auto-difficulty):
  * the report prints the current numbers next to `TEAM_REFERENCE` and never fails on them.
  */
 const REFERENCE_RUNS = 1000;
@@ -168,7 +168,7 @@ function report(files: string[]): void {
   if (best && bestRatio !== null && worstP99) {
     const { ratio, p99, cutRunsPer1000 } = TEAM_REFERENCE;
     console.log(
-      'reference (team goal paused until 1.1): ' +
+      'reference (team goal paused until 1.3): ' +
         `best no-rainbow team ${best.team} x${bestRatio.toFixed(2)}, ` +
         `highest p99 ${worstP99.team} ${worstP99.p99} on ${worstP99.runs} runs, ` +
         `${reaching} teams with cut runs; ` +
