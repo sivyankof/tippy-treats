@@ -205,8 +205,8 @@ export const DIFFICULTY = {
     { id: 'novice', timingSdMs: 70, medianHeight: [18, 26] },
     { id: 'regular', timingSdMs: 45, medianHeight: [42, 56] },
     { id: 'expert', timingSdMs: 25, medianHeight: [120, 160] },
-    // Live-player calibration (a tester's runs, no ads, no debug), not a design target:
-    // sd 20 ms puts the median near 100 layers and a 100-layer run near 80 coins (docs/02, section 12).
-    { id: 'strong', timingSdMs: 20, medianHeight: [110, 130], analysisOnly: true },
+    // Not a design target: the error was fitted to a tester's runs on an older, steeper speed curve,
+    // and the range is what the same error gives on the current one (docs/02, section 12).
+    { id: 'strong', timingSdMs: 20, medianHeight: [165, 200], analysisOnly: true },
   ] satisfies DifficultyTarget[],
 } as const;
