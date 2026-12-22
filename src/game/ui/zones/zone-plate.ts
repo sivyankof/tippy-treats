@@ -5,8 +5,7 @@ import { ZONES, type ZoneId } from '../../../data/zones/zones';
 import { t } from '../../../i18n';
 import { playFx } from '../../audio/fx-sound';
 import { DEG_TO_RAD, sineWave } from '../../../util/math';
-import { MENU } from '../../../data/common/menu-layout';
-import { fitScaleOf, fitText } from '../menu/widgets/fit-text';
+import { fitText, onFontRefresh } from '../menu/widgets/fit-text';
 import { createOutlinedText } from '../common/outlined-text';
 import { addSharedPicture } from '../common/shared-atlas';
 import { createVolumeImage, faceOffsetY, lookOf } from '../style/volume';
@@ -104,17 +103,21 @@ export class ZoneBanner {
 
   /** The label of `text` as a picture on the shared atlas; it goes with the scene. */
   private writeAhead(text: string): Phaser.GameObjects.Image {
-    const { scene, spec } = this;
+    const { scene } = this;
     const key = `ui_zone_name_${text}`;
-    const label = createOutlinedText(scene, 0, 0, text, spec.fontSize);
-    const { canvas, width } = label;
-    addSharedPicture(scene, key, canvas, canvas.width, canvas.height);
-    label.destroy();
+    const image = new Phaser.GameObjects.Image(scene, 0, faceOffsetY('card'), '__DEFAULT');
+    const write = (): void => {
+      if (scene.textures.exists(key)) scene.textures.remove(key);
+      const label = this.fit(createOutlinedText(scene, 0, 0, text, this.spec.fontSize));
+      addSharedPicture(scene, key, label.canvas, label.canvas.width, label.canvas.height);
+      image.setTexture(key).setScale(label.scaleX);
+      label.destroy();
+    };
+    write();
+    // A picture does not follow a font that arrives late, so it is written again.
+    onFontRefresh(image, write);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.textures.remove(key));
-    const room = this.width - spec.labelPad * 2;
-    return new Phaser.GameObjects.Image(scene, 0, faceOffsetY('card'), key)
-      .setScale(fitScaleOf(width, room, MENU.text.minFitScale))
-      .setVisible(false);
+    return image.setVisible(false);
   }
 
   private fit(label: Phaser.GameObjects.Text): Phaser.GameObjects.Text {
