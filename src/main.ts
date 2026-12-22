@@ -1,3 +1,5 @@
+// First: the modules below may call what an old WebView lacks.
+import './util/boot/old-webview';
 import * as Phaser from 'phaser';
 import './style.css';
 import { APP_VERSION, BUILD_HASH, BUILD_TIME } from './data/app/app-info';
