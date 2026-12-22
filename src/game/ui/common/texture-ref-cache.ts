@@ -52,11 +52,11 @@ export class TextureRefCache {
     return true;
   }
 
-  /** Removes (through `remove`) the oldest unused keys beyond `idleLimit`. */
-  evict(remove: (key: string) => void): void {
+  /** Removes (through `remove`) the oldest unused keys beyond `limit`: the idle limit, or 0 for every one of them. */
+  evict(remove: (key: string) => void, limit: number = this.idleLimit): void {
     let idle = [...this.refs].filter(([, users]) => users <= 0);
     for (const [key] of idle) {
-      if (idle.length <= this.idleLimit) break;
+      if (idle.length <= limit) break;
       this.refs.delete(key);
       this.reserved.delete(key);
       remove(key);

@@ -292,3 +292,8 @@ export function releaseLayerArt(scene: Phaser.Scene, key: string, forGood = fals
   if (forGood && layerRefs.dropIfIdle(key)) scene.textures.remove(key);
   layerRefs.evict((old) => scene.textures.remove(old));
 }
+
+/** Removes every layer picture nobody shows: the run is over and none of them comes back. */
+export function dropIdleLayerArt(scene: Phaser.Scene): void {
+  layerRefs.evict((old) => scene.textures.remove(old), 0);
+}

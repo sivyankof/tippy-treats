@@ -106,4 +106,16 @@ describe('TextureRefCache', () => {
     expect(evicted(cache)).toEqual(['idle']);
     expect(cache.isHeld('held')).toBe(true);
   });
+
+  it('evicts every unused key for a limit of 0, held ones stay', () => {
+    const cache = new TextureRefCache(5);
+    for (const key of ['a', 'b', 'c']) cache.acquire(key);
+    cache.release('a');
+    cache.release('c');
+    cache.reserve('c');
+    const removed: string[] = [];
+    cache.evict((key) => removed.push(key), 0);
+    expect(removed).toEqual(['a', 'c']);
+    expect(cache.isHeld('b')).toBe(true);
+  });
 });

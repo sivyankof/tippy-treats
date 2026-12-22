@@ -370,6 +370,7 @@ export class TowerView {
     this.sway.advance(dtMs);
     this.prep.tick();
     if (state.phase === 'await_continue' || state.phase === 'over') {
+      if (state.phase === 'over') this.collapsePrep.clearIdle();
       this.collapsePrep.tick(state.layers, this.cuts, this.layerCount);
     } else {
       this.collapsePrep.stop();
@@ -490,6 +491,8 @@ export class TowerView {
 
   /** Stops drawing the layers from this 0-based index up. */
   hideFrom(index: number): void {
+    // The tower falls: the pooled views give back the pictures they kept, the atlas page needs the room.
+    if (this.hiddenFrom === Infinity) for (const view of this.pool) view.releaseArt();
     this.hiddenFrom = Math.min(this.hiddenFrom, Math.max(0, index));
   }
 
@@ -543,6 +546,8 @@ export class TowerView {
 
   private release(index: number, view: LayerView): void {
     view.resetAnim().setVisible(false).setActive(false);
+    // In a run a pooled view keeps its picture (the layer may come back), in the collapse it does not.
+    if (this.hiddenFrom !== Infinity) view.releaseArt();
     this.active.delete(index);
     this.pool.push(view);
   }

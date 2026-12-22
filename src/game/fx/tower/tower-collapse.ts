@@ -62,6 +62,7 @@ export class TowerCollapse {
       this.dropLayer(this.next);
       this.next -= 1;
     }
+    this.opts.pieces.dropAbove(this.scrollY);
   }
 
   private dropLayer(index: number): void {

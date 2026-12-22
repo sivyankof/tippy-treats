@@ -9,6 +9,7 @@ import { LayerView } from '../../objects/tower/layer-view';
 import type { PieceMotion } from '../common/anim-curves';
 import { cutPieceAlpha, sagAmount } from '../cuts/cut-timeline';
 import { TimedPool, type PoolEntry } from '../common/timed-pool';
+import { lowestReach } from './piece-reach';
 
 export interface PieceSpawn extends PieceMotion {
   /** 1-based layer number: picks the colours. */
@@ -119,6 +120,19 @@ export class FallingPieces {
       baseAngle: opts.angle ?? 0,
     });
     return view;
+  }
+
+  /**
+   * The camera moves down only and its top edge is at `topY`: the pieces it has left behind for good
+   * are done, so their pictures leave the atlas page while the rest of the tower still needs room.
+   */
+  dropAbove(topY: number): void {
+    this.pool.eachLive((piece) => {
+      const { item, vy, gravity } = piece;
+      const leftMs = piece.lifeMs - piece.ageMs;
+      const reach = lowestReach({ y: item.y, vy, gravity, leftMs, width: item.drawnWidth });
+      if (reach < topY) piece.ageMs = piece.lifeMs;
+    });
   }
 
   /** Which piece the view is showing: changes when the pool hands the view to another piece. */

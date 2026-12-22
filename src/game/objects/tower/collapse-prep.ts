@@ -7,6 +7,7 @@ import { nextUnbaked } from './collapse-scan';
 import { dripTexturesFor } from '../glaze/glaze-drip-layer';
 import {
   acquireLayerArt,
+  dropIdleLayerArt,
   cakeColorsFor,
   creatureOfLayer,
   creatureStage,
@@ -41,6 +42,8 @@ export class CollapsePrep {
   /** Every layer from here up is known to have its picture: the scan goes on below it. */
   private scanFrom = Infinity;
   private armed = false;
+  /** The pictures the run kept for later have been dropped. */
+  private cleared = false;
 
   constructor(private readonly scene: Phaser.Scene) {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.stop());
@@ -77,10 +80,23 @@ export class CollapsePrep {
     dripTexturesFor(this.scene, creature, cakeColorsFor(creature, next + 1, golden).glaze);
   }
 
+  /**
+   * The run is over for good (nothing to continue any more): the unused pictures it kept leave the atlas
+   * page, which the falling tower fills more than anything else does. Asked every frame, done once.
+   */
+  clearIdle(): void {
+    if (this.cleared) return;
+    this.cleared = true;
+    dropIdleLayerArt(this.scene);
+    // A layer whose picture was only idle is baked again, and held this time.
+    this.scanFrom = Infinity;
+  }
+
   /** The run goes on (or is over for good): nothing is held or baked ahead any more. */
   stop(): void {
     if (!this.armed) return;
     this.armed = false;
+    this.cleared = false;
     this.scanFrom = Infinity;
     for (const key of this.ahead.values()) releaseLayerArt(this.scene, key);
     this.ahead.clear();
