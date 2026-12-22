@@ -6,25 +6,30 @@ import {
   type FlyingLayer,
   type LandingPreview,
 } from '../../../core/tower/sim-types';
+import { BACKDROP } from '../../../data/backdrop/backdrop';
+import { frameElapsedMs } from '../../fx/app/frame-clock';
 import { collectBakeSteps, type BakeStep } from '../../ui/common/bake-texture';
+import { QuietFrames } from '../backdrop/zones/zone-prep';
 import { dripTexturesFor } from '../glaze/glaze-drip-layer';
 import {
   cakeColorsFor,
   creatureOfLayer,
   creatureStage,
   lookCodeFor,
-  prepareLayerArt,
+  layerArtSteps,
 } from './layer-art';
 
 /** The bitten-off piece shows the sponge on the side that faced the tower: the opposite of the cut. */
 const OPPOSITE: Readonly<Record<CutSide, CutSide>> = { left: 'right', right: 'left' };
 
 /**
- * Makes the pictures a layer needs before it lands, one texture per frame, so the frame of the
- * landing (and of the next take-off) finds them baked: the glaze drips (known when the layer
- * takes off) and the pictures of the placed layer, of the piece bitten off it and of the plain
- * layer that flies next (known when it is dropped). Whatever is not ready in time is simply
- * baked by its first user, as before.
+ * Makes the pictures a layer needs before it lands, half a texture per frame (the drawing, then the
+ * upload), so the frame of the landing (and of the next take-off) finds them baked: the glaze drips
+ * (known when the layer takes off) and the pictures of the placed layer, of the piece bitten off it and
+ * of the plain layer that flies next (known when it is dropped). The fall is short (`BALANCE.layer.fallMs`,
+ * about seven frames for at most six steps), so its steps run every frame; the drips have the whole
+ * flight and wait for the quiet frames after the landing. Whatever is not ready in time is simply
+ * baked by its first user.
  */
 export class LandingPrep {
   /** Bakes for the layer in the fall, replaced when the drop it was made for changes. */
@@ -34,6 +39,8 @@ export class LandingPrep {
   private flightIndex = -1;
   private readonly noted: LandingPreview = newLandingPreview();
   private hasNoted = false;
+  /** Keeps the drips out of the busy frames (a landing with its effects). */
+  private readonly quiet = new QuietFrames(BACKDROP.prep.quiet);
 
   constructor(private readonly scene: Phaser.Scene) {}
 
@@ -76,15 +83,15 @@ export class LandingPrep {
     const look = lookCodeFor(preview.index, preview.kind === 'golden');
     const { creature, width, cut, pieceWidth } = preview;
     const stage = creatureStage(creature, hasNewLook(preview.level ?? 0), preview.index);
-    this.landing = [() => prepareLayerArt(scene, look, width, cut, creature, false, stage)];
+    this.landing = layerArtSteps(scene, look, width, cut, creature, false, stage);
     if (pieceWidth > 0 && cut) {
-      this.landing.push(() =>
-        prepareLayerArt(scene, look, pieceWidth, OPPOSITE[cut], creature, true, stage),
+      this.landing.push(
+        ...layerArtSteps(scene, look, pieceWidth, OPPOSITE[cut], creature, true, stage),
       );
     }
     // The next layer takes off this wide; it is a plain one unless the plan says otherwise (not known yet).
     const next = lookCodeFor(preview.index + 1, false);
-    this.landing.push(() => prepareLayerArt(scene, next, width, null));
+    this.landing.push(...layerArtSteps(scene, next, width, null));
   }
 
   /**
@@ -95,9 +102,11 @@ export class LandingPrep {
     this.hasNoted = false;
   }
 
-  /** Does the next bake, if any is waiting: one per frame. */
+  /** Does the next step, if any is waiting: one per frame. */
   tick(): void {
-    const step = this.landing.shift() ?? this.flight.shift();
+    // Asked every frame, so it knows the usual frame also while nothing waits.
+    const quiet = this.quiet.allow(frameElapsedMs());
+    const step = this.landing.shift() ?? (quiet ? this.flight.shift() : undefined);
     step?.();
   }
 }

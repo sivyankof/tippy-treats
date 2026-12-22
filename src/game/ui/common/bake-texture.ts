@@ -2,18 +2,29 @@ import type * as Phaser from 'phaser';
 import { paddedSize } from '../../../util/field-pad';
 import { clipGuardActive, drawProbed } from '../../common/clip-guard';
 import { drawGraphicsToCanvas } from '../../common/graphics-to-canvas';
+import { createCpuCanvas } from './cpu-canvas';
+import { repeatEdges } from './edge-margin';
 
 /** One deferred bake: draws and uploads a single texture. */
 export type BakeStep = () => void;
 
 let sink: BakeStep[] | null = null;
 
-/** Stores a finished canvas on the shared atlas; false when the key keeps a texture of its own. */
-export type SharedPictureStore = (
-  scene: Phaser.Scene,
-  key: string,
-  canvas: HTMLCanvasElement,
-) => boolean;
+/** The shared atlas as the bakes see it. */
+export interface SharedPictureStore {
+  /** The margin a picture of this key and size is drawn with, px; 0 when it keeps a texture of its own. */
+  marginOf(key: string, width: number, height: number): number;
+  /** Stores a finished picture with its margin; false when there is no room for it. */
+  add(scene: Phaser.Scene, key: string, picture: DrawnPicture): boolean;
+}
+
+/** A finished picture: `width` x `height` pixels at (`margin`, `margin`) of the canvas, its edges repeated in the margin. */
+export interface DrawnPicture {
+  canvas: HTMLCanvasElement;
+  width: number;
+  height: number;
+  margin: number;
+}
 
 // Set by shared-atlas.ts when it loads; kept apart so this module does not load Phaser itself.
 let sharedStore: SharedPictureStore | null = null;
@@ -92,7 +103,7 @@ export function bakeTexture(
 ): void {
   if (scene.textures.exists(key)) return;
   if (sink) {
-    let canvas: HTMLCanvasElement | null = null;
+    let picture: DrawnPicture | null = null;
     sink.push(
       () => {
         if (scene.textures.exists(key)) return;
@@ -100,14 +111,14 @@ export function bakeTexture(
         const previous = sink;
         sink = null;
         try {
-          canvas = drawPicture(scene, key, width, height, draw, finish);
+          picture = drawPicture(scene, key, width, height, draw, finish);
         } finally {
           sink = previous;
         }
       },
       () => {
-        if (canvas) storePicture(scene, key, canvas);
-        canvas = null;
+        if (picture) storePicture(scene, key, picture);
+        picture = null;
       },
     );
     return;
@@ -115,7 +126,10 @@ export function bakeTexture(
   storePicture(scene, key, drawPicture(scene, key, width, height, draw, finish));
 }
 
-/** The picture of a bake in a canvas of its own. */
+/**
+ * The picture of a bake in a canvas of its own. One that goes to the shared atlas is drawn with the
+ * margin of its cell at once, so it is sent to the video chip as it is, without a copy.
+ */
 function drawPicture(
   scene: Phaser.Scene,
   key: string,
@@ -123,34 +137,69 @@ function drawPicture(
   height: number,
   draw: (g: Phaser.GameObjects.Graphics) => void,
   finish?: (context: CanvasRenderingContext2D) => void,
-): HTMLCanvasElement {
+): DrawnPicture {
   const g = scene.add.graphics().setVisible(false);
   try {
     // The picture goes into a canvas first and the texture is made from the finished canvas,
     // so the GPU gets one upload instead of an empty one and a second after the drawing.
     const w = Math.ceil(width);
     const h = Math.ceil(height);
+    const margin = sharedStore?.marginOf(key, w, h) ?? 0;
     // The probe runs `finish` itself, so the measured picture is the kept one.
-    if (clipGuardActive()) return drawProbed(g, key, w, h, draw, finish);
+    if (clipGuardActive()) {
+      return withMargin(drawProbed(g, key, w, h, draw, finish), w, h, margin);
+    }
+    if (margin > 0) g.translateCanvas(margin, margin);
     draw(g);
     const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    drawGraphicsToCanvas(g, canvas, w, h);
-    // `finish` edits the finished pixels (cuts a piece out of the picture).
-    const context = finish ? canvas.getContext('2d') : null;
-    if (finish && context) finish(context);
-    return canvas;
+    canvas.width = w + margin * 2;
+    canvas.height = h + margin * 2;
+    drawGraphicsToCanvas(g, canvas, canvas.width, canvas.height);
+    if (finish || margin > 0) {
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      if (finish && context) {
+        // `finish` edits the finished pixels (cuts a piece out of the picture) from its own corner.
+        context.save();
+        context.translate(margin, margin);
+        finish(context);
+        context.restore();
+      }
+      if (margin > 0 && context) repeatEdges(context, w, h, margin);
+    }
+    return { canvas, width: w, height: h, margin };
   } finally {
     g.destroy();
   }
 }
 
+/** A copy of a finished `width` x `height` picture with its edges repeated `margin` pixels outwards. */
+export function withMargin(
+  source: CanvasImageSource,
+  width: number,
+  height: number,
+  margin: number,
+): DrawnPicture {
+  const { canvas, context } = createCpuCanvas(width + margin * 2, height + margin * 2);
+  context?.drawImage(source, 0, 0, width, height, margin, margin, width, height);
+  if (context && margin > 0) repeatEdges(context, width, height, margin);
+  return { canvas, width, height, margin };
+}
+
 /** Makes the texture `key` of a drawn picture, unless another bake has made it meanwhile. */
-function storePicture(scene: Phaser.Scene, key: string, canvas: HTMLCanvasElement): void {
+function storePicture(scene: Phaser.Scene, key: string, picture: DrawnPicture): void {
   if (scene.textures.exists(key)) return;
   // Small pictures drawn many times per frame share an atlas page (see shared-atlas.ts).
-  if (!sharedStore?.(scene, key, canvas)) scene.textures.addCanvas(key, canvas);
+  if (picture.margin > 0 && sharedStore?.add(scene, key, picture)) return;
+  scene.textures.addCanvas(key, withoutMargin(picture));
+}
+
+/** The picture alone, for a texture of its own. */
+export function withoutMargin(picture: DrawnPicture): HTMLCanvasElement {
+  const { canvas, width, height, margin } = picture;
+  if (margin === 0) return canvas;
+  const { canvas: copy, context } = createCpuCanvas(width, height);
+  context?.drawImage(canvas, -margin, -margin);
+  return copy;
 }
 
 /**

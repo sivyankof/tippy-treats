@@ -5,7 +5,13 @@ import { RectPacker, type PackedBox } from '../../../util/rect-packer';
 import { devWarn } from '../../common/dev-warn';
 import { asWebGLRenderer } from '../../app/webgl-renderer';
 import { createCpuCanvas } from './cpu-canvas';
-import { setSharedPicturePixels, setSharedPictureStore } from './bake-texture';
+import {
+  setSharedPicturePixels,
+  setSharedPictureStore,
+  withMargin,
+  withoutMargin,
+  type DrawnPicture,
+} from './bake-texture';
 
 /**
  * Small baked pictures share a few big textures ("pages"). Each picture stays a texture of its
@@ -20,7 +26,9 @@ import { setSharedPicturePixels, setSharedPictureStore } from './bake-texture';
 
 interface Cell {
   box: PackedBox;
-  picture: CanvasImageSource;
+  /** The picture with its edges repeated `SHARED_ATLAS.extrude` pixels outwards: exactly the pixels of the cell. */
+  picture: HTMLCanvasElement;
+  /** Size of the picture without that margin. */
   width: number;
   height: number;
   /** The page the cell is on (it moves when the pages are rebuilt smaller). */
@@ -226,39 +234,13 @@ function rebuildPages(manager: Phaser.Textures.TextureManager, pages: Page[]): v
   }
 }
 
-// One canvas for every extruded cell: a new canvas per picture costs more than resizing this one.
-let scratch: HTMLCanvasElement | null = null;
-
-/** The picture with its edge pixels repeated `e` pixels outwards on every side, on a shared canvas. */
-function extruded(source: CanvasImageSource, w: number, h: number, e: number): HTMLCanvasElement {
-  const cell = (scratch ??= document.createElement('canvas'));
-  const ctx = cell.getContext('2d');
-  if (!ctx) throw new Error('No 2d context');
-  if (cell.width === w + e * 2 && cell.height === h + e * 2) {
-    ctx.clearRect(0, 0, cell.width, cell.height);
-  } else {
-    cell.width = w + e * 2;
-    cell.height = h + e * 2;
-  }
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(source, 0, 0, w, h, e, e, w, h);
-  if (e > 0) {
-    // Edges: the outer row / column stretched over the margin; corners: the corner pixel.
-    ctx.drawImage(cell, e, e, w, 1, e, 0, w, e);
-    ctx.drawImage(cell, e, e + h - 1, w, 1, e, e + h, w, e);
-    ctx.drawImage(cell, e, 0, 1, h + e * 2, 0, 0, e, h + e * 2);
-    ctx.drawImage(cell, e + w - 1, 0, 1, h + e * 2, e + w, 0, e, h + e * 2);
-  }
-  return cell;
-}
-
-/** Copies a cell's extruded picture to the part of the page's GPU texture under it. */
+/** Copies a cell's picture to the part of the page's GPU texture under it. */
 function uploadCell(renderer: Phaser.Game['renderer'], page: Page, cell: Cell): void {
   const source = page.source;
   const gl = source.glTexture;
   const webgl = asWebGLRenderer(renderer);
   if (!webgl || !gl) return;
-  const image = extruded(cell.picture, cell.width, cell.height, SHARED_ATLAS.extrude);
+  const image = cell.picture;
   webgl.glTextureUnits.bind(gl, 0);
   webgl.glWrapper.updateTexturing({
     texturing: { flipY: source.flipY, premultiplyAlpha: gl.pma },
@@ -270,28 +252,23 @@ function uploadCell(renderer: Phaser.Game['renderer'], page: Page, cell: Cell): 
 }
 
 /**
- * Stores `source` (`width` x `height` pixels from its top-left corner) as the texture `key` on a
- * shared atlas page. The atlas keeps `source` while the texture lives, so it must not be drawn
- * into afterwards. Returns false when it does not fit a page; the caller then keeps a texture of its own.
+ * Stores `picture` (its margin is `SHARED_ATLAS.extrude`) as the texture `key` on a shared atlas page.
+ * The atlas keeps its canvas while the texture lives, so it must not be drawn into afterwards. Returns
+ * false when it does not fit a page; the caller then keeps a texture of its own.
  */
-export function addSharedPicture(
-  scene: Phaser.Scene,
-  key: string,
-  source: CanvasImageSource,
-  width: number,
-  height: number,
-): boolean {
+function addToAtlas(scene: Phaser.Scene, key: string, picture: DrawnPicture): boolean {
+  const { canvas, width, height } = picture;
   const manager = scene.sys.textures;
   const e = SHARED_ATLAS.extrude;
-  const cellW = width + e * 2;
-  const cellH = height + e * 2;
+  const cellW = canvas.width;
+  const cellH = canvas.height;
   const pages = pagesOf.get(manager) ?? [];
   pagesOf.set(manager, pages);
   const spot = findSpot(pages, cellW, cellH) ?? findSpot([openPage(scene, pages)], cellW, cellH);
   if (!spot) return false;
   notePeak(pages);
   const { box } = spot;
-  const cell: Cell = { box, picture: source, width, height, page: spot.page, texture: null };
+  const cell: Cell = { box, picture: canvas, width, height, page: spot.page, texture: null };
   uploadCell(scene.sys.game.renderer, cell.page, cell);
   cell.page.cells.set(key, cell);
   const texture = new AtlasCellTexture(manager, key, () => {
@@ -306,6 +283,21 @@ export function addSharedPicture(
   manager.emit(Phaser.Textures.Events.ADD, key, texture);
   manager.emit(Phaser.Textures.Events.ADD_KEY + key, texture);
   return true;
+}
+
+/**
+ * Stores a copy of `source` (`width` x `height` pixels from its top-left corner) as the texture `key`: on
+ * the shared atlas, or as a texture of its own when the atlas has no room.
+ */
+export function addSharedPicture(
+  scene: Phaser.Scene,
+  key: string,
+  source: CanvasImageSource,
+  width: number,
+  height: number,
+): void {
+  const picture = withMargin(source, width, height, SHARED_ATLAS.extrude);
+  if (!addToAtlas(scene, key, picture)) scene.textures.addCanvas(key, withoutMargin(picture));
 }
 
 /** The most pages and the most height of one page has had since the page was loaded (the benchmark reads it). */
@@ -342,12 +334,13 @@ export function moveToSharedAtlas(scene: Phaser.Scene, keys: readonly string[]):
     const { width, height } = source;
     if (!usesSharedAtlas(key, width, height)) continue;
     // The copy is drawn before the loaded texture goes, the key is then free for the atlas frame.
+    // At its own size: a drawing scaled to `width` x `height` would come out softer.
     const copy = document.createElement('canvas');
     copy.width = width;
     copy.height = height;
     copy.getContext('2d')?.drawImage(source.image as CanvasImageSource, 0, 0);
     manager.remove(key);
-    if (!addSharedPicture(scene, key, copy, width, height)) manager.addCanvas(key, copy);
+    addSharedPicture(scene, key, copy, width, height);
   }
 }
 
@@ -364,7 +357,8 @@ function sharedPicturePixel(
     if (x < 0 || y < 0 || x >= cell.width || y >= cell.height) return 0;
     const ctx = pixelContext();
     ctx.clearRect(0, 0, 1, 1);
-    ctx.drawImage(cell.picture, x, y, 1, 1, 0, 0, 1, 1);
+    const e = SHARED_ATLAS.extrude;
+    ctx.drawImage(cell.picture, x + e, y + e, 1, 1, 0, 0, 1, 1);
     const [r = 0, g = 0, b = 0] = ctx.getImageData(0, 0, 1, 1).data;
     return Phaser.Display.Color.GetColor(r, g, b);
   }
@@ -380,9 +374,9 @@ function pixelContext(): CanvasRenderingContext2D {
   return (pixelCtx = ctx);
 }
 
-setSharedPictureStore(
-  (scene, key, canvas) =>
-    usesSharedAtlas(key, canvas.width, canvas.height) &&
-    addSharedPicture(scene, key, canvas, canvas.width, canvas.height),
-);
+setSharedPictureStore({
+  marginOf: (key, width, height) =>
+    usesSharedAtlas(key, width, height) ? SHARED_ATLAS.extrude : 0,
+  add: addToAtlas,
+});
 setSharedPicturePixels(sharedPicturePixel);

@@ -11,7 +11,7 @@ import { PLAIN_LAYER, PLAIN_PAIRS, SPONGES } from '../../../data/tower/plain-lay
 import { ZONES } from '../../../data/zones/zones';
 import { TREASURE } from '../../../data/economy/treasure-anim';
 import { shade } from '../../../util/color';
-import { bakeTexture } from '../../ui/common/bake-texture';
+import { bakeTexture, collectBakeSteps, type BakeStep } from '../../ui/common/bake-texture';
 import { drawCreatureLayer, finishCreatureLayer } from '../creatures/creature-art';
 import { TextureRefCache } from '../../ui/common/texture-ref-cache';
 import { creatureColors } from '../creatures/creature-art/primitives';
@@ -212,6 +212,21 @@ export function acquireLayerArt(
   faceless = false,
   stage: CreatureStage = 'base',
 ): string {
+  const key = bakeLayerArt(scene, look, width, cut, creature, faceless, stage);
+  layerRefs.acquire(key);
+  return key;
+}
+
+/** Bakes the art unless it is there and returns its key; nobody is counted as its user. */
+function bakeLayerArt(
+  scene: Phaser.Scene,
+  look: number,
+  width: number,
+  cut: CutSide | null,
+  creature: CreatureId | null = null,
+  faceless = false,
+  stage: CreatureStage = 'base',
+): string {
   const w = artWidth(width);
   const key = layerArtKey(look, creature, w, cut, faceless, stage);
   const top = artTopPad(creature, stage);
@@ -232,16 +247,16 @@ export function acquireLayerArt(
       ? (context) => finishCreatureLayer(context, creature, w, texW / 2, centerY)
       : undefined,
   );
-  layerRefs.acquire(key);
   return key;
 }
 
 /**
- * Bakes the art ahead of its first use. No view holds it yet, so it stays idle (and the oldest
- * idle pictures go first) until a view takes it; a piece that leaves the game with the same picture
- * does not take it away before then (`releaseLayerArt` with `forGood`).
+ * The steps that bake the art ahead of its first use, one per frame: the drawing, then the texture made
+ * from it (a single cheap one when the picture is there already). No view holds it yet, so it stays idle
+ * (and the oldest idle pictures go first) until a view takes it; a piece that leaves the game with the
+ * same picture does not take it away before then (`releaseLayerArt` with `forGood`).
  */
-export function prepareLayerArt(
+export function layerArtSteps(
   scene: Phaser.Scene,
   look: number,
   width: number,
@@ -249,16 +264,27 @@ export function prepareLayerArt(
   creature: CreatureId | null = null,
   faceless = false,
   stage: CreatureStage = 'base',
-): void {
-  const key = acquireLayerArt(scene, look, width, cut, creature, faceless, stage);
-  layerRefs.reserve(key);
-  releaseLayerArt(scene, key);
+): BakeStep[] {
+  let key = '';
+  const steps = collectBakeSteps(() => {
+    key = bakeLayerArt(scene, look, width, cut, creature, faceless, stage);
+  });
+  const store = steps.pop();
+  return [
+    ...steps,
+    () => {
+      store?.();
+      layerRefs.acquire(key);
+      layerRefs.reserve(key);
+      releaseLayerArt(scene, key);
+    },
+  ];
 }
 
 /**
  * Gives a texture back; unused textures beyond the idle limit are removed. `forGood`: the picture showed a layer that
  * has left the game (a piece that fell off the screen), so it is removed at once when nobody else holds it and no
- * picture baked ahead waits for its user under the same key (`prepareLayerArt`), instead of pushing a picture that may
+ * picture baked ahead waits for its user under the same key (`layerArtSteps`), instead of pushing a picture that may
  * come back out of the idle ones (and holding its cell on the shared atlas).
  */
 export function releaseLayerArt(scene: Phaser.Scene, key: string, forGood = false): void {

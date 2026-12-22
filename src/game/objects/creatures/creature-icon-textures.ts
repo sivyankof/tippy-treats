@@ -83,7 +83,7 @@ function moveToAtlas(
   if (!pixels) return false;
   scene.textures.remove(key);
   const { size } = CREATURE_ICON;
-  if (!addSharedPicture(scene, key, pixels, size, size)) scene.textures.addCanvas(key, pixels);
+  addSharedPicture(scene, key, pixels, size, size);
   return true;
 }
 
