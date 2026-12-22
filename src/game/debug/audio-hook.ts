@@ -13,6 +13,7 @@ import type { SoundArgs, SoundId } from '../../services/audio/sound-args';
 import { SOUND_BOOK, SOUND_IDS, soundVariants } from '../../services/audio/sound-book';
 import { encodeWav } from '../../services/audio/wav';
 import { audioDev, services } from '../../services';
+import { toBase64 } from '../../util/base64';
 import type { MusicControl } from '../../services/audio/music-control';
 import type { AudioDebugStats, MusicDebugState } from '../../services/audio/types';
 import type { BedKind } from '../../data/audio/weather-bed';
@@ -177,15 +178,6 @@ function measure(rendered: Rendered): AudioHookLevels {
     rmsDb: rmsDb(channels),
     clipped: clippedSamples(channels),
   };
-}
-
-function toBase64(bytes: Uint8Array): string {
-  let text = '';
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    text += String.fromCharCode(...bytes.subarray(i, i + chunk));
-  }
-  return btoa(text);
 }
 
 function encode(rendered: Rendered): string {

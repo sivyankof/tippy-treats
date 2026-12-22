@@ -25,9 +25,10 @@ import { createMusicPreload } from './audio/music/music-preload';
 import { playlistPlayerFactory } from './audio/music/playlist-player';
 import { trackUrl } from './audio/music/tune-loader';
 import type { ShareService } from './share/types';
+import type { SharePlugin } from './share/native';
+import { pickShare } from './share/pick';
 import type { SilentModeService } from './silent-mode/types';
 import { WebSilentMode } from './silent-mode/web';
-import { WebShare } from './share/web';
 import type { AudioDevControl, AudioService } from './audio/types';
 import type { HapticsService } from './haptics/types';
 import { WebHaptics } from './haptics/web';
@@ -273,7 +274,7 @@ export const services: Services = {
   consent,
   iap,
   storage: native ? new NativeStorage(Preferences) : browserStorage(),
-  share: new WebShare(),
+  share: pickShare(appPlatform, () => registerPlugin<SharePlugin>('TippyShare')),
   telemetry: createTelemetry(consent),
   crash: firebaseOn
     ? new NativeCrash(registerPlugin<CrashPlugin>('FirebaseCrashlytics'))

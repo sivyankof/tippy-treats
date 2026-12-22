@@ -13,7 +13,7 @@
 | Внешние ссылки (страницы сайта из настроек) | без плагина: `AppShellService.openExternal`; в приложении переход на внешний адрес, его перехватывает оболочка Capacitor и отдаёт системе (iOS `UIApplication.open`, Android `Intent.ACTION_VIEW`), в браузере — новая вкладка |
 | Заставка, системные панели | `@capacitor/splash-screen` 8.0.2 (поставлен); строка состояния — `SystemBars` из ядра Capacitor 8 вместо `@capacitor/status-bar`; цвет значков каждой полосы (на Android и кнопок навигации внизу) следует за своим краем экрана, а когда страница не доходит до полосы, значки светлые (`AppShellService.setBarIcons`, `_archive/08-tech-journal.md`) |
 | Локальные уведомления | `@capacitor/local-notifications` 8.3.1 (поставлен; `SCHEDULE_EXACT_ALARM` убран из манифеста) |
-| Поделиться | без плагина: `navigator.share` с файлом PNG или скачивание PNG (`services/share/web.ts`) |
+| Поделиться | iOS и браузер — без плагина: `navigator.share` с файлом PNG или скачивание PNG (`services/share/web.ts`). Android — свой плагин проекта `TippyShare` (`TippySharePlugin.java`, `services/share/native.ts`): в WebView нет `navigator.share`. Плагин пишет PNG в `cache/share/` (один файл, перезапись), отдаёт его через `FileProvider` манифеста и открывает системное окно (`ACTION_SEND`); ответ приходит, когда игрок вернулся. Без npm-зависимостей и новых разрешений |
 | Реклама | `@capacitor-community/admob` 8.2.1 (поставлен; не новее: с 8.3 лишняя зависимость, журнал `08`) |
 | Покупки | `@revenuecat/purchases-capacitor` 14.1.2 (поставлен) |
 | Аналитика и сбои | `@capacitor-firebase/analytics`, `@capacitor-firebase/crashlytics` 8.6.0 (поставлены; работают, только если в проекте есть файл настроек Firebase) |
