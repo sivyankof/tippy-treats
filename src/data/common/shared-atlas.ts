@@ -44,6 +44,7 @@ export const SHARED_ATLAS = {
     'ui_bar_',
     'ui_plate_chip',
     'ui_icon_',
+    'ui_zone_',
     'ui_mastery_',
     'bd_sv_',
     'bd_win',

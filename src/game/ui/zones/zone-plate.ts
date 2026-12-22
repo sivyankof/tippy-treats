@@ -5,8 +5,10 @@ import { ZONES, type ZoneId } from '../../../data/zones/zones';
 import { t } from '../../../i18n';
 import { playFx } from '../../audio/fx-sound';
 import { DEG_TO_RAD, sineWave } from '../../../util/math';
-import { fitText } from '../menu/widgets/fit-text';
+import { MENU } from '../../../data/common/menu-layout';
+import { fitScaleOf, fitText } from '../menu/widgets/fit-text';
 import { createOutlinedText } from '../common/outlined-text';
+import { addSharedPicture } from '../common/shared-atlas';
 import { createVolumeImage, faceOffsetY, lookOf } from '../style/volume';
 
 const zoneName = (id: ZoneId): string => t(`zone.${id}.name`);
@@ -22,10 +24,10 @@ export class ZoneBanner {
   private readonly root: Phaser.GameObjects.Container;
   /** The label written when the plate is about to show a text it has no label of its own for. */
   private readonly label: Phaser.GameObjects.Text;
-  /** Labels written when the plate is made, one per text known ahead (the zone names). */
-  private readonly written = new Map<string, Phaser.GameObjects.Text>();
+  /** Labels written when the plate is made, one per text known ahead (the zone names): pictures on the shared atlas, like the plate. */
+  private readonly written = new Map<string, Phaser.GameObjects.Image>();
   /** The label on the plate now. */
-  private shown: Phaser.GameObjects.Text;
+  private shown: Phaser.GameObjects.Text | Phaser.GameObjects.Image;
   private hangTimer: Phaser.Time.TimerEvent | null = null;
 
   /**
@@ -49,8 +51,7 @@ export class ZoneBanner {
     this.shown = this.label;
     for (const text of texts) {
       if (this.written.has(text)) continue;
-      const label = createOutlinedText(scene, 0, faceOffsetY('card'), text, spec.fontSize);
-      this.written.set(text, this.fit(label).setVisible(false));
+      this.written.set(text, this.writeAhead(text));
     }
     this.root = scene.add
       .container(0, -height, [plate, this.label, ...this.written.values()])
@@ -99,6 +100,21 @@ export class ZoneBanner {
 
   private setLabel(text: string): void {
     this.fit(this.label.setText(text));
+  }
+
+  /** The label of `text` as a picture on the shared atlas; it goes with the scene. */
+  private writeAhead(text: string): Phaser.GameObjects.Image {
+    const { scene, spec } = this;
+    const key = `ui_zone_name_${text}`;
+    const label = createOutlinedText(scene, 0, 0, text, spec.fontSize);
+    const { canvas, width } = label;
+    addSharedPicture(scene, key, canvas, canvas.width, canvas.height);
+    label.destroy();
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.textures.remove(key));
+    const room = this.width - spec.labelPad * 2;
+    return new Phaser.GameObjects.Image(scene, 0, faceOffsetY('card'), key)
+      .setScale(fitScaleOf(width, room, MENU.text.minFitScale))
+      .setVisible(false);
   }
 
   private fit(label: Phaser.GameObjects.Text): Phaser.GameObjects.Text {
