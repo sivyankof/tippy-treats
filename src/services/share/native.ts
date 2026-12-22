@@ -1,4 +1,4 @@
-import { toBase64 } from '../../util/base64';
+import { toBase64 } from '../../util/encoding/base64';
 import type { ShareOutcome, ShareRequest, ShareService } from './types';
 
 /**

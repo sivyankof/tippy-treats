@@ -13,7 +13,7 @@ import type { SoundArgs, SoundId } from '../../services/audio/sound-args';
 import { SOUND_BOOK, SOUND_IDS, soundVariants } from '../../services/audio/sound-book';
 import { encodeWav } from '../../services/audio/wav';
 import { audioDev, services } from '../../services';
-import { toBase64 } from '../../util/base64';
+import { toBase64 } from '../../util/encoding/base64';
 import type { MusicControl } from '../../services/audio/music-control';
 import type { AudioDebugStats, MusicDebugState } from '../../services/audio/types';
 import type { BedKind } from '../../data/audio/weather-bed';
