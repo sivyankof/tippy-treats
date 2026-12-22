@@ -89,7 +89,6 @@ export class ResultsScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
       this.revealWanted = false;
-      this.freezer?.destroy();
       this.freezer = null;
       this.hudCamera?.setAlpha(1);
       this.hudCamera = null;

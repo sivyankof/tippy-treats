@@ -157,7 +157,6 @@ export class HomeScene extends Phaser.Scene {
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
-      this.freezer.destroy();
     });
     this.layout();
     // A window's veil dims Home: the wallet stays live, the rest stands as one picture.

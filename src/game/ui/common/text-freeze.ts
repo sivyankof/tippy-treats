@@ -195,7 +195,7 @@ export type FreezeKinds = 'all' | 'graphics';
  * freezer copies them onto one sheet and puts an image of each in the same place of the display list;
  * the text itself stays (it is only no longer drawn), so code that moves, fades or reads it keeps
  * working: the image follows it every frame, and a text whose words change is given back at once.
- * Call `update` every frame of the screen and `destroy` when it shuts down. With `kinds` `graphics`
+ * Call `update` every frame of the screen; the sheet goes when the scene shuts down. With `kinds` `graphics`
  * only the drawings with a freeze spec are taken over (each live `Graphics` is a draw of its own
  * program and its shapes are cut into triangles again every frame); texts and pictures stay live.
  */
@@ -206,11 +206,15 @@ export class TextFreezer {
   private waitingSinceMs: number | null = null;
   private freezes = 0;
   private sheetKey: string | null = null;
+  /** Texts whose words changed on the sheet (a countdown): they stay live, or every change would make a new sheet. */
+  private readonly restless = new WeakSet<Frozen>();
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly kinds: FreezeKinds = 'all',
-  ) {}
+  ) {
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
+  }
 
   /** Some text is drawn from the sheet now. */
   get frozen(): boolean {
@@ -262,7 +266,7 @@ export class TextFreezer {
   }
 
   /** Gives every object back and frees the sheet. */
-  destroy(): void {
+  private destroy(): void {
     for (const entry of this.entries.values()) this.thaw(entry);
     this.entries.clear();
     this.dropSheet();
@@ -281,7 +285,7 @@ export class TextFreezer {
     const visit = (list: readonly Phaser.GameObjects.GameObject[]): void => {
       for (const object of list) {
         if (object instanceof Phaser.GameObjects.Container) visit(object.list);
-        else if (this.takes(object) && freezable(object)) {
+        else if (this.takes(object) && !this.restless.has(object) && freezable(object)) {
           seen.add(object);
           const entry = this.entries.get(object);
           if (!entry) {
@@ -382,6 +386,7 @@ export class TextFreezer {
       // One look per frame: it carries the content key, which is not cheap for a text.
       const look = lookOf(object);
       if (look.content !== entry.look.content) {
+        if (object instanceof Phaser.GameObjects.Text) this.restless.add(object);
         this.thaw(entry);
         this.entries.delete(object);
       } else if (!sameLook(entry.look, look)) this.mirror(entry, look);

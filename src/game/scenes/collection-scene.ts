@@ -59,7 +59,6 @@ export class CollectionScene extends Phaser.Scene {
     this.freezer = new TextFreezer(this);
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.freezer.destroy();
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
     });
     this.layout();

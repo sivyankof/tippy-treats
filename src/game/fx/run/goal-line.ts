@@ -67,11 +67,18 @@ export interface PlateSpec {
   label?: PlateLabel;
 }
 
+/** The pennant of a goal: the width of its body, its picture without and with the pointer. */
+export interface PlateArt {
+  width: number;
+  plain: FrameArt;
+  pointer: FrameArt;
+}
+
 /** The one picture of a run's goal line: the dashed line and the pennants, as named frames. */
 export interface GoalArt {
   key: string;
   line: FrameArt;
-  plates: Array<{ plain: FrameArt; pointer: FrameArt }>;
+  plates: PlateArt[];
 }
 
 /** Draws the dashed line into the field at (`ox`, `oy`): volumetric dashes with a shadow, grey so the kind of goal tints them. */
@@ -184,7 +191,7 @@ export function bakeGoalArt(scene: Phaser.Scene, specs: PlateSpec[]): GoalArt {
       y += field.height + FRAME_GAP;
       return art;
     };
-    return { plain: frame(`${i}_n`, false), pointer: frame(`${i}_p`, true) };
+    return { width, plain: frame(`${i}_n`, false), pointer: frame(`${i}_p`, true) };
   });
   const textureWidth = Math.max(...frames.map((frame) => frame.width));
   bakeTexture(
@@ -241,11 +248,10 @@ export class GoalLine {
   private readonly pennant: Phaser.GameObjects.Image;
   /** Pictures of each goal: with and without the pointer. */
   private readonly art: GoalArt;
-  private pointing = false;
-  private shownArt: RunGoal | null = null;
   private flashing = false;
-  /** Width of the pennant body of each goal. */
-  private readonly widths: readonly number[];
+  /** The pennant of the goal on show and the picture of it that is drawn. */
+  private plateArt: PlateArt;
+  private shownArt: FrameArt;
   private readonly seq: GoalSequence;
   private shown: RunGoal | null = null;
   /** Side of the screen the pennant stands at: 1 right, -1 left. */
@@ -271,7 +277,6 @@ export class GoalLine {
         plate.font,
       ),
     );
-    this.widths = texts.map((text) => Math.ceil(text.width + plate.padX * 2));
     this.art = bakeGoalArt(
       scene,
       goals.map((goal, i) => {
@@ -284,7 +289,7 @@ export class GoalLine {
         };
         return {
           fill: GOAL_LINE.colors[goal.kind].plate,
-          width: this.widths[i] as number,
+          width: Math.ceil(text.width + plate.padX * 2),
           label,
         };
       }),
@@ -294,7 +299,9 @@ export class GoalLine {
     this.line = new Phaser.GameObjects.Image(scene, -GOAL_LINE.linePad, 0, art.key, art.line.name)
       .setOrigin(art.line.originX, art.line.originY)
       .setVisible(false);
-    const first = (art.plates[0] as { plain: FrameArt }).plain;
+    this.plateArt = art.plates[0] as PlateArt;
+    this.shownArt = this.plateArt.plain;
+    const first = this.shownArt;
     this.pennant = new Phaser.GameObjects.Image(scene, 0, 0, art.key, first.name)
       .setOrigin(first.originX, first.originY)
       .setVisible(false);
@@ -321,7 +328,7 @@ export class GoalLine {
     }
     if (goal !== this.shown) this.show(goal);
     const y = this.tower.heightY(goal.height, state.bonusHeight);
-    const width = this.widths[this.goals.indexOf(goal)] as number;
+    const { width } = this.plateArt;
     const hudTop = hudTopShift();
     this.side = pennantSide(this.side, freeRoom(state, goal.height));
     this.placeAgeMs += dtMs;
@@ -357,7 +364,7 @@ export class GoalLine {
     const side = this.place === 'slot' ? -1 : this.side;
     const x = pennantX(side, width * scale);
     this.showFlash(flash);
-    this.showPicture(goal, !this.seq.passing && pennantPoints(screenY, lineY, hudTop));
+    this.showPicture(!this.seq.passing && pennantPoints(screenY, lineY, hudTop));
     this.pennant
       .setPosition(x, plateY + hopY)
       .setAngle(sway.wave * flag.waveDeg * side)
@@ -406,19 +413,17 @@ export class GoalLine {
   }
 
   /** Swaps the picture of the pennant between the plain one and the one with the pointer (no new objects). */
-  private showPicture(goal: RunGoal, pointing: boolean): void {
-    const index = this.goals.indexOf(goal);
-    if (pointing === this.pointing && goal === this.shownArt) return;
-    this.pointing = pointing;
-    this.shownArt = goal;
-    const arts = this.art.plates[index] as { plain: FrameArt; pointer: FrameArt };
-    const art = pointing ? arts.pointer : arts.plain;
+  private showPicture(pointing: boolean): void {
+    const art = pointing ? this.plateArt.pointer : this.plateArt.plain;
+    if (art === this.shownArt) return;
+    this.shownArt = art;
     this.pennant.setFrame(art.name).setOrigin(art.originX, art.originY);
   }
 
-  /** Puts the colour of `goal` on the line. */
+  /** Takes the pennant of `goal` and puts its colour on the line. */
   private show(goal: RunGoal): void {
     this.shown = goal;
+    this.plateArt = this.art.plates[this.goals.indexOf(goal)] as PlateArt;
     this.line.setTint(GOAL_LINE.colors[goal.kind].line);
   }
 }

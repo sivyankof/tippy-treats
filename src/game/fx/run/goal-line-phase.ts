@@ -93,15 +93,15 @@ export function pennantX(side: 1 | -1, width: number): number {
 }
 
 /**
- * How far a pennant `width` wide reaches from its centre at its full size: the tilt and the stretch
- * of its wave and its bob included, the pointer on top of `up` too.
+ * How far the body of a pennant `width` wide reaches up and down from its centre at its full size, the
+ * tilt and the stretch of its wave and its bob included. The pointer stands on top of that.
  */
-export function pennantReach(width: number): { up: number; down: number } {
-  const down =
+export function pennantReach(width: number): number {
+  return (
     (plate.height / 2) * (1 + flag.waveStretch) +
     (width / 2) * Math.sin(flag.waveDeg * DEG_TO_RAD) +
-    flag.bobDistance;
-  return { up: down + plate.tail.height, down };
+    flag.bobDistance
+  );
 }
 
 /**
@@ -134,7 +134,7 @@ export function pennantPlace(
   const row = flyingRow(surfaceY);
   if (lineY >= row.top) return 'under';
   const y = lineY + ON_LINE;
-  const fits = y >= onLineY(lineY, hudTop) && y + pennantReach(width).down <= row.top;
+  const fits = y >= onLineY(lineY, hudTop) && y + pennantReach(width) <= row.top;
   return fits ? 'line' : 'slot';
 }
 
@@ -155,13 +155,13 @@ export function pennantY(
   width: number,
 ): number {
   if (place === 'line') return onLineY(lineY, hudTop);
-  const { up, down } = pennantReach(width);
   if (place === 'under') {
-    return Math.max(lineY + ON_LINE, flyingRow(surfaceY).bottom + GOAL_LINE.underFlightGap + up);
+    const clear = GOAL_LINE.underFlightGap + plate.tail.height + pennantReach(width);
+    return Math.max(lineY + ON_LINE, flyingRow(surfaceY).bottom + clear);
   }
   // The same room above the pointer and below the body.
   const { top, bottom } = GOAL_LINE.slot;
-  return hudTop + (top + bottom + (up - down) * pennantScale(place, width)) / 2;
+  return hudTop + (top + bottom + plate.tail.height * pennantScale(place, width)) / 2;
 }
 
 /** The pennant stands clear below its line (or the line is off the screen or behind the HUD): it shows its pointer up. */

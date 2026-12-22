@@ -1,6 +1,5 @@
 import type * as Phaser from 'phaser';
 import type { CutSide } from '../../../core/tower/drop';
-import { hasNewLook } from '../../../core/creatures/mastery';
 import {
   newLandingPreview,
   type FlyingLayer,
@@ -11,13 +10,7 @@ import { frameElapsedMs } from '../../fx/app/frame-clock';
 import { collectBakeSteps, type BakeStep } from '../../ui/common/bake-texture';
 import { QuietFrames } from '../backdrop/zones/zone-prep';
 import { dripTexturesFor } from '../glaze/glaze-drip-layer';
-import {
-  cakeColorsFor,
-  creatureOfLayer,
-  creatureStage,
-  lookCodeFor,
-  layerArtSteps,
-} from './layer-art';
+import { cakeColorsFor, creatureOfLayer, layerArtSteps, layerSpec } from './layer-art';
 
 /** The bitten-off piece shows the sponge on the side that faced the tower: the opposite of the cut. */
 const OPPOSITE: Readonly<Record<CutSide, CutSide>> = { left: 'right', right: 'left' };
@@ -82,28 +75,17 @@ export class LandingPrep {
     Object.assign(n, preview);
     this.hasNoted = true;
     const { scene } = this;
-    const look = lookCodeFor(preview.index, preview.kind === 'golden');
-    const { creature, width, cut, pieceWidth } = preview;
-    const stage = creatureStage(creature, hasNewLook(preview.level ?? 0), preview.index);
+    const { look, creature, stage } = layerSpec(preview, preview.index);
+    const { width, cut, pieceWidth } = preview;
     this.landing = layerArtSteps(scene, look, width, cut, creature, false, stage);
     if (pieceWidth > 0 && cut) {
       this.landing.push(
         ...layerArtSteps(scene, look, pieceWidth, OPPOSITE[cut], creature, true, stage),
       );
     }
-    const { next, nextWidth } = preview;
-    const nextNumber = preview.index + 1;
-    const nextCreature = creatureOfLayer(next);
+    const next = layerSpec(preview.next, preview.index + 1);
     this.landing.push(
-      ...layerArtSteps(
-        scene,
-        lookCodeFor(nextNumber, next.kind === 'golden'),
-        nextWidth,
-        null,
-        nextCreature,
-        false,
-        creatureStage(nextCreature, hasNewLook(next.level ?? 0), nextNumber),
-      ),
+      ...layerArtSteps(scene, next.look, preview.nextWidth, null, next.creature, false, next.stage),
     );
   }
 

@@ -8,8 +8,8 @@ import { createCpuCanvas } from './cpu-canvas';
 import {
   setSharedPicturePixels,
   setSharedPictureStore,
+  storePicture,
   withMargin,
-  withoutMargin,
   type DrawnPicture,
 } from './bake-texture';
 
@@ -296,8 +296,7 @@ export function addSharedPicture(
   width: number,
   height: number,
 ): void {
-  const picture = withMargin(source, width, height, SHARED_ATLAS.extrude);
-  if (!addToAtlas(scene, key, picture)) scene.textures.addCanvas(key, withoutMargin(picture));
+  storePicture(scene, key, withMargin(source, width, height, SHARED_ATLAS.extrude));
 }
 
 /** The most pages and the most height of one page has had since the page was loaded (the benchmark reads it). */
@@ -335,12 +334,10 @@ export function moveToSharedAtlas(scene: Phaser.Scene, keys: readonly string[]):
     if (!usesSharedAtlas(key, width, height)) continue;
     // The copy is drawn before the loaded texture goes, the key is then free for the atlas frame.
     // At its own size: a drawing scaled to `width` x `height` would come out softer.
-    const copy = document.createElement('canvas');
-    copy.width = width;
-    copy.height = height;
-    copy.getContext('2d')?.drawImage(source.image as CanvasImageSource, 0, 0);
+    const { canvas, context } = createCpuCanvas(width, height);
+    context?.drawImage(source.image as CanvasImageSource, 0, 0);
     manager.remove(key);
-    addSharedPicture(scene, key, copy, width, height);
+    addSharedPicture(scene, key, canvas, width, height);
   }
 }
 

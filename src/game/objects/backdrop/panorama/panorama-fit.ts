@@ -3,7 +3,7 @@ import { BALANCE } from '../../../../data/tower/balance';
 import { PANORAMA } from '../../../../data/weather/window-look';
 import { rampBetween, smoothstep } from '../../../../util/math';
 import { safeBand } from '../../../app/safe-area';
-import { FLYING_REACH, hudFloor } from '../../../run/camera-layout';
+import { FLYING_REACH, flyingRow, hudFloor } from '../../../run/camera-layout';
 
 /** Where the panoramic window stands on the start view of a screen: its centre y and the scale of its picture. */
 export interface PanoramaFit {
@@ -63,10 +63,7 @@ export function flightRowAt(
   layers: number,
 ): { top: number; bottom: number; towerTop: number } {
   const towerTop = traySurfaceY - layers * BALANCE.layer.height;
-  out.towerTop = towerTop;
-  out.top = towerTop - FLYING_REACH;
-  out.bottom = towerTop - BALANCE.layer.gapAboveTower + ANIM.flying.bobAmplitude;
-  return out;
+  return Object.assign(out, flyingRow(towerTop), { towerTop });
 }
 
 /**

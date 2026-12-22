@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
 import type { CutSide } from '../../../core/tower/drop';
+import { hasNewLook } from '../../../core/creatures/mastery';
 import { ANIM } from '../../../data/common/anim';
 import { zoneIndexOf } from '../../../core/zones/zones';
 import { artRecipe } from '../../../data/creatures/creature-looks';
@@ -134,6 +135,21 @@ export function creatureStage(
   return 'grown';
 }
 
+/** What the picture of the layer with this 1-based number is made from, as the live tower shows it. */
+export function layerSpec(
+  layer: Readonly<{ kind: string; creature?: CreatureId | null; level?: number }>,
+  number: number,
+): { look: number; creature: CreatureId | null; stage: CreatureStage; golden: boolean } {
+  const golden = layer.kind === 'golden';
+  const creature = creatureOfLayer(layer);
+  return {
+    look: lookCodeFor(number, golden),
+    creature,
+    stage: creatureStage(creature, hasNewLook(layer.level ?? 0), number),
+    golden,
+  };
+}
+
 /**
  * Texture key of a baked layer: `layer_<look>_<width>_<cut>` for a plain or golden layer (the
  * look code holds the pair and the decoration; `_f` is added for a faceless bitten-off piece)
@@ -208,9 +224,9 @@ export function acquireLayerArt(
   look: number,
   width: number,
   cut: CutSide | null,
-  creature: CreatureId | null = null,
-  faceless = false,
-  stage: CreatureStage = 'base',
+  creature: CreatureId | null,
+  faceless: boolean,
+  stage: CreatureStage,
 ): string {
   const key = bakeLayerArt(scene, look, width, cut, creature, faceless, stage);
   layerRefs.acquire(key);
@@ -223,9 +239,9 @@ function bakeLayerArt(
   look: number,
   width: number,
   cut: CutSide | null,
-  creature: CreatureId | null = null,
-  faceless = false,
-  stage: CreatureStage = 'base',
+  creature: CreatureId | null,
+  faceless: boolean,
+  stage: CreatureStage,
 ): string {
   const w = artWidth(width);
   const key = layerArtKey(look, creature, w, cut, faceless, stage);
@@ -261,9 +277,9 @@ export function layerArtSteps(
   look: number,
   width: number,
   cut: CutSide | null,
-  creature: CreatureId | null = null,
-  faceless = false,
-  stage: CreatureStage = 'base',
+  creature: CreatureId | null,
+  faceless: boolean,
+  stage: CreatureStage,
 ): BakeStep[] {
   let key = '';
   const steps = collectBakeSteps(() => {

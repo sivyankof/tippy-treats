@@ -186,7 +186,7 @@ export function withMargin(
 }
 
 /** Makes the texture `key` of a drawn picture, unless another bake has made it meanwhile. */
-function storePicture(scene: Phaser.Scene, key: string, picture: DrawnPicture): void {
+export function storePicture(scene: Phaser.Scene, key: string, picture: DrawnPicture): void {
   if (scene.textures.exists(key)) return;
   // Small pictures drawn many times per frame share an atlas page (see shared-atlas.ts).
   if (picture.margin > 0 && sharedStore?.add(scene, key, picture)) return;
@@ -194,7 +194,7 @@ function storePicture(scene: Phaser.Scene, key: string, picture: DrawnPicture): 
 }
 
 /** The picture alone, for a texture of its own. */
-export function withoutMargin(picture: DrawnPicture): HTMLCanvasElement {
+function withoutMargin(picture: DrawnPicture): HTMLCanvasElement {
   const { canvas, width, height, margin } = picture;
   if (margin === 0) return canvas;
   const { canvas: copy, context } = createCpuCanvas(width, height);

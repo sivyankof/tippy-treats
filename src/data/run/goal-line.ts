@@ -74,10 +74,10 @@ export const GOAL_LINE = {
   plate: {
     height: 78,
     radius: 26,
-    /** Room left and right of the widest label inside the plate. */
+    /** Room left and right of the label inside the plate. */
     padX: 30,
     font: 44,
-    /** Width the art sheet bakes the pennant at (a run bakes it as wide as its widest label). */
+    /** Width the art sheet bakes the pennant at (a run bakes each as wide as its label). */
     sheetWidth: 330,
     /** The pointer on the top edge of the pennant while it stands under its line. */
     tail: { width: 46, height: 24 },

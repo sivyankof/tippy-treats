@@ -18,6 +18,7 @@ import { waveStep } from '../../fx/common/anim-curves';
 import { moodForWobble, type MouthKind, type Reaction } from '../creatures/face-state';
 import { Admiration } from './admiration';
 import { CollapsePrep } from './collapse-prep';
+import { dropIdleLayerArt } from './layer-art';
 import { GlazeDripGrowth } from '../glaze/glaze-drip-growth';
 import { LandingPrep } from './landing-prep';
 import { LickDirector, type LickContext } from '../glaze/lick-director';
@@ -65,6 +66,10 @@ export class TowerView {
   private layerCount = 0;
   /** Layers from this index up are not drawn (the tower is collapsing). */
   private hiddenFrom = Infinity;
+  /** The lowest layer with a view (0-based). */
+  private firstLive = 0;
+  /** The run is over: views and pictures out of use keep no room on the atlas page any more. */
+  private spareCleared = false;
   /** Only the layers inside the screen are drawn, top ones too (the camera rises along the tower). */
   private windowed = false;
   private topViewXValue: number = BALANCE.tray.centerX;
@@ -335,12 +340,13 @@ export class TowerView {
       ? Math.min(count, Math.max(0, lastVisible + ANIM.pool.windowMarginLayers + 1))
       : count;
 
+    this.firstLive = Math.max(first, 0);
     for (const [index, view] of this.active) {
       if (index < first || index >= end) this.release(index, view);
     }
 
     this.sway.beginFrame();
-    for (let i = Math.max(first, 0); i < end; i++) {
+    for (let i = this.firstLive; i < end; i++) {
       const layer = state.layers[i];
       if (!layer) continue;
       const view = this.active.get(i) ?? this.acquire(i);
@@ -370,8 +376,9 @@ export class TowerView {
     this.sway.advance(dtMs);
     this.prep.tick();
     if (state.phase === 'await_continue' || state.phase === 'over') {
-      if (state.phase === 'over') this.collapsePrep.clearIdle();
-      this.collapsePrep.tick(state.layers, this.cuts, this.layerCount);
+      this.collapsePrep.tick(state.layers, this.cuts, this.firstLive);
+      // After the tick: it holds the pictures the collapse needs next.
+      if (state.phase === 'over') this.clearSpareArt();
     } else {
       this.collapsePrep.stop();
     }
@@ -489,10 +496,19 @@ export class TowerView {
     this.sway.freeze(ms, catchUpLerp);
   }
 
+  /**
+   * The run is over for good (nothing to continue any more): the pictures it kept for later leave the
+   * atlas page, which the falling tower fills more than anything else does. Asked every frame, done once.
+   */
+  private clearSpareArt(): void {
+    if (this.spareCleared) return;
+    this.spareCleared = true;
+    for (const view of this.pool) view.releaseArt();
+    dropIdleLayerArt(this.scene);
+  }
+
   /** Stops drawing the layers from this 0-based index up. */
   hideFrom(index: number): void {
-    // The tower falls: the pooled views give back the pictures they kept, the atlas page needs the room.
-    if (this.hiddenFrom === Infinity) for (const view of this.pool) view.releaseArt();
     this.hiddenFrom = Math.min(this.hiddenFrom, Math.max(0, index));
   }
 
@@ -547,7 +563,7 @@ export class TowerView {
   private release(index: number, view: LayerView): void {
     view.resetAnim().setVisible(false).setActive(false);
     // In a run a pooled view keeps its picture (the layer may come back), in the collapse it does not.
-    if (this.hiddenFrom !== Infinity) view.releaseArt();
+    if (this.spareCleared) view.releaseArt();
     this.active.delete(index);
     this.pool.push(view);
   }

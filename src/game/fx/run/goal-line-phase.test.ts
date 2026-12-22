@@ -167,11 +167,11 @@ describe('the pennant over a whole run, on any screen', () => {
           const points = pennantPoints(centre, line, hudTop);
           for (const pop of [1, popPeak]) {
             const scale = pennantScale(place, width, pop);
-            const { up, down } = pennantReach(width);
-            const top = centre - (up - (points ? 0 : plate.tail.height)) * scale;
-            const bottom = centre + down * scale;
+            const reach = pennantReach(width);
+            const top = centre - (reach + (points ? plate.tail.height : 0)) * scale;
+            const bottom = centre + reach * scale;
             const what = `goal ${goal}, height ${height}, width ${width}, ${place}`;
-            yield { what, place, line, surface, hudTop, width, scale, top, bottom, centre, points };
+            yield { what, goal, place, surface, hudTop, width, scale, top, bottom };
           }
         }
       }
@@ -210,7 +210,7 @@ describe('the pennant over a whole run, on any screen', () => {
       let last = '';
       const seen: string[] = [];
       for (const pose of poses(size)) {
-        if (!pose.what.startsWith('goal 97') || pose.width !== widest) continue;
+        if (pose.goal !== 97 || pose.width !== widest) continue;
         if (pose.place !== last) seen.push((last = pose.place));
       }
       expect(seen[0]).toBe('slot');
@@ -241,7 +241,7 @@ describe('the pennant over a whole run, on any screen', () => {
       for (let age = 0; age < passDurationMs(kind, 'full'); age += 10) {
         const view = passView(age, kind, 'full');
         const centre = pennantY('under', surface, surface, size.safeTop, widest) + view.hopY;
-        expect(centre - pennantReach(widest).down * view.scale).toBeGreaterThanOrEqual(
+        expect(centre - pennantReach(widest) * view.scale).toBeGreaterThanOrEqual(
           size.safeTop + hud.clearY,
         );
       }
