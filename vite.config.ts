@@ -233,6 +233,12 @@ export default defineConfig(({ command, mode }) => {
     optimizeDeps: devServer ? { exclude: ['phaser'] } : {},
     build: {
       target: OLDEST_BROWSERS,
+      // The compiler replaces class fields for these browsers. As plain assignments they cost nothing;
+      // by default every field of every new object goes through a helper. A class must not declare a
+      // field that its parent has as an accessor (`x` or `alpha` of a Phaser object).
+      rolldownOptions: {
+        transform: { assumptions: { setPublicClassFields: true, noDocumentAll: true } },
+      },
       chunkSizeWarningLimit: 2000,
     },
     test: {
