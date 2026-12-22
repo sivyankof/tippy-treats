@@ -4,7 +4,12 @@ import { storeVersion } from './scripts/native/app-version.cjs';
 import { cleanBuildHash, formatBuildStamp, formatBuildTime } from './src/util/build-stamp.ts';
 import { APP_SHELL } from './src/data/app/app-shell.ts';
 import { BOOT_SCREEN } from './src/data/app/boot-screen.ts';
-import { bootPhrasesOf, bootScript, injectBoot } from './scripts/boot-screen-html.ts';
+import {
+  bootPhrasesOf,
+  bootScript,
+  injectBoot,
+  OLDEST_BROWSERS,
+} from './scripts/boot-screen-html.ts';
 
 /** Node global; the project does not pull in the Node type definitions. */
 declare const process: {
@@ -227,7 +232,7 @@ export default defineConfig(({ command, mode }) => {
     resolve: devServer ? { alias: [{ find: /^phaser$/, replacement: PHASER_MIN }] } : {},
     optimizeDeps: devServer ? { exclude: ['phaser'] } : {},
     build: {
-      target: 'es2022',
+      target: OLDEST_BROWSERS,
       chunkSizeWarningLimit: 2000,
     },
     test: {
