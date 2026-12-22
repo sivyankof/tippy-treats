@@ -272,7 +272,7 @@ base64 < android/app/google-services.json | tr -d '\n' | gh secret set FIREBASE_
 
 ### 6.7. Выпуск обновления
 
-Состояние: iOS 1.1 (37) в App Store с 2026-12-01 (Game Center, копия сохранения в iCloud). Android 1.1 (17) «Доступен в Google Play» с 2026-12-09, 178 стран, полное внедрение, управляемая публикация выключена: выпуск выходит сам после проверки Google. На Android сервисы `games` и `cloud-save` пока заглушки: Play Игры и Saved Games придут в 1.2 (`plan-1.2.md`). Таблица сборок 1.1 и проверка на эмуляторе — `_archive/11a-history.md`, раздел «6.7».
+Состояние: iOS 1.1 (37) в App Store с 2026-12-01 (Game Center, копия сохранения в iCloud). Android 1.1 (17) «Доступен в Google Play» с 2026-12-09, 178 стран, полное внедрение, управляемая публикация выключена: выпуск выходит сам после проверки Google. В Android 1.1 нет Play Игр и Saved Games: они в 1.2 (`plan-1.2.md`). Сборки 1.2 из коммита `0785428c`: Android 1.2 (19) во внутреннем тестировании, iOS 1.2 (39) в TestFlight; следующий номер Android — 20. Таблица сборок 1.1 и проверка на эмуляторе — `_archive/11a-history.md`, раздел «6.7».
 
 Пакет Android 1.1 (17): подпись ключом загрузки (`CN=Tippy Treats`, SHA-256 `FA:B8:02:34:…:8C:9E:F7:A1`), `versionCode` 17, `versionName` 1.1, `minSdkVersion` 24, `targetSdkVersion` 36. Примечания к выпуску en-US и ru-RU лежат рядом с пакетом (`release-notes.md`, раздел 0.1).
 
