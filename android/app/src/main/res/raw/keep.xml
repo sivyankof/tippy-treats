@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resources the code finds by name, so the resource shrinker of the release build sees no use of them.
+     ic_stat_notify: the notification icon, named in capacitor.config.json (LocalNotifications.smallIcon);
+     without it the reminders show the system's "i".
+     config: Capacitor's Cordova settings; without the file every launch logs an error. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_notify,@xml/config" />
