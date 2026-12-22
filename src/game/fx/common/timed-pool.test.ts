@@ -42,6 +42,35 @@ describe('TimedPool', () => {
     expect(pool.take(() => false)).toBe(b);
   });
 
+  it('tries the preferences in order: the best fit first, whichever was freed later', () => {
+    const { pool } = makePool();
+    const a = start(pool, 10);
+    const b = start(pool, 10);
+    pool.update(10, () => undefined);
+    expect(
+      pool.take(
+        (item) => item === a,
+        () => true,
+      ),
+    ).toBe(a);
+    expect(
+      pool.take(
+        (item) => item === a,
+        () => true,
+      ),
+    ).toBe(b);
+  });
+
+  it('hands out an item stocked ahead of its use, hidden until then', () => {
+    const { pool, made } = makePool();
+    const item = pool.take();
+    pool.stock(item);
+    expect(item.hidden).toBe(true);
+    expect(pool.liveCount).toBe(0);
+    expect(pool.take()).toBe(item);
+    expect(made).toHaveLength(1);
+  });
+
   it('ages entries and reports progress', () => {
     const { pool } = makePool();
     start(pool, 100);

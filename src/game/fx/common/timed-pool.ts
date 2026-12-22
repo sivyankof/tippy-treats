@@ -32,20 +32,26 @@ export class TimedPool<V extends object, E extends PoolEntry<V>> {
 
   /**
    * An item to fill in for the next entry: recycled if possible, else made. With `prefer`, the
-   * most recently freed item it accepts is taken first (one that needs the least refilling).
+   * most recently freed item the first test accepts is taken, else one the second accepts and so on
+   * (from the least refilling to the most).
    */
-  take(prefer?: (item: V) => boolean): V {
+  take(...prefer: ReadonlyArray<(item: V) => boolean>): V {
     if (this.live.length >= this.maxLive) {
       const oldest = this.live.shift();
       if (oldest) this.release(oldest.item);
     }
-    if (prefer) {
+    for (const accepts of prefer) {
       for (let i = this.free.length - 1; i >= 0; i--) {
         const item = this.free[i];
-        if (item !== undefined && prefer(item)) return this.free.splice(i, 1)[0] as V;
+        if (item !== undefined && accepts(item)) return this.free.splice(i, 1)[0] as V;
       }
     }
     return this.free.pop() ?? this.make();
+  }
+
+  /** Puts an item that serves no entry among the free ones: one filled in ahead of its use. */
+  stock(item: V): void {
+    this.release(item);
   }
 
   /** Starts an entry; its item must come from `take()`. */

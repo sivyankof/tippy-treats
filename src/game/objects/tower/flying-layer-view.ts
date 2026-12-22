@@ -29,6 +29,8 @@ export class FlyingLayerView {
   private readonly view: LayerView;
   private readonly hint: Phaser.GameObjects.Rectangle;
   private shownIndex = -1;
+  /** The first squash has been drawn out of sight (see `warmUp`). */
+  private warm = false;
   private squinting = false;
   /** Reused every frame; `hasPos` tells whether it holds a layer. */
   private readonly pos = { x: 0, y: 0 };
@@ -128,6 +130,7 @@ export class FlyingLayerView {
       this.anchor.visible = false;
       this.shownIndex = -1;
       this.hasPos = false;
+      if (!this.warm && dtMs > 0) this.warmUp(state.layers);
       return;
     }
     const half = BALANCE.layer.height / 2;
@@ -190,6 +193,21 @@ export class FlyingLayerView {
 
     // A cloud over the layer does not hide the shadow: it gets clearer (`emphasizeShadow`).
     this.placeHint(flying.x, flying.width, surface, state.phase === 'flying', nowMs);
+  }
+
+  /**
+   * For one frame before the first layer flies, shows that layer squashed far beside the screen, so
+   * its picture and everything the first squash needs is ready before the first touch.
+   */
+  private warmUp(layers: TowerState['layers']): void {
+    this.warm = true;
+    const width = layers.at(-1)?.width ?? BALANCE.layer.firstWidth;
+    const { worldView } = this.view.scene.cameras.main;
+    this.view
+      .setLayer(layers.length + 1, width)
+      .setPosition(worldView.left - width * 2, worldView.centerY)
+      .setVisible(true);
+    this.edge.warmUp(this.view, width);
   }
 
   /**

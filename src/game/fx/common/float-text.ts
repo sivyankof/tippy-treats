@@ -24,6 +24,9 @@ interface FloatingText extends PoolEntry<Phaser.GameObjects.Text> {
 /** Pooled "Perfect!" / "x3" texts that pop in at a world point, rise and fade. */
 export class FloatText {
   private readonly pool: TimedPool<Phaser.GameObjects.Text, FloatingText>;
+  /** The combo line the next perfect landing would show, not drawn yet (`null`: it is), and the wait before it is. */
+  private nextCombo: string | null = null;
+  private nextComboWaitMs = 0;
 
   constructor(scene: Phaser.Scene) {
     this.pool = new TimedPool(
@@ -31,6 +34,12 @@ export class FloatText {
       hideItem,
       text.maxLive,
     );
+    // Drawing words is slow, so the first lines are ready before the run starts.
+    // Both are taken before either is free, or the second would be made out of the first.
+    const perfect = this.take(t('run.perfect'), text.fontSize, PALETTE.textLight);
+    const combo = this.take(t('run.combo', { n: 2 }), text.comboFontSize, PALETTE.gold);
+    this.pool.stock(perfect);
+    this.pool.stock(combo);
   }
 
   /** Shows "Perfect!" above (x, y) and, from combo 2, a "x{combo}" line under it. */
@@ -41,6 +50,9 @@ export class FloatText {
       const gap = text.fontSize * text.lineGapRatio * scale;
       this.spawn(x, y + gap, t('run.combo', { n: combo }), text.comboFontSize, scale, PALETTE.gold);
     }
+    // Drawn once the frames of this landing are over, long before the next one.
+    this.nextCombo = t('run.combo', { n: combo + 1 });
+    this.nextComboWaitMs = text.appearMs;
   }
 
   /** Shows a short label of the given colour above (x, y); `depth` defaults to the text depth. */
@@ -64,6 +76,24 @@ export class FloatText {
         .setY(entry.startY - text.rise * riseEase(progress))
         .setAlpha(1 - fade);
     });
+    if (this.nextCombo === null) return;
+    this.nextComboWaitMs -= dtMs;
+    if (this.nextComboWaitMs > 0 || this.pool.liveCount >= text.maxLive) return;
+    this.pool.stock(this.take(this.nextCombo, text.comboFontSize, PALETTE.gold));
+    this.nextCombo = null;
+  }
+
+  /** A text with this content and look, the free one that needs the least redrawing. */
+  private take(content: string, fontSize: number, color: number): Phaser.GameObjects.Text {
+    const css = cssColor(color);
+    const size = `${fontSize}px`;
+    // Every restyle measures the font and every new word uploads the canvas again.
+    const styled = (free: Phaser.GameObjects.Text): boolean =>
+      free.style.fontSize === size && free.style.color === css;
+    const item = this.pool.take((free) => free.text === content && styled(free), styled);
+    if (item.style.fontSize !== size) item.setFontSize(fontSize);
+    if (item.style.color !== css) item.setColor(css);
+    return item.setText(content);
   }
 
   private spawn(
@@ -75,16 +105,9 @@ export class FloatText {
     color: number,
     depth: number = DEPTH.floatText,
   ): void {
-    const css = cssColor(color);
-    const size = `${fontSize}px`;
-    // A text that already has this size and colour only changes its words: every restyle
-    // measures the font and re-uploads the canvas.
-    const item = this.pool.take((free) => free.style.fontSize === size && free.style.color === css);
-    if (item.style.fontSize !== size) item.setFontSize(fontSize);
-    if (item.style.color !== css) item.setColor(css);
+    const item = this.take(content, fontSize, color);
     item
       .setDepth(depth)
-      .setText(content)
       .setPosition(x, y)
       .setScale(scale * text.fromScale)
       .setAlpha(1)

@@ -181,6 +181,17 @@ export class FlyingEdgeSquash {
   }
 
   /**
+   * Draws `view`, a plain layer `width` wide, pressed against a wall that is not there: the first
+   * squash of a run makes its objects, its shader and the pixel memory of its lines, and that
+   * should not wait for the first touch.
+   */
+  warmUp(view: LayerView, width: number): void {
+    this.ribs = ribLayoutFor(plainLooks.cosmeticSeed, 1);
+    const right = view.x + artWidth(width) / 2 - EDGE_SQUASH.notches.fullDepthPx;
+    this.draw(view, view.x, width, { left: -Infinity, right });
+  }
+
+  /**
    * Draws `view` squashed for its drawn centre `x` (world; the picture may be shifted off the
    * sim position) and the layer `width` (sim units). Call it whenever the picture moved or was
    * rescaled.
