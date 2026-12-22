@@ -4,6 +4,7 @@ import { APP_SHELL } from '../../data/app/app-shell';
 import type { AppShellService } from '../../services/app-shell/types';
 import { ZONE_SKY } from '../../data/backdrop/backdrop-colors';
 import { WEATHER_LOOK } from '../../data/weather/weather-look';
+import { setSafeBand } from './safe-area';
 import {
   BarIconsHold,
   barIconsOver,
@@ -61,6 +62,14 @@ describe('barIconsOver', () => {
 });
 
 describe('currentBarIcons', () => {
+  beforeEach(() => setSafeBand(60, 0));
+  afterEach(() => setSafeBand(0, 0));
+
+  it('is light over the menus when the page does not reach under the bar', () => {
+    setSafeBand(0, 0);
+    expect(currentBarIcons()).toBe('light');
+  });
+
   it('is dark over the menus, follows the run sky, and turns light under a veil', () => {
     expect(currentBarIcons()).toBe('dark');
     const run = fakeScene();

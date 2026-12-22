@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { APP_SHELL } from '../../data/app/app-shell';
 import type { AppShellService, BarIcons } from '../../services/app-shell/types';
 import { contrastRatio } from '../../util/color';
+import { safeBand } from './safe-area';
 
 const cfg = APP_SHELL.statusBar;
 const WHITE = 0xffffff;
@@ -48,9 +49,12 @@ function veilDims(veil: Phaser.GameObjects.Rectangle): boolean {
 /**
  * What the top of the screen is now: a dimmed screen (pause, a window, the results) and a dark
  * run sky (Stars, Space, a night or a storm) want light icons; the menus (the bright kitchen) and
- * a light sky want dark ones.
+ * a light sky want dark ones. With no inset at the top the page does not reach under the bar
+ * (Capacitor keeps an Android WebView older than 140 below it): the bar stands over the dark
+ * background of the app and always wants light icons.
  */
 export function currentBarIcons(): BarIcons {
+  if (safeBand().top === 0) return 'light';
   for (const veil of veils) if (veilDims(veil)) return 'light';
   for (const [scene, topColor] of skies) if (onShow(scene)) return barIconsOver(topColor());
   return 'dark';
