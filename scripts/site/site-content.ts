@@ -415,7 +415,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         },
         {
           q: 'Where is my progress saved?',
-          a: 'On your device. On iPhone and iPad a copy is also kept in your own iCloud, if iCloud is on for your Apple account, so progress can come back on a new device. On Android, starting with version 1.2, a copy is kept in Google Play Games, if you are signed in; without that, progress stays on the device.',
+          a: 'On your device. On iPhone and iPad a copy is also kept in your own iCloud, if iCloud is on for your Apple account, so progress can come back on a new device. On Android, starting with version 1.2, a copy is kept in Google Play Games, if you are signed in; without that, progress stays on the device. The Android system backup can also bring progress back, if it is turned on on the phone.',
         },
         {
           q: 'What is the Daily Tower?',
@@ -716,7 +716,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         },
         {
           q: 'Где хранится прогресс?',
-          a: 'На устройстве. На iPhone и iPad копия хранится ещё и в твоём собственном iCloud, если iCloud включён для аккаунта Apple, поэтому прогресс вернётся на новом устройстве. На Android, начиная с версии 1.2, копия хранится в Google Play Играх, если ты вошёл; без этого прогресс остаётся на устройстве.',
+          a: 'На устройстве. На iPhone и iPad копия хранится ещё и в твоём собственном iCloud, если iCloud включён для аккаунта Apple, поэтому прогресс вернётся на новом устройстве. На Android, начиная с версии 1.2, копия хранится в Google Play Играх, если ты вошёл; без этого прогресс остаётся на устройстве. Прогресс может вернуть и системная резервная копия Android, если она включена на телефоне.',
         },
         {
           q: 'Что такое башня дня?',
