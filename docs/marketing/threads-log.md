@@ -53,6 +53,17 @@ Do you give your game objects faces, or is that cheating?
 - **@superyellows** (Game Dev), «I built my game's cover art in the game engine (Godot)…» — https://www.threads.com/@superyellows/post/DhDu-QWFEBZ. Наш ответ, без приложения и ссылки: https://www.threads.com/@asivyan/post/DhFwpo3DXRi. Текст: «Hand-drawn sprites assembled in 3D is a nice trick. Cover art made in-engine also means it can follow every build. Did you have to fight Godot's lighting to get that look?»
 - Порядок и интервал: #2 → #4 → #5 → #6 → #7, пауза 15–20 мин. Два других ответа этой серии (про таро, без ссылок) записаны в `arcanum/docs/marketing/threads-plan.md`.
 
+### 22.12.2026 — метрики поста A (13:11 UTC+4, возраст ~4 дня; Threads Insights, только просмотр)
+
+| Пост | Просмотры | Зрители | Лайки | Ответы | Репосты | Шеры | Визиты в профиль | Новые подписчики |
+|---|---|---|---|---|---|---|---|---|
+| A «Лица у слоёв», 1/2 (DhGKbpHDWvK) | 366 | 341 | 4 | 2 | 0 | 1 | 1 | 0 |
+| Ответ со ссылками 2/2 (DhGKcQ5DXpJ) | 21 | 17 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+- Аккаунт @asivyan (общий с Arcanum): **10 подписчиков**.
+- Источники просмотров поста: Home 81 %, Search 17 %, Profile 2 %. За 30 дней по ссылкам профиля — 2 клика на App Store Tippy Treats.
+- Замер через сутки (19.12) не снимался. Замер через 7 дней — 25.12.
+
 ## Резерв (backlog, нужна запись 9:16)
 
 Не опубликован, дата не назначена; без «ок» Артёма не выходит. Нужна запись экрана 9:16 без субтитров (`../../../tippy-treats-store-assets/video/make/record.cjs`, веб-сборка в headless); запись — после отдельной просьбы Артёма. Не ставить в один день с постом A: другая идея, но те же слои с лицами.
