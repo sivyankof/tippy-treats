@@ -17,8 +17,12 @@ export interface ExplainerLayout {
 
 export interface ExplainerOptions {
   title: string;
-  /** The picture on top; it is placed at `layout.pictureY`. */
-  picture: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject;
+  /**
+   * Builds the picture on top; it is placed at `layout.pictureY`. Called once the window stands: the
+   * window turns the screen under it into one picture (`veil-snapshot.ts`), and an object made
+   * earlier would be drawn into that picture and hidden with the screen.
+   */
+  picture: () => Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject;
   text: string;
   /** Left keeps a list of lines readable; the block itself stays centred. Default centre. */
   align?: 'center' | 'left';
@@ -36,8 +40,9 @@ export function openExplainerWindow(scene: Phaser.Scene, options: ExplainerOptio
     contentHeight: layout.contentHeight,
     onClosed: options.onClosed,
   });
-  options.picture.setPosition(0, layout.pictureY);
-  popup.content.add(options.picture);
+  const picture = options.picture();
+  picture.setPosition(0, layout.pictureY);
+  popup.content.add(picture);
   const line = createOutlinedText(
     scene,
     0,

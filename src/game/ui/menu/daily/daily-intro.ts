@@ -24,15 +24,10 @@ const win = MENU.daily.introWindow;
 export function openDailyIntro(scene: Phaser.Scene): PopupWindow {
   gameState.markHint('dailyIntro');
   // The reward pictures are square.
-  const picture = scene.add
-    .image(0, 0, REWARD_TEXTURES.tower)
-    .setDisplaySize(
-      win.pictureSize * REWARD_TOWER_FIELD_SCALE,
-      win.pictureSize * REWARD_TOWER_FIELD_SCALE,
-    );
+  const size = win.pictureSize * REWARD_TOWER_FIELD_SCALE;
   return openExplainerWindow(scene, {
     title: t('daily.title'),
-    picture,
+    picture: () => scene.add.image(0, 0, REWARD_TEXTURES.tower).setDisplaySize(size, size),
     text: dailyIntroText(),
     align: 'left',
     lineSpacing: win.lineSpacing,

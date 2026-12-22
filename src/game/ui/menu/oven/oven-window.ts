@@ -17,7 +17,8 @@ export function openOvenWindow(scene: Phaser.Scene, onClosed?: () => void): Popu
   gameState.markHint('oven');
   return openExplainerWindow(scene, {
     title: t('oven.title'),
-    picture: new OvenPicture(scene, 0, 0, { state: 'lit', face: true }).setScale(cfg.pictureScale),
+    picture: () =>
+      new OvenPicture(scene, 0, 0, { state: 'lit', face: true }).setScale(cfg.pictureScale),
     text: t('oven.explain', { n: formatNumber(OVEN.freshLayers), x: OVEN.layersPerXp }),
     layout: cfg,
     keyPrefix: 'ui_oven_ok',
