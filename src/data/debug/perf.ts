@@ -363,6 +363,8 @@ export const PERF = {
   budget: PERF_BUDGET,
   /** Share of frames at or below the "p95" column. */
   percentile: 0.95,
+  /** The report names the work of this many slowest frames of a segment; a kind of work under `minLabelMs` is left out. */
+  slowFrames: { keep: 3, minLabelMs: 0.5 },
   /** Run seed of every segment: the same tower, layers and looks on every machine. */
   seed: 20261115,
   /** How long the director waits for a run to become ready, or for the results screen, before it gives up on the segment. */

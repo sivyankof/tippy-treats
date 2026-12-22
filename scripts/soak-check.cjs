@@ -13,10 +13,7 @@
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { gpuArgs } = require('./dev-tools.cjs');
-
-const IPHONE_UA =
-  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+const { gpuArgs, IPHONE_UA } = require('./dev-tools.cjs');
 
 /** Time for the first page load of a cold dev server. */
 const COLD_LOAD_MS = 120000;

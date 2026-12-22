@@ -12,6 +12,8 @@ import type { GameScene } from '../scenes/game-scene';
 import { launchRun, openScreen, resultsShown, SCENES, startRunFrom } from '../app/scene-keys';
 import { gameState } from '../../state';
 import { countDrawCalls } from './draw-calls';
+import { labelWork } from './work-labels';
+import { formatSlowFrames, type FrameWork } from './slow-frames';
 import { MissDriver } from './perf-drivers';
 import { PerfOverlay } from './perf-overlay';
 import { currentSegment, endPerfSession, perfSession, runsExpected } from './perf-session';
@@ -49,6 +51,8 @@ export interface PerfReport {
   /** What the table was measured on: canvas and CSS size, density, texture units, hidden parts. */
   header?: string;
   table?: string;
+  /** What the slowest frames of each segment were busy with. */
+  slowFrames?: string;
   /** The frame budget verdict (`PERF.budget`): `over` lists the segments with a value over it. */
   budget?: BudgetVerdict;
 }
@@ -74,6 +78,7 @@ const FADE_CUT_NOTE = 'window ended during the fade';
 class PerfDirector {
   private readonly overlay: PerfOverlay | null;
   private readonly drawTotal: (() => number) | null;
+  private readonly takeWork: () => FrameWork;
   private readonly rows: SegmentStats[] = [];
   private samples = new SegmentSamples();
   private phase: Phase = 'launch';
@@ -101,6 +106,7 @@ class PerfDirector {
     const params = perfSession()?.params;
     this.overlay = params?.still ? null : new PerfOverlay();
     this.drawTotal = countDrawCalls(game);
+    this.takeWork = labelWork(game);
     if (params) {
       if (params.densityCap !== undefined) capRenderDensity(game, params.densityCap);
       hidePartsWhileDrawing(game, params.hidden ?? []);
@@ -165,6 +171,7 @@ class PerfDirector {
   }
 
   private onFrame(workMs: number, nowMs: number): void {
+    const work = this.takeWork();
     const def = currentSegment();
     const session = perfSession();
     if (this.finished || !def || !session) return;
@@ -185,7 +192,8 @@ class PerfDirector {
     }
     const total = this.drawTotal?.() ?? null;
     const fading = def.menu ? false : (this.gameScene.perfProbe()?.zoneFading ?? false);
-    this.samples.add(workMs, total === null ? null : total - this.lastDrawTotal, nowMs, fading);
+    const draws = total === null ? null : total - this.lastDrawTotal;
+    this.samples.add(workMs, draws, nowMs, fading, work);
     if (total !== null) this.lastDrawTotal = total;
     if (def.endAfterFade && this.fadeOver(fading, nowMs)) this.endSegment(nowMs, '');
     else if (nowMs - this.windowStartMs >= def.measureMs) {
@@ -371,6 +379,7 @@ class PerfDirector {
     const verdict = budgetVerdict(this.rows, this.automated);
     const budget = atlasOk(atlas) ? verdict : { ok: false, over: [...verdict.over, 'atlas'] };
     const table = `${formatTable(this.rows, PERF.overlay.decimals, this.automated)}\n${formatBudgetLine(budget)}`;
+    const slowFrames = formatSlowFrames(this.rows, PERF.slowFrames.minLabelMs);
     this.publish({
       done: true,
       segment: null,
@@ -379,15 +388,17 @@ class PerfDirector {
       segments: this.rows,
       header,
       table,
+      slowFrames,
       budget,
     });
     console.log(`[perf] ${JSON.stringify((window as PerfWindow).__tippyPerf)}`);
-    console.log(`${header}\n${table}`);
+    const text = `${header}\n${table}\nslowest frames\n${slowFrames}`;
+    console.log(text);
     this.overlay?.finish({
       verdict: formatBudgetLine(budget),
       ok: budget.ok,
       rows: summaryRows(this.rows, PERF.overlay.summaryDecimals, this.automated),
-      text: `${header}\n${table}`,
+      text,
     });
   }
 

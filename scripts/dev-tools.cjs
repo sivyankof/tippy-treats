@@ -11,6 +11,10 @@ const { join } = require('node:path');
 
 const SERVER_WAIT_MS = 60_000;
 
+/** The user agent of the headless pages: Phaser takes its phone path (one texture per batch) with it. */
+const IPHONE_UA =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+
 /** `--name value` and `--name=value` options (only names in `withValue` take a value), plus the plain arguments that are not an option's value; a flag without a value is `true`. */
 function parseArgs(argv, withValue) {
   const options = {};
@@ -138,4 +142,4 @@ function gpuArgs() {
   return [...(backend ? [`--use-angle=${backend}`] : []), '--ignore-gpu-blocklist'];
 }
 
-module.exports = { parseArgs, freePort, startVite, findPlaywright, gpuArgs };
+module.exports = { parseArgs, freePort, startVite, findPlaywright, gpuArgs, IPHONE_UA };

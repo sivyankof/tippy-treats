@@ -1,5 +1,6 @@
 import type { BrowserInfo } from '../../util/browser-info';
-import { PERF_BUDGET, PERF_SEGMENTS, type PerfSegmentDef } from '../../data/debug/perf';
+import { PERF, PERF_BUDGET, PERF_SEGMENTS, type PerfSegmentDef } from '../../data/debug/perf';
+import { noteSlowFrame, type FrameWork, type SlowFrame } from './slow-frames';
 
 /** The share of frames at or below the returned value (nearest rank), `share` in 0..1; `sorted` is ascending. */
 export function percentile(sorted: ArrayLike<number>, share: number): number {
@@ -30,6 +31,8 @@ export interface SegmentStats {
   note: string;
   /** The frames while two zones cross-fade; `null` when the window saw no zone change. */
   fade?: FadeStats | null;
+  /** The slowest frames of the window and what their work was, the slowest first. */
+  slowest?: SlowFrame[];
 }
 
 /** The frames of a window while the backdrop cross-fades from one zone into the next. */
@@ -69,12 +72,23 @@ export class SegmentSamples {
   private calmBefore = { draws: 0, frames: 0 };
   private calmAfter = { draws: 0, frames: 0 };
   private fadeWorstMs = 0;
+  private readonly slowest: SlowFrame[] = [];
 
   /**
    * One frame: its work time, the draw calls it made (`null`: not counted), the time it ended at and
-   * whether two zones were cross-fading in it.
+   * whether two zones were cross-fading in it; `work` is what the frame's time went to.
    */
-  add(workMs: number, drawCalls: number | null, nowMs: number, fading = false): void {
+  add(
+    workMs: number,
+    drawCalls: number | null,
+    nowMs: number,
+    fading = false,
+    work?: FrameWork,
+  ): void {
+    if (work) {
+      const atMs = nowMs - (this.startMs ?? nowMs);
+      noteSlowFrame(this.slowest, { ...work, atMs, workMs }, PERF.slowFrames.keep);
+    }
     if (fading) {
       this.fadeFrames++;
       this.fadeWorstMs = Math.max(this.fadeWorstMs, workMs);
@@ -147,6 +161,7 @@ export class SegmentSamples {
                   : null,
               worstMs: this.fadeWorstMs,
             },
+      slowest: this.slowest,
     };
   }
 }
