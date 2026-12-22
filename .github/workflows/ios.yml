@@ -64,7 +64,7 @@ env:
 jobs:
   simulator:
     if: inputs.target == 'simulator'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -102,7 +102,7 @@ jobs:
 
   trace:
     if: inputs.target == 'trace'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -199,7 +199,7 @@ jobs:
 
   testflight:
     if: inputs.target == 'testflight'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
       KEYCHAIN: ${{ github.workspace }}/../signing.keychain-db

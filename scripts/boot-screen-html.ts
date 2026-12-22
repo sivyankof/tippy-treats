@@ -9,6 +9,14 @@ import type { BootConfig, BootVariant } from '../src/util/boot/boot-screen.ts';
 
 export type BootPhrases = Record<'ru' | 'en', Record<BootVariant, string[]>>;
 
+/**
+ * The oldest browsers whose syntax the build may use, for the bundle and the inline script alike. An
+ * Android phone can run a WebView years older than its system, and one unknown operator there stops
+ * the whole file from parsing: the game never opens. Missing functions are added by
+ * src/util/boot/old-webview.ts.
+ */
+export const OLDEST_BROWSERS = ['chrome74', 'safari15'];
+
 /** Where index.html takes the script. */
 export const BOOT_SCRIPT_MARK = '<!-- boot-script -->';
 /** Where index.html takes the phrases of a picture: `<!-- boot-phrases:tower -->`. */
@@ -20,7 +28,9 @@ const PHRASES_MARK = /<!-- boot-phrases:(tower|oven) -->/g;
  * so it can never cover the game.
  */
 export async function bootScript(source: string, config: BootConfig): Promise<string> {
-  const stripped = (await transformWithOxc(source, 'boot-screen.ts', { lang: 'ts' })).code
+  const stripped = (
+    await transformWithOxc(source, 'boot-screen.ts', { lang: 'ts', target: OLDEST_BROWSERS })
+  ).code
     .replace(/^export \{\s*\};?\s*$/gm, '')
     .replace(/^export (?=(?:async )?function |const |let |class )/gm, '');
   const wrapped =
@@ -29,7 +39,9 @@ export async function bootScript(source: string, config: BootConfig): Promise<st
     `\nwindow.__tippyBoot = startBootScreen(domBootEnv(window), ${JSON.stringify(config)});\n` +
     "} catch (error) {\nvar boot = document.getElementById('boot');\n" +
     'if (boot && boot.parentNode) boot.parentNode.removeChild(boot);\n}\n})();';
-  return (await minify('boot-screen.js', wrapped, { compress: true, mangle: true })).code.trim();
+  return (
+    await minify('boot-screen.js', wrapped, { compress: { target: OLDEST_BROWSERS }, mangle: true })
+  ).code.trim();
 }
 
 function escapeHtml(text: string): string {

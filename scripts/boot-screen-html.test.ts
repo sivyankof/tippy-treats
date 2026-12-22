@@ -54,6 +54,13 @@ function fakeWindow(stored: string | null) {
 }
 
 describe('boot screen in index.html', () => {
+  it('keeps to the syntax and styles of an old WebView', async () => {
+    const script = await bootScript(read('src/util/boot/boot-screen.ts'), CONFIG);
+    expect(script).not.toMatch(/\?\?|\?\.[a-z([]|\|\|=|&&=/i);
+    // `inset` came with Chrome 87; the inline styles reach the page as they are written.
+    expect(read('index.html')).not.toMatch(/\binset\s*:/);
+  });
+
   it('runs as a plain script before the modules and counts the launch', async () => {
     const script = await bootScript(read('src/util/boot/boot-screen.ts'), CONFIG);
     expect(script).not.toMatch(/\bexport\b|\bimport\b/);
