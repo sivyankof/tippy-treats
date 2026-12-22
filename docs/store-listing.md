@@ -6,9 +6,9 @@
 
 **Описание App Store: перенести из App Store Connect (в этом файле его нет; черновик 1.0 лежит вне репозитория и устарел).**
 
-Правила текстов: никаких чужих названий и брендов; ничего сверх того, что есть в игре на этой платформе (Android 1.1 (17) в Google Play с 2026-12-09, без Game Center и iCloud; Play Игры и Saved Games придут с 1.2); ключевые слова в естественных фразах, без списков через запятую в описаниях; слово «бесплатно», цены и «лучший» — не в названии и не в подзаголовке.
+Правила текстов: никаких чужих названий и брендов; ничего сверх того, что есть в игре на этой платформе (на Android нет Game Center и iCloud; Google Play Игры и Saved Games есть только на Android: в Google Play их упоминать можно, в App Store нельзя); ключевые слова в естественных фразах, без списков через запятую в описаниях; слово «бесплатно», цены и «лучший» — не в названии и не в подзаголовке.
 
-**Что когда применяется.** App Store: рекламный текст меняется в любой момент без новой версии; название, подзаголовок и ключевые слова — только вместе с новой версией (при её отправке на проверку), описание тоже. Google Play: все поля меняются без новой сборки, проверку Google проходят отдельно; тексты, переводы, теги и картинки копятся здесь и в `tippy-treats-store-assets`, а в консоль заливаются одной финальной сессией по «ок» владельца; управляемая публикация не включается. Сейчас в Play Console (отправлено на проверку Google 2026-12-09 вместе с выпуском 1.1): тексты en-US и ru-RU из этого файла, переводы es-419, es-ES, pt-BR, de-DE, fr-FR, скриншоты планшетов 7" и 10" для en-US и ru-RU (`screenshots/play-tablet/`, у остальных языков их заменяет en-US); теги: Казуальные, Гиперказуальные игры, Аркады, Физические, Рестораны и кулинария. Поле «Видео» пустое.
+**Что когда применяется.** App Store: рекламный текст меняется в любой момент без новой версии; название, подзаголовок и ключевые слова — только вместе с новой версией (при её отправке на проверку), описание тоже. Google Play: все поля меняются без новой сборки, проверку Google проходят отдельно; тексты, переводы, теги и картинки копятся здесь и в `tippy-treats-store-assets`, а в консоль заливаются одной финальной сессией по «ок» владельца; управляемая публикация включается только на выпуск 1.2, чтобы приложение, анкета и страница вышли вместе, и выключается после него. Полные описания Google Play в этом файле соответствуют Android 1.2 и вставляются в консоль не раньше его выпуска: пока в Google Play более ранняя версия, в игре нет ни Play Игр, ни облачного сохранения. Сейчас в Play Console (отправлено на проверку Google 2026-12-09 вместе с выпуском 1.1): тексты en-US и ru-RU и переводы es-419, es-ES, pt-BR, de-DE, fr-FR редакции 1.1, скриншоты планшетов 7" и 10" для en-US и ru-RU (`screenshots/play-tablet/`, у остальных языков их заменяет en-US); теги: Казуальные, Гиперказуальные игры, Аркады, Физические, Рестораны и кулинария. Поле «Видео» пустое.
 
 ## App Store
 
@@ -177,13 +177,13 @@ A NEW DAILY TOWER EVERY DAY
 The Daily Tower is the same for every player in the world: one layout, one team for the day, three attempts, rewards for your best height.
 
 ALWAYS SOMETHING TO DO
-Every run counts: coins, experience, missions, a daily streak and a collection of cute creatures to complete.
+Every run counts: coins, experience, missions, a daily streak and a collection of cute creatures to complete. The Baker's Journal counts your layers, fallen towers and swatted flies, and the Climb Map shows every zone and your record.
 
-NEW IN VERSION 1.1
-A reason to come back! The Baker's Journal keeps count of the layers you have baked, the towers you have dropped and the flies you have swatted. The Climb Map shows every zone and your record on one ribbon. And a line in the run marks your previous result, so you can see how far you have to stack to beat yourself.
+NEW IN VERSION 1.2
+Space is closer now! The tower speeds up more gently, so the Stars and Space are easier to reach, and a window on the Climb Map shows Space before you get there. Level 5 masters make a grand entrance, desserts lick off stuck leaves and snowflakes, and the game runs smoother. New on Android: sign in to Google Play Games for a height leaderboard, 29 achievements and a cloud copy of your progress. Signing in is optional.
 
 FAIR AND CALM
-- No sign-up and no account.
+- No sign-up and no account needed.
 - Plays offline, no internet needed: a casual game for the road, the queue or a quiet evening.
 - No energy, no lives, no loot boxes. You cannot buy a win.
 - Calm lofi music and soft colours.
@@ -221,13 +221,13 @@ Tippy Treats — милая казуальная игра на одно каса
 Башня дня одна для всех игроков мира: одна раскладка, одна бригада на день, три попытки, награды за лучшую высоту.
 
 ВСЕГДА ЕСТЬ ЧЕМ ЗАНЯТЬСЯ
-Каждый забег идёт в зачёт: монеты, опыт, задания, серия дней и коллекция милых существ.
+Каждый забег идёт в зачёт: монеты, опыт, задания, серия дней и коллекция милых существ. Журнал пекаря считает слои, уроненные башни и прихлопнутых мушек, а карта подъёма показывает все зоны и твой рекорд.
 
-НОВОЕ В ВЕРСИИ 1.1
-Причина вернуться! Журнал пекаря считает, сколько слоёв испечено, башен уронено и мушек прихлопнуто. Карта подъёма показывает все зоны и твой рекорд на одной ленте. А линия прошлого результата прямо в забеге подскажет, сколько слоёв осталось сложить, чтобы обогнать себя вчерашнего.
+НОВОЕ В ВЕРСИИ 1.2
+До космоса стало ближе! Башня разгоняется мягче, до «Звёзд» и «Космоса» дойти легче, а окно на карте подъёма показывает «Космос» ещё до того, как ты туда доберёшься. Мастера 5-го уровня выходят торжественно, десерты слизывают прилипшие листья и снежинки, игра идёт плавнее. Новое на Android: войди в Google Play Игры, чтобы получить таблицу рекордов высоты, 29 достижений и копию прогресса в облаке. Вход по желанию.
 
 ЧЕСТНО И СПОКОЙНО
-- Без регистрации и аккаунта.
+- Регистрация и аккаунт не нужны.
 - Играй оффлайн, без интернета: казуальная игра для дороги, очереди или тихого вечера.
 - Ни энергии, ни жизней, ни лутбоксов. Победу нельзя купить.
 - Спокойная lofi-музыка и мягкие цвета.
@@ -271,13 +271,13 @@ UNA TORRE NUEVA CADA DÍA
 La Torre del día (Daily Tower) es la misma para todos los jugadores del mundo: una sola distribución, un equipo para el día, tres intentos y premios por tu mejor altura.
 
 SIEMPRE HAY ALGO QUE HACER
-Cada partida cuenta: monedas, experiencia, misiones, una racha diaria y una colección de criaturas tiernas por completar.
+Cada partida cuenta: monedas, experiencia, misiones, una racha diaria y una colección de criaturas tiernas por completar. El Diario del pastelero (Baker's Journal) cuenta tus capas, las torres caídas y las moscas aplastadas, y el Mapa de la subida (Climb Map) muestra todas las zonas y tu récord.
 
-NOVEDADES DE LA VERSIÓN 1.1
-¡Un motivo para volver! El Diario del pastelero (Baker's Journal) lleva la cuenta de las capas que horneaste, las torres que tiraste y las moscas que aplastaste. El Mapa de la subida (Climb Map) muestra todas las zonas y tu récord en una sola cinta. Y una línea en la partida marca tu resultado anterior, para que veas cuánto te falta apilar para superarte.
+NOVEDADES DE LA VERSIÓN 1.2
+¡El espacio está más cerca! La torre acelera con más suavidad, así que llegar a las Estrellas y al Espacio es más fácil, y una ventana en el Mapa de la subida muestra el Espacio antes de que llegues. Los maestros de nivel 5 hacen una gran entrada, los postres lamen las hojas y los copos que se les pegan y el juego va más fluido. Nuevo en Android: inicia sesión en Google Play Juegos para tener una tabla de récords de altura, 29 logros y una copia de tu progreso en la nube. Iniciar sesión es opcional.
 
 JUSTO Y TRANQUILO
-- Sin registro y sin cuenta.
+- No necesitas registro ni cuenta.
 - Juega sin conexión, sin internet: un juego casual para el camino, la fila o una noche tranquila.
 - Sin energía, sin vidas, sin cajas de botín. La victoria no se compra.
 - Música lofi relajante y colores suaves.
@@ -317,13 +317,13 @@ UNA TORRE NUEVA CADA DÍA
 La Torre del día (Daily Tower) es la misma para todos los jugadores del mundo: una sola distribución, un equipo para el día, tres intentos y premios por tu mejor altura.
 
 SIEMPRE HAY ALGO QUE HACER
-Cada partida cuenta: monedas, experiencia, misiones, una racha diaria y una colección de criaturas monísimas por completar.
+Cada partida cuenta: monedas, experiencia, misiones, una racha diaria y una colección de criaturas monísimas por completar. El Diario del pastelero (Baker's Journal) cuenta tus capas, las torres caídas y las moscas aplastadas, y el Mapa de la subida (Climb Map) muestra todas las zonas y tu récord.
 
-NOVEDADES DE LA VERSIÓN 1.1
-¡Un motivo para volver! El Diario del pastelero (Baker's Journal) lleva la cuenta de las capas que has horneado, las torres que has tirado y las moscas que has aplastado. El Mapa de la subida (Climb Map) muestra todas las zonas y tu récord en una sola cinta. Y una línea en la partida marca tu resultado anterior, para que veas cuánto te falta apilar para superarte.
+NOVEDADES DE LA VERSIÓN 1.2
+¡El espacio está más cerca! La torre acelera con más suavidad, así que llegar a las Estrellas y al Espacio es más fácil, y una ventana en el Mapa de la subida enseña el Espacio antes de que llegues. Los maestros de nivel 5 entran a lo grande, los postres quitan a lametazos las hojas y los copos que se les pegan y el juego va más fluido. Novedad en Android: inicia sesión en Google Play Juegos para tener una tabla de récords de altura, 29 logros y una copia de tu progreso en la nube. Iniciar sesión es opcional.
 
 JUSTO Y TRANQUILO
-- Sin registro y sin cuenta.
+- No necesitas registro ni cuenta.
 - Juega sin conexión, sin internet: un juego casual para el móvil en el transporte, la cola o una tarde tranquila.
 - Sin energía, sin vidas, sin cajas de botín. La victoria no se compra.
 - Música lofi relajante y colores suaves.
@@ -363,13 +363,13 @@ UMA TORRE NOVA TODO DIA
 A Torre do Dia (Daily Tower) é a mesma para todos os jogadores do mundo: uma só montagem, um time para o dia, três tentativas e prêmios pela sua melhor altura.
 
 SEMPRE TEM O QUE FAZER
-Toda partida conta: moedas, experiência, missões, uma sequência diária e uma coleção de criaturas fofas para completar.
+Toda partida conta: moedas, experiência, missões, uma sequência diária e uma coleção de criaturas fofas para completar. O Diário do Confeiteiro (Baker's Journal) conta as camadas, as torres derrubadas e as moscas esmagadas, e o Mapa da Subida (Climb Map) mostra todas as zonas e o seu recorde.
 
-NOVIDADES DA VERSÃO 1.1
-Um motivo para voltar! O Diário do Confeiteiro (Baker's Journal) conta as camadas que você assou, as torres que derrubou e as moscas que esmagou. O Mapa da Subida (Climb Map) mostra todas as zonas e o seu recorde numa só faixa. E uma linha na partida marca o seu resultado anterior, para você ver quanto falta empilhar para superar a si mesmo.
+NOVIDADES DA VERSÃO 1.2
+O espaço está mais perto! A torre acelera com mais suavidade, então ficou mais fácil chegar às Estrelas e ao Espaço, e uma janela no Mapa da Subida mostra o Espaço antes de você chegar lá. Os mestres de nível 5 entram em grande estilo, os doces lambem as folhas e os flocos que grudam neles e o jogo está mais fluido. Novidade no Android: faça login no Google Play Games para ter um placar de recordes de altura, 29 conquistas e uma cópia do seu progresso na nuvem. O login é opcional.
 
 JUSTO E TRANQUILO
-- Sem cadastro e sem conta.
+- Não precisa de cadastro nem de conta.
 - Jogue offline, sem internet: um jogo casual para a viagem, a fila ou uma noite tranquila.
 - Sem energia, sem vidas, sem caixas de recompensa. Não dá para comprar a vitória.
 - Música lofi calma e cores suaves.
@@ -409,13 +409,13 @@ JEDEN TAG EIN NEUER TAGESTURM
 Der Tagesturm (Daily Tower) ist für alle Spieler der Welt gleich: ein Aufbau, ein Team für den Tag, drei Versuche und Belohnungen für deine beste Höhe.
 
 IMMER ETWAS ZU TUN
-Jede Runde zählt: Münzen, Erfahrung, Aufgaben, eine Tagesserie und eine Sammlung süßer Kreaturen, die vollständig werden will.
+Jede Runde zählt: Münzen, Erfahrung, Aufgaben, eine Tagesserie und eine Sammlung süßer Kreaturen, die vollständig werden will. Das Bäcker-Tagebuch (Baker's Journal) zählt Schichten, umgefallene Türme und erwischte Fliegen, und die Aufstiegskarte (Climb Map) zeigt alle Zonen und deinen Rekord.
 
-NEU IN VERSION 1.1
-Ein Grund zurückzukommen! Das Bäcker-Tagebuch (Baker's Journal) zählt die gebackenen Schichten, die umgeworfenen Türme und die erwischten Fliegen. Die Aufstiegskarte (Climb Map) zeigt alle Zonen und deinen Rekord auf einem Band. Und eine Linie in der Runde markiert dein letztes Ergebnis, damit du siehst, wie weit du noch stapeln musst, um dich selbst zu schlagen.
+NEU IN VERSION 1.2
+Das Weltall ist jetzt näher! Der Turm wird sanfter schneller, Sterne und Weltall sind also leichter zu erreichen, und ein Fenster auf der Aufstiegskarte zeigt das Weltall, noch bevor du dort bist. Meister auf Stufe 5 haben einen großen Auftritt, die Desserts schlecken hängen gebliebene Blätter und Schneeflocken ab, und das Spiel läuft flüssiger. Neu auf Android: Melde dich bei Google Play Spiele an und du bekommst eine Höhen-Bestenliste, 29 Erfolge und eine Cloud-Kopie deines Fortschritts. Die Anmeldung ist freiwillig.
 
 FAIR UND ENTSPANNT
-- Keine Anmeldung, kein Konto.
+- Keine Anmeldung und kein Konto nötig.
 - Offline spielbar, ohne Internet: ein Casual-Game für unterwegs, die Warteschlange oder einen ruhigen Abend.
 - Keine Energie, keine Leben, keine Lootboxen. Einen Sieg kann man nicht kaufen.
 - Entspannte Lofi-Musik und sanfte Farben.
@@ -455,13 +455,13 @@ UNE NOUVELLE TOUR CHAQUE JOUR
 La Tour du jour (Daily Tower) est la même pour tous les joueurs du monde : une seule disposition, une équipe pour la journée, trois essais et des récompenses pour ta meilleure hauteur.
 
 TOUJOURS QUELQUE CHOSE À FAIRE
-Chaque partie compte : pièces, expérience, missions, une série de jours et une collection de créatures mignonnes à compléter.
+Chaque partie compte : pièces, expérience, missions, une série de jours et une collection de créatures mignonnes à compléter. Le Journal du pâtissier (Baker's Journal) compte les couches, les tours tombées et les mouches écrasées, et la Carte de l'ascension (Climb Map) montre toutes les zones et ton record.
 
-NOUVEAUTÉS DE LA VERSION 1.1
-Une raison de revenir ! Le Journal du pâtissier (Baker's Journal) compte les couches cuites, les tours tombées et les mouches écrasées. La Carte de l'ascension (Climb Map) montre toutes les zones et ton record sur un seul ruban. Et une ligne dans la partie marque ton résultat précédent, pour voir combien il te reste à empiler pour te battre toi-même.
+NOUVEAUTÉS DE LA VERSION 1.2
+L'espace est plus proche ! La tour accélère plus en douceur, les Étoiles et l'Espace sont donc plus faciles à atteindre, et une fenêtre sur la Carte de l'ascension montre l'Espace avant même que tu y sois. Les maîtres de niveau 5 font une entrée remarquée, les desserts lèchent les feuilles et les flocons qui se collent à eux, et le jeu est plus fluide. Nouveau sur Android : connecte-toi à Google Play Jeux pour un classement de hauteur, 29 succès et une copie de ta progression dans le cloud. La connexion est facultative.
 
 JUSTE ET APAISANT
-- Sans inscription ni compte.
+- Pas besoin d'inscription ni de compte.
 - Jouable hors ligne, sans internet : un jeu casual pour le trajet, la file d'attente ou une soirée tranquille.
 - Pas d'énergie, pas de vies, pas de loot boxes. Impossible d'acheter la victoire.
 - Musique lofi douce et couleurs pastel.

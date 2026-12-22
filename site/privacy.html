@@ -77,13 +77,17 @@
             <ul>
               <li>
                 The game has no account, registration or login of its own. On iPhone and iPad you
-                may use your Apple Game Center account, and on Android your Google Play Games
-                profile, if you choose to (section 4).
+                may use your Apple Game Center account. On Android, if you have a Google Play Games
+                profile, the game signs you in to it automatically (section 4).
               </li>
               <li>
                 The game does not collect your name, email address, contacts or precise location.
               </li>
-              <li>We do not run our own server: nothing you do in the game is sent to us.</li>
+              <li>
+                We do not run our own server. The game does send usage events, crash reports and
+                purchase records to services we use (Google Firebase and RevenueCat), and we can see
+                them there (section 4).
+              </li>
             </ul>
 
             <h2>3. Your game progress</h2>
@@ -96,8 +100,9 @@
               as a saved game in Google Play Games, if you are signed in to Play Games with your
               Google account; it is stored by Google under your Google account. Without that
               sign-in, progress on Android stays on the device only. The Android system backup can
-              also bring progress back, if it is turned on on the phone. We have no access to this
-              data on your device, in iCloud or in Play Games.
+              also bring progress back, if it is turned on on the phone. We have no access to your
+              saved progress on your device, in iCloud or in Play Games. What the game reports to
+              the services we use is listed in section 4.
             </p>
 
             <h2>4. Third-party services</h2>
@@ -111,7 +116,8 @@
               The game shows ads through Google AdMob: rewarded ads, which you choose to watch for a
               reward, and interstitial ads between rounds. There are no banner ads. AdMob may use
               your device advertising identifier, approximate location derived from your IP address,
-              and data about how you use the app and interact with ads.
+              data about how you use the app and interact with ads, and diagnostic data and crash
+              reports, such as how the app and the ad SDK perform.
             </p>
             <ul>
               <li>
@@ -137,7 +143,8 @@
               In-app purchases are made through the Apple App Store or Google Play, which handle
               your payment details. The game never sees or stores your card or payment data. To
               unlock purchased items and restore them, the game uses RevenueCat, which receives your
-              purchase history and an anonymous app user id.
+              purchase history and an anonymous app user id. Its servers also see your IP address,
+              from which an approximate location can be derived.
             </p>
 
             <h3>Leaderboards and achievements: Apple Game Center</h3>
@@ -157,7 +164,10 @@
               in achievements and a copy of your game progress and settings (a saved game), and
               Google shows your scores with your Play Games profile name in leaderboards. This data
               goes to Google only; we do not receive it. Play Games is optional: the game works
-              fully without it.
+              fully without it. If you already have a Play Games profile, you are signed in
+              automatically, without a question, once you have played your first round. Without a
+              profile you stay signed out unless you choose to sign in. The game has no switch for
+              automatic sign-in; it is managed in your Google settings.
             </p>
             <p>
               If you are signed in, Google itself also processes your Play Games profile data (your
@@ -168,10 +178,36 @@
 
             <h3>Usage data and crash reports: Google Firebase</h3>
             <p>
-              The game uses Firebase Analytics (usage events, such as finished rounds and ad
-              results) and Firebase Crashlytics (crash and error diagnostics, which can include the
-              name of the current screen and the save version). The game does not send names or
-              personal identifiers to them.
+              The game uses two Firebase services from Google, and we see what they collect in our
+              developer console.
+            </p>
+            <ul>
+              <li>
+                Firebase Analytics receives usage events: tutorial steps; the start and result of
+                rounds (mode, team, height, score, duration and how the round ended); records,
+                levels, creatures, missions, streaks, gifts and in-game currency; offers to continue
+                or to start from a checkpoint, and your choice; screens you open; ad and purchase
+                results (which product); Game Center or Play Games sign-in results and opened
+                leaderboards; your answer to the notification request; and changes of settings,
+                including the language. It also receives a few summary values: your baker level,
+                number of creatures, best height range, whether you have bought anything and how
+                long ago the game was installed. Analytics also records standard events of its own,
+                such as the first opening of the app, sessions and purchases. In the European
+                Economic Area, the United Kingdom and Switzerland this follows your answer in the
+                consent form.
+              </li>
+              <li>
+                Firebase Crashlytics receives crash and error reports: the error text, the place in
+                the code, the name of the current screen and the save version. It works in all
+                regions.
+              </li>
+            </ul>
+            <p>
+              The Firebase SDKs add technical data of their own, such as an installation identifier,
+              the device model, the system version, approximate location derived from your IP
+              address and, where the system allows it, the device advertising identifier. The game
+              does not send them your name, email address or game service profile, and does not set
+              a user id.
             </p>
 
             <h3>This website: GoatCounter</h3>
@@ -218,12 +254,21 @@
                 <a href="https://play.google.com/games/profile">play.google.com/games/profile</a>.
               </li>
               <li>
+                Usage data, crash reports and purchase records: deleting the app does not remove
+                what has already been sent. You can ask us to delete your data in Firebase and
+                RevenueCat by writing to <a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a>. These
+                records are not tied to your name or email. A purchase record can be found by the
+                order number from a store receipt. Usage data and crash reports often cannot be
+                matched to a particular person; if we cannot tell which records are yours, we will
+                say so.
+              </li>
+              <li>
                 Advertising identifier: reset or limit it in your device settings (iOS: Settings →
                 Privacy &amp; Security → Tracking; Android: Settings → Privacy → Ads).
               </li>
               <li>Notifications: turn them off in the game or in system settings.</li>
               <li>
-                Data held by the third parties above is handled under their policies; use their
+                Data held by the third parties above is also handled under their policies; use their
                 links below to learn more or make requests.
               </li>
             </ul>
@@ -280,13 +325,14 @@
             <ul>
               <li>
                 У игры нет своего аккаунта, регистрации и входа. На iPhone и iPad вы можете по
-                желанию пользоваться своим аккаунтом Apple Game Center, а на Android — профилем
-                Google Play Игр (раздел 4).
+                желанию пользоваться своим аккаунтом Apple Game Center. На Android, если у вас есть
+                профиль Google Play Игр, игра входит в него автоматически (раздел 4).
               </li>
               <li>Игра не собирает имя, почту, контакты и точное местоположение.</li>
               <li>
-                У нас нет собственного сервера: ничего из того, что вы делаете в игре, нам не
-                отправляется.
+                У нас нет собственного сервера. При этом игра отправляет события использования,
+                отчёты о сбоях и записи о покупках в сервисы, которыми мы пользуемся (Google
+                Firebase и RevenueCat), и там мы можем их видеть (раздел 4).
               </li>
             </ul>
 
@@ -300,8 +346,9 @@
               Google Play Играх, если вы вошли в Play Игры с аккаунтом Google; хранит её Google под
               вашим аккаунтом Google. Без этого входа прогресс на Android хранится только на
               устройстве. Прогресс может вернуть и системная резервная копия Android, если она
-              включена на телефоне. У нас нет доступа к этим данным ни на устройстве, ни в iCloud,
-              ни в Play Играх.
+              включена на телефоне. У нас нет доступа к вашему сохранённому прогрессу ни на
+              устройстве, ни в iCloud, ни в Play Играх. Что игра сообщает сервисам, которыми мы
+              пользуемся, перечислено в разделе 4.
             </p>
 
             <h2>4. Сторонние сервисы</h2>
@@ -314,8 +361,10 @@
             <p>
               Рекламу показывает Google AdMob: реклама за награду, которую вы смотрите по своему
               желанию, и межстраничная реклама между забегами. Баннеров нет. AdMob может
-              использовать рекламный идентификатор устройства, примерное местоположение по IP-адресу
-              и данные о том, как вы пользуетесь приложением и взаимодействуете с рекламой.
+              использовать рекламный идентификатор устройства, примерное местоположение по
+              IP-адресу, данные о том, как вы пользуетесь приложением и взаимодействуете с рекламой,
+              а также диагностические данные и отчёты о сбоях, например о работе приложения и
+              рекламного SDK.
             </p>
             <ul>
               <li>
@@ -341,7 +390,8 @@
               Встроенные покупки проходят через Apple App Store или Google Play — они обрабатывают
               ваши платёжные данные. Игра никогда не видит и не хранит данные карты и платежа. Чтобы
               выдавать и восстанавливать купленное, игра использует RevenueCat: он получает историю
-              ваших покупок и анонимный идентификатор пользователя приложения.
+              ваших покупок и анонимный идентификатор пользователя приложения. Его серверы также
+              видят ваш IP-адрес, по которому можно определить примерное местоположение.
             </p>
 
             <h3>Таблицы рекордов и достижения: Apple Game Center</h3>
@@ -360,7 +410,10 @@
               Play Игры, игра отправляет Google вашу лучшую высоту башни, прогресс достижений и
               копию прогресса и настроек игры (сохранение), а Google показывает ваш счёт в таблицах
               рекордов под именем профиля Play Игр. Эти данные получает только Google; нам они не
-              приходят. Play Игры не обязательны: игра полностью работает без них.
+              приходят. Play Игры не обязательны: игра полностью работает без них. Если профиль Play
+              Игр у вас уже есть, после первого сыгранного забега вход происходит автоматически, без
+              вопроса. Без профиля вы остаётесь без входа, пока сами не решите войти. Переключателя
+              автоматического входа в игре нет: им управляют в настройках Google.
             </p>
             <p>
               Если вы вошли, Google и сам обрабатывает данные вашего профиля Play Игр (имя игрока и
@@ -371,10 +424,33 @@
 
             <h3>Данные об использовании и сбои: Google Firebase</h3>
             <p>
-              Игра использует Firebase Analytics (события использования, например завершённые забеги
-              и результаты показа рекламы) и Firebase Crashlytics (диагностика сбоев и ошибок; в неё
-              может попадать название текущего экрана и версия сохранения). Имена и личные
-              идентификаторы игра им не передаёт.
+              Игра использует два сервиса Firebase от Google, и то, что они собирают, мы видим в
+              своей консоли разработчика.
+            </p>
+            <ul>
+              <li>
+                Firebase Analytics получает события использования: шаги обучения; начало и итог
+                забегов (режим, бригада, высота, счёт, длительность и чем закончился забег);
+                рекорды, уровни, существа, задания, серии, подарки и игровую валюту; предложения
+                продолжить или начать с контрольной точки и ваш выбор; открытые экраны; итоги показа
+                рекламы и покупок (какой товар); итоги входа в Game Center или Play Игры и открытые
+                таблицы рекордов; ваш ответ на запрос об уведомлениях; изменения настроек, включая
+                язык. Ещё он получает несколько сводных значений: уровень пекаря, число существ,
+                диапазон лучшей высоты, были ли покупки и как давно установлена игра. Analytics сам
+                записывает и свои стандартные события, например первое открытие приложения, сеансы и
+                покупки. В Европейской экономической зоне, Великобритании и Швейцарии это зависит от
+                вашего ответа в форме согласия.
+              </li>
+              <li>
+                Firebase Crashlytics получает отчёты о сбоях и ошибках: текст ошибки, место в коде,
+                название текущего экрана и версию сохранения. Он работает во всех регионах.
+              </li>
+            </ul>
+            <p>
+              SDK Firebase добавляют свои технические данные: идентификатор установки, модель
+              устройства, версию системы, примерное местоположение по IP-адресу и, где это разрешает
+              система, рекламный идентификатор устройства. Игра не передаёт им ваше имя, почту и
+              профиль игрового сервиса и не задаёт идентификатор пользователя.
             </p>
 
             <h3>Этот сайт: GoatCounter</h3>
@@ -421,13 +497,22 @@
                 <a href="https://play.google.com/games/profile">play.google.com/games/profile</a>.
               </li>
               <li>
+                Данные об использовании, отчёты о сбоях и записи о покупках: удаление приложения не
+                стирает уже отправленное. Вы можете попросить нас удалить ваши данные в Firebase и
+                RevenueCat письмом на <a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a>. Эти
+                записи не связаны с вашим именем и почтой. Запись о покупке можно найти по номеру
+                заказа из чека магазина. Данные об использовании и отчёты о сбоях часто нельзя
+                сопоставить с конкретным человеком; если мы не сможем понять, какие записи ваши, мы
+                так и ответим.
+              </li>
+              <li>
                 Рекламный идентификатор: сбросьте или ограничьте его в настройках устройства (iOS:
                 Настройки → Конфиденциальность и безопасность → Отслеживание; Android: Настройки →
                 Конфиденциальность → Реклама).
               </li>
               <li>Уведомления: отключите в игре или в настройках системы.</li>
               <li>
-                Данные, которые хранят перечисленные сторонние сервисы, обрабатываются по их
+                Данные, которые хранят перечисленные сторонние сервисы, обрабатываются также по их
                 правилам; подробности и запросы — по ссылкам ниже.
               </li>
             </ul>
