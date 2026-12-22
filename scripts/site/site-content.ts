@@ -28,7 +28,7 @@ export const STORE_NAMES = {
   ru: 'Tippy Treats: башня десертов',
 } as const;
 /** Date of the texts: goes into the sitemap; change it when the texts of the pages change. */
-export const UPDATED = '2026-12-09';
+export const UPDATED = '2026-12-23';
 
 /** App Store screenshots (`npm run store:shots`) the pages show, in this order. */
 export const SITE_SHOTS = [
@@ -415,7 +415,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         },
         {
           q: 'Where is my progress saved?',
-          a: 'On your device. On iPhone and iPad a copy is also kept in your own iCloud, if iCloud is on for your Apple account, so progress can come back on a new device. On Android progress stays on the device.',
+          a: 'On your device. On iPhone and iPad a copy is also kept in your own iCloud, if iCloud is on for your Apple account, so progress can come back on a new device. On Android, starting with version 1.2, a copy is kept in Google Play Games, if you are signed in; without that, progress stays on the device. The Android system backup can also bring progress back, if it is turned on on the phone.',
         },
         {
           q: 'What is the Daily Tower?',
@@ -423,7 +423,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         },
         {
           q: 'Are there leaderboards and achievements?',
-          a: 'On iPhone and iPad, yes: Game Center leaderboards for the Classic record and the Daily Tower, and achievements.',
+          a: 'On iPhone and iPad, yes: Game Center leaderboards for the Classic record and the Daily Tower, and achievements. On Android, starting with version 1.2: a Google Play Games leaderboard for the height record, and achievements.',
         },
         {
           q: 'How do I restore my purchases?',
@@ -716,7 +716,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         },
         {
           q: 'Где хранится прогресс?',
-          a: 'На устройстве. На iPhone и iPad копия хранится ещё и в твоём собственном iCloud, если iCloud включён для аккаунта Apple, поэтому прогресс вернётся на новом устройстве. На Android прогресс хранится на устройстве.',
+          a: 'На устройстве. На iPhone и iPad копия хранится ещё и в твоём собственном iCloud, если iCloud включён для аккаунта Apple, поэтому прогресс вернётся на новом устройстве. На Android, начиная с версии 1.2, копия хранится в Google Play Играх, если ты вошёл; без этого прогресс остаётся на устройстве. Прогресс может вернуть и системная резервная копия Android, если она включена на телефоне.',
         },
         {
           q: 'Что такое башня дня?',
@@ -724,7 +724,7 @@ export const TEXT: Record<SiteLang, LangText> = {
         },
         {
           q: 'Есть ли таблицы рекордов и достижения?',
-          a: 'На iPhone и iPad — да: таблицы рекордов Game Center для рекорда Классики и башни дня, а также достижения.',
+          a: 'На iPhone и iPad — да: таблицы рекордов Game Center для рекорда Классики и башни дня, а также достижения. На Android, начиная с версии 1.2: таблица «Рекорд высоты» в Google Play Играх и достижения.',
         },
         {
           q: 'Как восстановить покупки?',
