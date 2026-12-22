@@ -49,8 +49,8 @@ export class ResultsScene extends Phaser.Scene {
   /** The pieces are built and placed. */
   private built = false;
   private celebration: RecordCelebration | null = null;
-  /** The pieces of the screen still to build, one per frame while it is hidden. */
-  private steps: Array<() => void> = [];
+  /** Builds the screen, one piece per `next()`: a piece per frame while it is hidden. */
+  private pieces: Iterator<void, void> | null = null;
   /** The screen is on show (not hidden while it builds). */
   private shown = false;
   /** `reveal` was called: the screen shows as soon as it is built. */
@@ -83,12 +83,7 @@ export class ResultsScene extends Phaser.Scene {
     this.built = false;
     this.celebration = null;
     this.xp = null;
-    this.steps = [
-      () => this.buildTop(),
-      () => this.buildBlocks(),
-      () => this.buildButtons(),
-      () => this.buildPanel(),
-    ];
+    this.pieces = this.build();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     bindResultsBack(this, () => this.buttons as ResultsButtons | undefined);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -115,7 +110,7 @@ export class ResultsScene extends Phaser.Scene {
 
   override update(time: number, delta: number): void {
     if (!this.shown) {
-      this.steps.shift()?.();
+      this.pieces?.next();
       if (this.revealWanted) this.show();
       return;
     }
@@ -125,6 +120,17 @@ export class ResultsScene extends Phaser.Scene {
     this.missions.update(delta);
     this.celebration?.update(delta);
     if (this.freezer) fxGuard.call('results-text-freeze', this.freezer, this.freezer.update, time);
+  }
+
+  /** The whole screen, top to bottom, a stop after each piece. */
+  private *build(): Generator<void, void> {
+    this.buildTop();
+    yield;
+    yield* this.buildBlocks();
+    yield;
+    this.buildButtons();
+    yield;
+    yield* this.buildPanel();
   }
 
   /** The dim veil and the header with the lines under the height. */
@@ -140,8 +146,8 @@ export class ResultsScene extends Phaser.Scene {
   }
 
   /** The tiles, the level row, the reward rows, the team and the missions. */
-  private buildBlocks(): void {
-    this.parts = createResultsParts(this, this.run, this.lines);
+  private *buildBlocks(): Generator<void, void> {
+    this.parts = yield* createResultsParts(this, this.run, this.lines);
     this.coins = this.parts.coins;
     this.missions = this.parts.missions;
     this.xp = this.parts.xp;
@@ -184,11 +190,11 @@ export class ResultsScene extends Phaser.Scene {
   }
 
   /** The frames with their rows, fitted to the screen, and everything put in place. */
-  private buildPanel(): void {
+  private *buildPanel(): Generator<void, void> {
     // The frames go under the header and the buttons; the record ribbon, made last, draws over all of them.
     this.panel = new ResultsPanel(this, this.parts, this.header.container);
     const frame = safeFrame(this.scale.gameSize.height).height;
-    this.panel.fit(panelRoom(frame, this.header.height, this.buttons.height));
+    yield* this.panel.fit(panelRoom(frame, this.header.height, this.buttons.height));
     if (this.run.summary.isRecord) this.celebration = new RecordCelebration(this);
     this.built = true;
     this.layout();
@@ -196,7 +202,8 @@ export class ResultsScene extends Phaser.Scene {
 
   /** Builds what is left, then lets the screen in: the veil fades, the content slides, the XP fills. */
   private show(): void {
-    for (let step = this.steps.shift(); step; step = this.steps.shift()) step();
+    while (this.pieces?.next().done === false);
+    this.pieces = null;
     this.shown = true;
     this.freezer = new TextFreezer(this);
     this.revealWanted = false;

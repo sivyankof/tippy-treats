@@ -74,14 +74,18 @@ export class ResultsPanel {
     return [...(this.parts.debugPlate ? [this.parts.debugPlate] : []), ...this.frames];
   }
 
-  /** Chooses the folds, the spacing and the scale for `room`, then builds the frames and puts the rows in. */
-  fit(room: number): void {
+  /**
+   * Chooses the folds, the spacing and the scale for `room`, then builds the frames and puts the
+   * rows in. It stops after each frame (see `createResultsParts`).
+   */
+  *fit(room: number): Generator<void, void> {
     const { parts } = this;
     const plan = planResults(parts.content, room);
     this.plan = plan;
     if (plan.folds.has('missions')) parts.missions.fold(this.scene);
     parts.xp?.showOvenLine(!plan.folds.has('ovenLine'));
     const objects = this.rowObjects(plan);
+    yield;
     if (parts.debugPlate && plan.debugY !== null) {
       this.root.add(parts.debugPlate.setPosition(0, plan.debugY));
     }
@@ -96,6 +100,7 @@ export class ResultsPanel {
       }
       this.root.add(view);
       this.frames.push(view);
+      yield;
     }
     // What the plan left out (a status line with nothing to say) stays hidden.
     for (const left of objects.values()) for (const obj of left) obj.setVisible(false);

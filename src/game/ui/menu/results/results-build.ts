@@ -29,17 +29,21 @@ export function resultsLinesFor(run: ResultsData): ResultsLines {
   return resultsLinesOf(run, moved > 0);
 }
 
-/** Everything the frames show: tiles, level row, reward rows, team, missions and their hint. */
-export function createResultsParts(
+/**
+ * Everything the frames show: tiles, level row, reward rows, team, missions and their hint. It stops
+ * after each piece, so a screen built hidden can make one per frame.
+ */
+export function* createResultsParts(
   scene: Phaser.Scene,
   run: ResultsData,
   lines: ResultsLines,
-): PanelParts {
+): Generator<void, PanelParts> {
   const { result, summary, tally, recorded } = run;
   const width = tileWidth(FRAME_INNER, recorded ? 3 : 2);
   // The coins of a daily run are not doubled by an ad: that place is for the classic run only.
   const canDouble = isLiveRun(run) && result.mode !== 'daily';
   const coins = new ResultsCoins(scene, result.coins, coinLines(tally), canDouble, width);
+  yield;
   // A run that is not saved gained no XP: no XP tile, no level row.
   const xp = recorded
     ? new ResultsXp(
@@ -50,12 +54,14 @@ export function createResultsParts(
         levelBarWidth(coins.button !== null),
       )
     : null;
+  yield;
   const missions = new ResultsMissions(
     scene,
     summary.missions.before,
     summary.missions.after,
     cfg.missions.maxRows,
   );
+  yield;
   const missionHint = lines.missionHint
     ? fitText(
         createOutlinedText(scene, 0, 0, lines.missionHint, cfg.missions.hintFont, PALETTE.gold),
@@ -64,6 +70,11 @@ export function createResultsParts(
     : null;
   const tierRows = createTierRows(scene, summary.dailyTiers, summary.lapBerries, FRAME_INNER);
   const debugPlate = isDebugRun(recorded, import.meta.env.DEV) ? createDebugPlate(scene).obj : null;
+  const scoreTile = createScoreTile(scene, result, width);
+  yield;
+  const team = createTeamContent(scene, result, tally, FRAME_INNER);
+  yield;
+  const teamRow = createTeamRow(scene, result, tally, FRAME_INNER);
   return {
     content: {
       debugPlate: debugPlate !== null,
@@ -78,11 +89,11 @@ export function createResultsParts(
     debugPlate,
     coins,
     xp,
-    scoreTile: createScoreTile(scene, result, width),
+    scoreTile,
     tileWidth: width,
     tierRows,
-    team: createTeamContent(scene, result, tally, FRAME_INNER),
-    teamRow: createTeamRow(scene, result, tally, FRAME_INNER),
+    team,
+    teamRow,
     missions,
     missionHint,
   };
