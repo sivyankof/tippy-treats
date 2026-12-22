@@ -20,6 +20,7 @@ export class NativeShare implements ShareService {
 
   async shareImage({ image, text, title }: ShareRequest): Promise<ShareOutcome> {
     try {
+      // Through a Response: web views before Chrome 76 have no `Blob.arrayBuffer`.
       const bytes = new Uint8Array(await new Response(image).arrayBuffer());
       await this.plugin.shareImage({ png: toBase64(bytes), text, title });
       return 'shared';
