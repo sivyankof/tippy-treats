@@ -81,17 +81,34 @@ describe('NativeAppShell', () => {
     expect(fake.raw.minimizeApp).toHaveBeenCalled();
   });
 
-  it('sets the icons of both system bars, only when they change', async () => {
+  it('sets the icons of each system bar only when they change', async () => {
     const plugin = bars();
-    const shell = new NativeAppShell(fakeApp().app, splash(), plugin);
-    shell.setBarIcons('light');
-    shell.setBarIcons('light');
-    shell.setBarIcons('dark');
-    expect(plugin.setStyle.mock.calls).toEqual([[{ style: 'DARK' }], [{ style: 'LIGHT' }]]);
+    const shell = new NativeAppShell(
+      fakeApp().app,
+      splash(),
+      plugin,
+      undefined,
+      null,
+      undefined,
+      true,
+    );
+    shell.setBarIcons('top', 'light');
+    shell.setBarIcons('top', 'light');
+    shell.setBarIcons('bottom', 'dark');
+    expect(plugin.setStyle.mock.calls).toEqual([
+      [{ style: 'DARK', bar: 'StatusBar' }],
+      [{ style: 'LIGHT', bar: 'NavigationBar' }],
+    ]);
     plugin.setStyle.mockImplementation(() => Promise.reject(new Error('old webview')));
-    shell.setBarIcons('light');
+    shell.setBarIcons('top', 'dark');
     await flush();
     expect(plugin.setStyle).toHaveBeenCalledTimes(3);
+  });
+
+  it('leaves the bottom bar alone where there is none (iOS)', () => {
+    const plugin = bars();
+    new NativeAppShell(fakeApp().app, splash(), plugin).setBarIcons('bottom', 'light');
+    expect(plugin.setStyle).not.toHaveBeenCalled();
   });
 
   it('sends the web view to an outside address (the shell hands it to the system browser)', () => {

@@ -162,7 +162,7 @@ export class GameScene extends Phaser.Scene {
     this.fx.onFlySwatted = () => {
       this.tally.flies += 1;
     };
-    watchRunSky(this, () => this.background.topSkyColor());
+    watchRunSky(this, (edge) => this.background.skyColor(edge === 'top' ? 0 : 1));
     if (import.meta.env.DEV) installSquashDebug(this, this.sim, this.fx.tower);
     this.camera = new RunCamera(this, this.fx, this.background, TRAY_TOP_Y);
 

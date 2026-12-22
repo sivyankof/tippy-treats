@@ -4,8 +4,11 @@
  * owns its back button.
  */
 
-/** Colour of the status bar icons: `light` over a dark top of the screen, `dark` over a light one. */
+/** Colour of the icons in a system bar: `light` over a dark edge of the screen, `dark` over a light one. */
 export type BarIcons = 'light' | 'dark';
+
+/** The edge of the screen a system bar stands at: the status bar, or the Android navigation buttons. */
+export type BarEdge = 'top' | 'bottom';
 
 /** The device the game runs on, for the support letter (docs/09-services-analytics.md, section 12). */
 export interface DeviceInfo {
@@ -26,8 +29,8 @@ export interface AppShellService {
   minimize(): void;
   /** The game shows its first screen: the launch splash goes away. */
   hideSplash(): void;
-  /** Sets the colour of the icons in the status bar and of the Android navigation buttons; the browser keeps its own. */
-  setBarIcons(icons: BarIcons): void;
+  /** Sets the colour of the icons in the bar at `edge`; the browser keeps its own, iOS has only the top one. */
+  setBarIcons(edge: BarEdge, icons: BarIcons): void;
   /** Opens an outside address (a page of the game's site): the system browser in the app, a new tab in a browser. */
   openExternal(url: string): void;
   /** The device model and the system version; never rejects (an unknown device gives `unknown`). */

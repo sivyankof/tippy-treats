@@ -1,17 +1,18 @@
 import * as Phaser from 'phaser';
 import { APP_SHELL } from '../../data/app/app-shell';
-import type { AppShellService, BarIcons } from '../../services/app-shell/types';
+import type { AppShellService, BarEdge, BarIcons } from '../../services/app-shell/types';
 import { contrastRatio } from '../../util/color';
 import { safeBand } from './safe-area';
 
 const cfg = APP_SHELL.statusBar;
 const WHITE = 0xffffff;
 const BLACK = 0x000000;
+const EDGES: readonly BarEdge[] = ['top', 'bottom'];
 
 /** The dark veils that dim the screen under a window (`createDimOverlay`), while they exist. */
 const veils = new Set<Phaser.GameObjects.Rectangle>();
-/** The colour at the top of the run sky, per run scene that shows one. */
-const skies = new Map<Phaser.Scene, () => number>();
+/** The colour of the run sky at an edge of the screen, per run scene that shows one. */
+const skies = new Map<Phaser.Scene, (edge: BarEdge) => number>();
 
 /** Counts a dark veil while it exists; it stops counting when it is destroyed. */
 export function watchVeil<T extends Phaser.GameObjects.Rectangle>(veil: T): T {
@@ -20,9 +21,9 @@ export function watchVeil<T extends Phaser.GameObjects.Rectangle>(veil: T): T {
   return veil;
 }
 
-/** A run scene tells what colour stands at the top of its sky, until the scene shuts down. */
-export function watchRunSky(scene: Phaser.Scene, topColor: () => number): void {
-  skies.set(scene, topColor);
+/** A run scene tells what colour its sky has at the top and at the bottom, until the scene shuts down. */
+export function watchRunSky(scene: Phaser.Scene, colorAt: (edge: BarEdge) => number): void {
+  skies.set(scene, colorAt);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => skies.delete(scene));
 }
 
@@ -47,16 +48,16 @@ function veilDims(veil: Phaser.GameObjects.Rectangle): boolean {
 }
 
 /**
- * What the top of the screen is now: a dimmed screen (pause, a window, the results) and a dark
+ * What stands under the bar at `edge` now: a dimmed screen (pause, a window, the results) and a dark
  * run sky (Stars, Space, a night or a storm) want light icons; the menus (the bright kitchen) and
- * a light sky want dark ones. With no inset at the top the page does not reach under the bar
- * (Capacitor keeps an Android WebView older than 140 below it): the bar stands over the dark
- * background of the app and always wants light icons.
+ * a light sky want dark ones. With no inset at the edge the page does not reach under the bar
+ * (Capacitor keeps an Android WebView older than 140 between the bars): the bar stands over the
+ * dark background of the app and always wants light icons.
  */
-export function currentBarIcons(): BarIcons {
-  if (safeBand().top === 0) return 'light';
+export function currentBarIcons(edge: BarEdge): BarIcons {
+  if (safeBand()[edge] === 0) return 'light';
   for (const veil of veils) if (veilDims(veil)) return 'light';
-  for (const [scene, topColor] of skies) if (onShow(scene)) return barIconsOver(topColor());
+  for (const [scene, colorAt] of skies) if (onShow(scene)) return barIconsOver(colorAt(edge));
   return 'dark';
 }
 
@@ -93,13 +94,15 @@ export class BarIconsHold {
   }
 }
 
-/** Keeps the colour of the status bar icons in step with the screen (the app only; the browser keeps its own). */
+/** Keeps the icons of both system bars in step with the screen (the app only; the browser keeps its own). */
 export function followStatusBar(shell: AppShellService, read = currentBarIcons): () => void {
   if (!shell.native) return () => undefined;
-  const hold = new BarIconsHold(cfg.holdChecks);
+  const holds = EDGES.map((edge) => ({ edge, hold: new BarIconsHold(cfg.holdChecks) }));
   const check = (): void => {
-    const icons = hold.next(read());
-    if (icons) shell.setBarIcons(icons);
+    for (const { edge, hold } of holds) {
+      const icons = hold.next(read(edge));
+      if (icons) shell.setBarIcons(edge, icons);
+    }
   };
   check();
   const timer = setInterval(check, cfg.checkMs);

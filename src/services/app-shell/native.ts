@@ -1,7 +1,7 @@
 import { ignore } from '../common/fire-and-forget';
-import { SystemBarsStyle } from '@capacitor/core';
+import { SystemBarsStyle, SystemBarType } from '@capacitor/core';
 import { pageUserAgent, parseUserAgent } from './device-info';
-import type { AppShellService, BarIcons, DeviceInfo } from './types';
+import type { AppShellService, BarEdge, BarIcons, DeviceInfo } from './types';
 
 /** A listener handle of a Capacitor plugin. */
 interface ListenerHandle {
@@ -26,13 +26,18 @@ export interface SplashPlugin {
 
 /** What the shell needs of `SystemBars` of the Capacitor core. */
 export interface BarsPlugin {
-  setStyle(options: { style: SystemBarsStyle }): Promise<void>;
+  setStyle(options: { style: SystemBarsStyle; bar?: SystemBarType }): Promise<void>;
 }
 
 /** `DARK` is the style for a dark background: light icons. */
 const BAR_STYLE: Record<BarIcons, SystemBarsStyle> = {
   light: SystemBarsStyle.Dark,
   dark: SystemBarsStyle.Light,
+};
+
+const BAR_AT: Record<BarEdge, SystemBarType> = {
+  top: SystemBarType.StatusBar,
+  bottom: SystemBarType.NavigationBar,
 };
 
 /** What the game needs of the project's own plugin `TippyDevice` (Swift and Java sides in `ios/` and `android/`). */
@@ -64,7 +69,7 @@ export class NativeAppShell implements AppShellService {
   readonly native = true;
   private splashHidden = false;
   /** The icons last asked for; `null` until the game first asks (the launch style from the config stands). */
-  private barIcons: BarIcons | null = null;
+  private readonly barIcons: Record<BarEdge, BarIcons | null> = { top: null, bottom: null };
 
   constructor(
     private readonly app: AppPlugin,
@@ -75,6 +80,8 @@ export class NativeAppShell implements AppShellService {
     /** The plugin that knows the model; without it, or when it fails, the user agent is read. */
     private readonly device: DevicePlugin | null = null,
     private readonly userAgent: () => string = pageUserAgent,
+    /** Android: a second system bar stands at the bottom (iOS ignores the bar and would colour the top one). */
+    private readonly navigationBar = false,
   ) {}
 
   onActiveChange(callback: (active: boolean) => void): () => void {
@@ -127,9 +134,10 @@ export class NativeAppShell implements AppShellService {
     }
   }
 
-  setBarIcons(icons: BarIcons): void {
-    if (icons === this.barIcons) return;
-    this.barIcons = icons;
-    this.bars.setStyle({ style: BAR_STYLE[icons] }).catch(ignore);
+  setBarIcons(edge: BarEdge, icons: BarIcons): void {
+    if (edge === 'bottom' && !this.navigationBar) return;
+    if (icons === this.barIcons[edge]) return;
+    this.barIcons[edge] = icons;
+    this.bars.setStyle({ style: BAR_STYLE[icons], bar: BAR_AT[edge] }).catch(ignore);
   }
 }

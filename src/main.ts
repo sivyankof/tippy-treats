@@ -1,4 +1,4 @@
-// First: the modules below may call what an old WebView lacks.
+// Before the game runs; a shared chunk loads earlier, so no module calls these while it loads.
 import './util/boot/old-webview';
 import * as Phaser from 'phaser';
 import './style.css';

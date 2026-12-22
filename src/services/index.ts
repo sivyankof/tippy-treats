@@ -279,7 +279,15 @@ export const services: Services = {
     ? new NativeCrash(registerPlugin<CrashPlugin>('FirebaseCrashlytics'))
     : new WebCrash(),
   appShell: native
-    ? new NativeAppShell(App, SplashScreen, SystemBars, undefined, tippyDevice)
+    ? new NativeAppShell(
+        App,
+        SplashScreen,
+        SystemBars,
+        undefined,
+        tippyDevice,
+        undefined,
+        platform === 'android',
+      )
     : new WebAppShell(),
   rating: native ? new NativeRating(InAppReview) : new WebRating(debugLog),
   notifications: native

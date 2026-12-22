@@ -258,9 +258,9 @@ export class Backdrop {
     return this.zoneMix(haloZoneMult);
   }
 
-  /** The colour at the top of the sky of the zone the run is in (the status bar stands over it). */
-  topSkyColor(): number {
-    return gradientColorAt(skyStops(zoneIdOf(this.fade.current), this.look.weather), 0);
+  /** The colour of the sky of the zone the run is in, `at` from 0 (its top) to 1 (its bottom); the system bars stand over it. */
+  skyColor(at: number): number {
+    return gradientColorAt(skyStops(zoneIdOf(this.fade.current), this.look.weather), at);
   }
 
   /** True while the backdrop cross-fades from one zone into the next. */

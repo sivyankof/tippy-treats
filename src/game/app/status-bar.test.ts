@@ -62,42 +62,51 @@ describe('barIconsOver', () => {
 });
 
 describe('currentBarIcons', () => {
-  beforeEach(() => setSafeBand(60, 0));
+  beforeEach(() => setSafeBand(60, 60));
   afterEach(() => setSafeBand(0, 0));
 
   it('is light over the menus when the page does not reach under the bar', () => {
     setSafeBand(0, 0);
-    expect(currentBarIcons()).toBe('light');
+    expect(currentBarIcons('top')).toBe('light');
+  });
+
+  it('looks at each edge by itself: the dusk of the Clouds is dark above and light below', () => {
+    const run = fakeScene();
+    const sky = ZONE_SKY.clouds;
+    watchRunSky(run.scene, (edge) => (edge === 'top' ? top(sky) : (sky.at(-1)?.color ?? 0)));
+    expect(currentBarIcons('top')).toBe('light');
+    expect(currentBarIcons('bottom')).toBe('dark');
+    run.events.fire('shutdown');
   });
 
   it('is dark over the menus, follows the run sky, and turns light under a veil', () => {
-    expect(currentBarIcons()).toBe('dark');
+    expect(currentBarIcons('top')).toBe('dark');
     const run = fakeScene();
     let sky = top(ZONE_SKY.kitchen);
     watchRunSky(run.scene, () => sky);
-    expect(currentBarIcons()).toBe('dark');
+    expect(currentBarIcons('top')).toBe('dark');
     sky = top(ZONE_SKY.stars);
-    expect(currentBarIcons()).toBe('light');
+    expect(currentBarIcons('top')).toBe('light');
     sky = top(ZONE_SKY.roof);
 
     const hud = fakeScene();
     const veil = watchVeil(fakeVeil(hud.scene));
     veil.alpha = 0.5;
-    expect(currentBarIcons()).toBe('dark');
+    expect(currentBarIcons('top')).toBe('dark');
     veil.alpha = 1;
-    expect(currentBarIcons()).toBe('light');
+    expect(currentBarIcons('top')).toBe('light');
     hud.shown.visible = false;
-    expect(currentBarIcons()).toBe('dark');
+    expect(currentBarIcons('top')).toBe('dark');
     hud.shown.visible = true;
     veil.fire('destroy');
-    expect(currentBarIcons()).toBe('dark');
+    expect(currentBarIcons('top')).toBe('dark');
 
     run.shown.active = false;
     run.shown.paused = true;
     sky = top(ZONE_SKY.space);
-    expect(currentBarIcons()).toBe('light');
+    expect(currentBarIcons('top')).toBe('light');
     run.events.fire('shutdown');
-    expect(currentBarIcons()).toBe('dark');
+    expect(currentBarIcons('top')).toBe('dark');
   });
 });
 
@@ -134,15 +143,22 @@ describe('followStatusBar', () => {
   it('sets the icons at once and then only on a lasting change', () => {
     const shell = shellOf(true);
     let seen: 'light' | 'dark' = 'dark';
-    const stop = followStatusBar(shell, () => seen);
-    expect(shell.setBarIcons.mock.calls).toEqual([['dark']]);
+    const stop = followStatusBar(shell, (edge) => (edge === 'bottom' ? seen : 'dark'));
+    expect(shell.setBarIcons.mock.calls).toEqual([
+      ['top', 'dark'],
+      ['bottom', 'dark'],
+    ]);
     seen = 'light';
     vi.advanceTimersByTime(APP_SHELL.statusBar.checkMs * APP_SHELL.statusBar.holdChecks);
-    expect(shell.setBarIcons.mock.calls).toEqual([['dark'], ['light']]);
+    expect(shell.setBarIcons.mock.calls).toEqual([
+      ['top', 'dark'],
+      ['bottom', 'dark'],
+      ['bottom', 'light'],
+    ]);
     stop();
     seen = 'dark';
     vi.advanceTimersByTime(APP_SHELL.statusBar.checkMs * 10);
-    expect(shell.setBarIcons).toHaveBeenCalledTimes(2);
+    expect(shell.setBarIcons).toHaveBeenCalledTimes(3);
   });
 
   it('does nothing in a browser', () => {
