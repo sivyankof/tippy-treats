@@ -64,6 +64,11 @@ Do you give your game objects faces, or is that cheating?
 - Источники просмотров поста: Home 81 %, Search 17 %, Profile 2 %. За 30 дней по ссылкам профиля — 2 клика на App Store Tippy Treats.
 - Замер через сутки (19.12) не снимался. Замер через 7 дней — 25.12.
 
+### 22.12.2026 — ответы на комментарии (опубликованы по «ок» Артёма, по одному, без ссылок)
+
+- **@mehthedev** (комментарий: https://www.threads.com/@mehthedev/post/DhGhWLLCN7u), 13:40, наш ответ https://www.threads.com/@asivyan/post/DhPwPBIDQkS: «A scared stone lantern is a great call, now I'm rooting for it too 😄 Is it animated or a still face?»
+- **@superyellows** (https://www.threads.com/@superyellows/post/DhGPHJnFLxF), 13:53, наш ответ https://www.threads.com/@asivyan/post/DhPxqrRDa0h: «One "crispness" slider driving both lightness and blue is neat, much quicker to tune by eye than two values.»
+
 ## Резерв (backlog, нужна запись 9:16)
 
 Не опубликован, дата не назначена; без «ок» Артёма не выходит. Нужна запись экрана 9:16 без субтитров (`../../../tippy-treats-store-assets/video/make/record.cjs`, веб-сборка в headless); запись — после отдельной просьбы Артёма. Не ставить в один день с постом A: другая идея, но те же слои с лицами.
