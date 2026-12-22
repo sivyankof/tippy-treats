@@ -81,16 +81,13 @@ describe('NativeAppShell', () => {
     expect(fake.raw.minimizeApp).toHaveBeenCalled();
   });
 
-  it('sets the status bar icons only when they change, on the status bar alone', async () => {
+  it('sets the icons of both system bars, only when they change', async () => {
     const plugin = bars();
     const shell = new NativeAppShell(fakeApp().app, splash(), plugin);
     shell.setBarIcons('light');
     shell.setBarIcons('light');
     shell.setBarIcons('dark');
-    expect(plugin.setStyle.mock.calls).toEqual([
-      [{ style: 'DARK', bar: 'StatusBar' }],
-      [{ style: 'LIGHT', bar: 'StatusBar' }],
-    ]);
+    expect(plugin.setStyle.mock.calls).toEqual([[{ style: 'DARK' }], [{ style: 'LIGHT' }]]);
     plugin.setStyle.mockImplementation(() => Promise.reject(new Error('old webview')));
     shell.setBarIcons('light');
     await flush();

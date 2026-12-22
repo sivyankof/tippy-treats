@@ -26,7 +26,7 @@ export interface AppShellService {
   minimize(): void;
   /** The game shows its first screen: the launch splash goes away. */
   hideSplash(): void;
-  /** Sets the colour of the status bar icons (the clock, the battery); the browser keeps its own. */
+  /** Sets the colour of the icons in the status bar and of the Android navigation buttons; the browser keeps its own. */
   setBarIcons(icons: BarIcons): void;
   /** Opens an outside address (a page of the game's site): the system browser in the app, a new tab in a browser. */
   openExternal(url: string): void;

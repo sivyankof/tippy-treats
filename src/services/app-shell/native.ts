@@ -1,5 +1,5 @@
 import { ignore } from '../common/fire-and-forget';
-import { SystemBarsStyle, SystemBarType } from '@capacitor/core';
+import { SystemBarsStyle } from '@capacitor/core';
 import { pageUserAgent, parseUserAgent } from './device-info';
 import type { AppShellService, BarIcons, DeviceInfo } from './types';
 
@@ -26,7 +26,7 @@ export interface SplashPlugin {
 
 /** What the shell needs of `SystemBars` of the Capacitor core. */
 export interface BarsPlugin {
-  setStyle(options: { style: SystemBarsStyle; bar?: SystemBarType }): Promise<void>;
+  setStyle(options: { style: SystemBarsStyle }): Promise<void>;
 }
 
 /** `DARK` is the style for a dark background: light icons. */
@@ -130,6 +130,6 @@ export class NativeAppShell implements AppShellService {
   setBarIcons(icons: BarIcons): void {
     if (icons === this.barIcons) return;
     this.barIcons = icons;
-    this.bars.setStyle({ style: BAR_STYLE[icons], bar: SystemBarType.StatusBar }).catch(ignore);
+    this.bars.setStyle({ style: BAR_STYLE[icons] }).catch(ignore);
   }
 }
