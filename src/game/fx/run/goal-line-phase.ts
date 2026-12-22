@@ -3,10 +3,11 @@ import { LOGICAL_SIZE } from '../../../data/app/screen';
 import type { EffectLevel } from '../../../data/app/effect-levels';
 import { CONTINUE_ANIM } from '../../../data/run/continue-anim';
 import { GOAL_LINE } from '../../../data/run/goal-line';
-import { backOut, clamp01, TWO_PI } from '../../../util/math';
+import { backOut, clamp01, DEG_TO_RAD, TWO_PI } from '../../../util/math';
+import { flyingRow } from '../../run/camera-layout';
 
 const flag = CONTINUE_ANIM.flag;
-const { appear, pass } = GOAL_LINE;
+const { appear, pass, plate } = GOAL_LINE;
 
 /** Opacity and size of the line and the pennant `ageMs` after a goal appeared. */
 export interface AppearView {
@@ -92,29 +93,82 @@ export function pennantX(side: 1 | -1, width: number): number {
 }
 
 /**
- * Screen y of the top of a waiting pennant's body: the tip of its pointer stands `tipGap` under the HUD.
- * `hudTop` is how far the HUD is moved down by the top inset of the screen (`hudTopShift`): the
- * HUD numbers are laid out from the safe top, the line and the pennant live in canvas coordinates.
+ * How far a pennant `width` wide reaches from its centre at its full size: the tilt and the stretch
+ * of its wave and its bob included, the pointer on top of `up` too.
  */
-export function waitingTop(hudTop: number): number {
-  return hudTop + GOAL_LINE.hud.clearY + GOAL_LINE.hud.tipGap + GOAL_LINE.plate.tail.height;
+export function pennantReach(width: number): { up: number; down: number } {
+  const down =
+    (plate.height / 2) * (1 + flag.waveStretch) +
+    (width / 2) * Math.sin(flag.waveDeg * DEG_TO_RAD) +
+    flag.bobDistance;
+  return { up: down + plate.tail.height, down };
 }
 
 /**
- * Offset of the pennant's centre from its line at screen y `lineY` (`hudTop` as in `waitingTop`). It stands above the line; when
- * there is no room above it under the HUD (the goal is still high on the screen, or above it) the
- * pennant waits just under the HUD, so the goal is always labelled, and rides on the line again
- * once the line comes down to it. Continuous: no jump between the two places.
+ * Where the pennant stands. `line`: on its line, over the row of the flying layer. `under`: the line
+ * has come down to that row, the pennant is below the row, next to the top of the tower. `slot`:
+ * neither fits, it waits in the empty corner of the HUD (`GOAL_LINE.slot`).
  */
-export function pennantOffset(lineY: number, plateHeight: number, hudTop: number): number {
-  const above = -(plateHeight / 2 + flag.lineHeight);
-  const lowestTop = waitingTop(hudTop);
-  return Math.max(above, lowestTop + plateHeight / 2 - lineY);
+export type PennantPlace = 'slot' | 'line' | 'under';
+
+/** Offset of the centre of a pennant that stands on its line. */
+const ON_LINE = -(plate.height / 2 + flag.lineHeight);
+
+/**
+ * Centre y of a pennant on a line at screen y `lineY`, never so high that it touches the HUD. `hudTop`
+ * is how far the HUD is moved down by the top inset of the screen (`hudTopShift`): the HUD numbers
+ * are laid out from the safe top, the line and the pennant live in canvas coordinates.
+ */
+function onLineY(lineY: number, hudTop: number): number {
+  const { clearY, tipGap } = GOAL_LINE.hud;
+  return Math.max(lineY + ON_LINE, hudTop + clearY + tipGap + plate.tail.height + plate.height / 2);
 }
 
-/** The pennant hangs under the HUD, away from its line (`pennantOffset` is below the normal place above the line): it shows its pointer up. */
-export function pennantWaits(lineY: number, plateHeight: number, hudTop: number): boolean {
-  return pennantOffset(lineY, plateHeight, hudTop) > -(plateHeight / 2 + flag.lineHeight);
+/** The place of a pennant `width` wide for a line at screen y `lineY` over a tower whose top is at `surfaceY`. */
+export function pennantPlace(
+  lineY: number,
+  surfaceY: number,
+  hudTop: number,
+  width: number,
+): PennantPlace {
+  const row = flyingRow(surfaceY);
+  if (lineY >= row.top) return 'under';
+  const y = lineY + ON_LINE;
+  const fits = y >= onLineY(lineY, hudTop) && y + pennantReach(width).down <= row.top;
+  return fits ? 'line' : 'slot';
+}
+
+/**
+ * Size of a pennant `width` wide at `place`, `pop` being the size its animation asks for: only the
+ * slot is narrow, there neither a wide label nor the overshoot of the pop leaves it.
+ */
+export function pennantScale(place: PennantPlace, width: number, pop = 1): number {
+  return place === 'slot' ? Math.min(pop, (GOAL_LINE.slot.right - flag.labelInset) / width) : pop;
+}
+
+/** Screen y of the centre of a pennant `width` wide at `place`. */
+export function pennantY(
+  place: PennantPlace,
+  lineY: number,
+  surfaceY: number,
+  hudTop: number,
+  width: number,
+): number {
+  if (place === 'line') return onLineY(lineY, hudTop);
+  const { up, down } = pennantReach(width);
+  if (place === 'under') {
+    return Math.max(lineY + ON_LINE, flyingRow(surfaceY).bottom + GOAL_LINE.underFlightGap + up);
+  }
+  // The same room above the pointer and below the body.
+  const { top, bottom } = GOAL_LINE.slot;
+  return hudTop + (top + bottom + (up - down) * pennantScale(place, width)) / 2;
+}
+
+/** The pennant stands clear below its line (or the line is off the screen or behind the HUD): it shows its pointer up. */
+export function pennantPoints(centreY: number, lineY: number, hudTop: number): boolean {
+  return (
+    lineHudAlpha(lineY, hudTop) === 0 || lineY < centreY - plate.height / 2 - plate.tail.height
+  );
 }
 
 /** Opacity factor of the dashed line at screen y `lineY`: hidden in the HUD band, fading in under it. */

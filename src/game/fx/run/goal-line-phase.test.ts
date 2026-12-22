@@ -1,24 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { LOGICAL_SIZE } from '../../../data/app/screen';
 import { CONTINUE_ANIM } from '../../../data/run/continue-anim';
 import { GOAL_LINE } from '../../../data/run/goal-line';
 import { HUD_LAYOUT } from '../../../data/run/hud-layout';
-import { ANIM } from '../../../data/common/anim';
-import { IDLE_MOTION } from '../../../data/common/idle-motion';
+import { BALANCE } from '../../../data/tower/balance';
 import en from '../../../i18n/en.json';
 import ru from '../../../i18n/ru.json';
 import { computeLogicalSize } from '../../../util/logical-size';
 import { setSafeBand } from '../../app/safe-area';
-import { surfaceScreenY } from '../../run/camera-layout';
+import { flyingRow, surfaceScreenY, targetScrollY } from '../../run/camera-layout';
 import {
   appearView,
   lineHudAlpha,
-  pennantOffset,
-  pennantWaits,
-  waitingTop,
+  pennantPlace,
+  pennantPoints,
+  pennantReach,
+  pennantScale,
   passDurationMs,
   passView,
   pennantX,
+  pennantY,
   swayView,
 } from './goal-line-phase';
 
@@ -104,150 +105,151 @@ describe('pennantX', () => {
   });
 });
 
-describe.each([0, 148])('pennantOffset with the HUD moved down by %i', (hudTop) => {
-  const h = GOAL_LINE.plate.height;
-  const above = -(h / 2 + CONTINUE_ANIM.flag.lineHeight);
-  const lowestTop = waitingTop(hudTop);
-
-  it('stands above a line low on the screen', () => {
-    expect(pennantOffset(lowestTop + h * 3, h, hudTop)).toBe(above);
-  });
-
-  it('waits under the HUD while the line is high or off the screen', () => {
-    for (const lineY of [lowestTop, 0, -500]) {
-      expect(lineY + pennantOffset(lineY, h, hudTop) - h / 2).toBe(lowestTop);
-    }
-  });
-
-  it('moves without a jump where the two places meet', () => {
-    const meet = lowestTop + h - above - h / 2;
-    expect(pennantOffset(meet, h, hudTop)).toBeCloseTo(above);
-    expect(pennantOffset(meet - 1, h, hudTop)).toBeCloseTo(above + 1);
-  });
-
-  it('is false while the pennant rides on its line and true while it waits under the HUD', () => {
-    const { clearY } = GOAL_LINE.hud;
-    expect(pennantWaits(1500, h, hudTop)).toBe(false);
-    expect(pennantWaits(hudTop + clearY + h * 3, h, hudTop)).toBe(false);
-    expect(pennantWaits(hudTop + clearY, h, hudTop)).toBe(true);
-    expect(pennantWaits(-300, h, hudTop)).toBe(true);
-  });
-
-  it('hides the line in the HUD band and fades it in below', () => {
-    const { clearY, lineFadeBand } = GOAL_LINE.hud;
-    expect(lineHudAlpha(-100, hudTop)).toBe(0);
-    expect(lineHudAlpha(hudTop + clearY, hudTop)).toBe(0);
-    expect(lineHudAlpha(hudTop + clearY + lineFadeBand / 2, hudTop)).toBeCloseTo(0.5);
-    expect(lineHudAlpha(hudTop + clearY + lineFadeBand * 2, hudTop)).toBe(1);
-  });
+describe('lineHudAlpha', () => {
+  it.each([0, 148])(
+    'hides the line in the HUD band moved down by %i and fades it in below',
+    (top) => {
+      const { clearY, lineFadeBand } = GOAL_LINE.hud;
+      expect(lineHudAlpha(-100, top)).toBe(0);
+      expect(lineHudAlpha(top + clearY, top)).toBe(0);
+      expect(lineHudAlpha(top + clearY + lineFadeBand / 2, top)).toBeCloseTo(0.5);
+      expect(lineHudAlpha(top + clearY + lineFadeBand * 2, top)).toBe(1);
+    },
+  );
 });
 
-describe('waiting pennant against the HUD', () => {
-  const { badgeRowY, badgeSize, wobblePlate, nextPlate, badgeRowBottom } = HUD_LAYOUT;
-  const tip = waitingTop(0) - GOAL_LINE.plate.tail.height;
-  const nextIconBottom =
-    badgeRowY + (badgeSize / 2) * ANIM.badges.nextPopScale + IDLE_MOTION.nextIcon.bobPx;
-
-  it('keeps the tip of the pointer clear of every plate of the HUD', () => {
-    const lowest = [
-      wobblePlate.y + wobblePlate.height,
-      nextPlate.y + nextPlate.height,
-      nextIconBottom,
-      badgeRowBottom,
-      ...HUD_LAYOUT.plates.map((plate) => plate.y + plate.height),
-    ];
-    for (const bottom of lowest) expect(tip).toBeGreaterThanOrEqual(bottom + GOAL_LINE.hud.tipGap);
-  });
-
-  it('puts the whole waiting body below the HUD, so it covers nothing and nothing covers it', () => {
-    expect(waitingTop(0) - GOAL_LINE.plate.tail.height).toBeGreaterThan(HUD_LAYOUT.badgeRowBottom);
-  });
-});
-
-describe('pennant on its line against the HUD, any height of the line', () => {
-  const { plate } = GOAL_LINE;
-  const { waveDeg, waveStretch, bobDistance } = CONTINUE_ANIM.flag;
+describe('the pennant over a whole run, on any screen', () => {
+  const { plate, slot, hud } = GOAL_LINE;
+  const layer = BALANCE.layer.height;
+  const TRAY_Y = 0;
   /** A bold rounded glyph of the label font is narrower than this share of the font size. */
   const glyphEm = 0.65;
   const labels = [...Object.values(en.run.goal), ...Object.values(ru.run.goal)].map((text) =>
     text.replace('{n}', '12 345'),
   );
-  const widest = Math.max(...labels.map((text) => text.length * plate.font * glyphEm));
-  const plateWidth = widest + plate.padX * 2;
+  const widths = labels.map((text) => text.length * plate.font * glyphEm + plate.padX * 2);
+  const widest = Math.max(...widths);
   /** The biggest the pennant swells while it pops in (the spring overshoots 1). */
   const popPeak = Math.max(
     ...[...Array(200).keys()].map((i) => appearView(i * 5, 'full').plateScale),
   );
-  /** How far above its centre the top of the pennant reaches at `scale`: its wave tilt and stretch included. */
-  const reach = (scale: number, waits: boolean) =>
-    (plate.height / 2) * scale * (1 + waveStretch) +
-    (plateWidth / 2) * scale * Math.sin((waveDeg * Math.PI) / 180) +
-    (waits ? plate.tail.height * scale : 0);
-  const screens = [
-    {
-      css: [390, 844],
-      insets: [
-        { top: 0, bottom: 0 },
-        { top: 47, bottom: 34 },
-        { top: 59, bottom: 34 },
-      ],
-    },
-    {
-      css: [390, 693],
-      insets: [
-        { top: 0, bottom: 0 },
-        { top: 20, bottom: 0 },
-        { top: 47, bottom: 34 },
-      ],
-    },
-  ] as const;
-  const cases = screens.flatMap(({ css, insets }) =>
-    insets.map((inset) => {
-      const size = computeLogicalSize(css[0], css[1], LOGICAL_SIZE, inset);
-      return { name: `${css[0]}x${css[1]} insets ${inset.top}/${inset.bottom}`, size };
-    }),
-  );
-  /** The lowest edge of the HUD in canvas px: every plate, the badge counters, the next icon at its peak. */
-  const hudBottom = (top: number) =>
-    top +
-    Math.max(
-      GOAL_LINE.hud.clearY,
-      ...HUD_LAYOUT.plates.map((p) => p.y + p.height),
-      HUD_LAYOUT.wobblePlate.y + HUD_LAYOUT.wobblePlate.height,
-      HUD_LAYOUT.nextPlate.y + HUD_LAYOUT.nextPlate.height,
-    );
+  const cases = (
+    [
+      [390, 844, 0, 0],
+      [390, 844, 47, 34],
+      [390, 844, 59, 34],
+      [430, 932, 59, 34],
+      [390, 693, 0, 0],
+      [390, 693, 20, 0],
+      [390, 693, 47, 34],
+      [375, 667, 20, 0],
+    ] as const
+  ).map(([w, h, top, bottom]) => ({
+    name: `${w}x${h} insets ${top}/${bottom}`,
+    size: computeLogicalSize(w, h, LOGICAL_SIZE, { top, bottom }),
+  }));
 
-  it.each(cases)(
-    'stays under the HUD on $name, the line anywhere from above the screen to its bottom',
-    ({ size }) => {
-      const top = size.safeTop;
-      for (let lineY = -800; lineY <= size.height; lineY += 2) {
-        const centre = lineY + pennantOffset(lineY, plate.height, top) - bobDistance;
-        const waits = pennantWaits(lineY, plate.height, top);
-        expect(centre - reach(popPeak, waits)).toBeGreaterThanOrEqual(hudBottom(top));
-        // The dashes never cross the HUD: hidden at and above its lowest edge.
-        if (lineY <= hudBottom(top)) expect(lineHudAlpha(lineY, top)).toBe(0);
+  afterEach(() => setSafeBand(0, 0));
+
+  /** Every height of the tower on the way to goals near and far, with the pennant at rest and at the peak of its pop. */
+  function* poses(size: (typeof cases)[number]['size']) {
+    setSafeBand(size.safeTop, size.safeBottom);
+    const hudTop = size.safeTop;
+    for (const width of widths) {
+      for (const goal of [3, 8, 14, 40, 97]) {
+        for (let height = 0; height <= goal; height++) {
+          const topY = TRAY_Y - height * layer;
+          const scroll = targetScrollY(TRAY_Y, size.height, topY);
+          const surface = topY - scroll;
+          const line = TRAY_Y - goal * layer - scroll;
+          const place = pennantPlace(line, surface, hudTop, width);
+          const centre = pennantY(place, line, surface, hudTop, width);
+          const points = pennantPoints(centre, line, hudTop);
+          for (const pop of [1, popPeak]) {
+            const scale = pennantScale(place, width, pop);
+            const { up, down } = pennantReach(width);
+            const top = centre - (up - (points ? 0 : plate.tail.height)) * scale;
+            const bottom = centre + down * scale;
+            const what = `goal ${goal}, height ${height}, width ${width}, ${place}`;
+            yield { what, place, line, surface, hudTop, width, scale, top, bottom, centre, points };
+          }
+        }
       }
-    },
-  );
+    }
+  }
+
+  it.each(cases)('never crosses the row of the flying layer on $name', ({ size }) => {
+    for (const { what, surface, top, bottom } of poses(size)) {
+      const row = flyingRow(surface);
+      expect(bottom <= row.top || top >= row.bottom, what).toBe(true);
+    }
+  });
+
+  it.each(cases)('touches no plate of the HUD on $name', ({ size }) => {
+    for (const { what, place, hudTop, width, scale, top, bottom } of poses(size)) {
+      // Off the slot the pennant may stand at either edge, so it stays under the whole HUD.
+      if (place !== 'slot') {
+        expect(top, what).toBeGreaterThanOrEqual(hudTop + hud.clearY);
+        continue;
+      }
+      const left = CONTINUE_ANIM.flag.labelInset;
+      const right = left + width * scale;
+      for (const p of HUD_LAYOUT.plates) {
+        const apart =
+          right <= p.x ||
+          left >= p.x + p.width ||
+          bottom <= hudTop + p.y ||
+          top >= hudTop + p.y + p.height;
+        expect(apart, `${what} over the plate at ${p.x}, ${p.y}`).toBe(true);
+      }
+    }
+  });
+
+  it('waits in the slot for a far goal, comes down to the tower with the line and stays there', () => {
+    for (const { size } of cases) {
+      let last = '';
+      const seen: string[] = [];
+      for (const pose of poses(size)) {
+        if (!pose.what.startsWith('goal 97') || pose.width !== widest) continue;
+        if (pose.place !== last) seen.push((last = pose.place));
+      }
+      expect(seen[0]).toBe('slot');
+      expect(seen.at(-1)).toBe('under');
+      expect(new Set(seen).size).toBe(seen.length);
+    }
+  });
+
+  it('points up at a line that is out of sight or above it, never at one it stands on', () => {
+    expect(pennantPoints(300, -500, 0)).toBe(true);
+    expect(pennantPoints(1000, 800, 0)).toBe(true);
+    expect(pennantPoints(1000, 1055, 0)).toBe(false);
+    expect(pennantPoints(300, 900, 0)).toBe(false);
+  });
+
+  it('shows a label too wide for the slot smaller, and full size anywhere else', () => {
+    const room = slot.right - CONTINUE_ANIM.flag.labelInset;
+    expect(pennantScale('slot', room - 1)).toBe(1);
+    expect(pennantScale('slot', room * 2)).toBeCloseTo(0.5);
+    expect(pennantScale('under', room * 2)).toBe(1);
+  });
 
   it.each(cases)('keeps the hop of a pass under the HUD on $name', ({ size }) => {
     setSafeBand(size.safeTop, size.safeBottom);
     // A goal is passed when the top of the tower reaches it: the camera holds the top at the surface or lower.
-    const lineY = surfaceScreenY(size.height);
+    const surface = surfaceScreenY(size.height);
     for (const kind of ['yesterday', 'record'] as const) {
       for (let age = 0; age < passDurationMs(kind, 'full'); age += 10) {
         const view = passView(age, kind, 'full');
-        const centre =
-          lineY + pennantOffset(lineY, plate.height, size.safeTop) - bobDistance + view.hopY;
-        expect(centre - reach(view.scale, false)).toBeGreaterThanOrEqual(hudBottom(size.safeTop));
+        const centre = pennantY('under', surface, surface, size.safeTop, widest) + view.hopY;
+        expect(centre - pennantReach(widest).down * view.scale).toBeGreaterThanOrEqual(
+          size.safeTop + hud.clearY,
+        );
       }
     }
-    setSafeBand(0, 0);
   });
 
   it('measures the widest label of both languages', () => {
     expect(labels).toHaveLength(8);
-    expect(plateWidth).toBeGreaterThan(plate.sheetWidth);
+    expect(widest).toBeGreaterThan(plate.sheetWidth);
   });
 });

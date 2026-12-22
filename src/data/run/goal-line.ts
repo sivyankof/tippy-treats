@@ -26,8 +26,8 @@ export const GOAL_LINE = {
     shadow: { offset: 5, spread: 3, steps: 3, alpha: 0.4 },
   },
   /**
-   * The line hides in the HUD band (above `clearY`), the pennant stays out from under the HUD: the tip of
-   * its pointer never goes above `clearY` plus `tipGap`; a higher goal is labelled there.
+   * The line hides in the HUD band (above `clearY`), and a pennant on its line stays out from under the
+   * HUD: a goal too high for that is labelled from `slot`.
    */
   hud: {
     /**
@@ -41,13 +41,25 @@ export const GOAL_LINE = {
         IDLE_MOTION.nextIcon.bobPx,
     ),
     /**
-     * Clear space between that line and the tip of the pointer of a waiting pennant: room for its bob,
-     * the tilt of its wave on a wide label and the overshoot of its pop.
+     * Clear space between that line and the tip of the pointer of a pennant on its line: room for its
+     * bob, the tilt of its wave on a wide label and the overshoot of its pop.
      */
     tipGap: 40,
     /** The dashes fade in over this many px under `clearY`; above it they are hidden, so they never cross the HUD digits. */
     lineFadeBand: 60,
   },
+  /**
+   * Where the pennant waits while its goal is far: the empty corner of the HUD under the pause button,
+   * left of the height digits and above the wobble plate (screen px below the safe top). A label too
+   * wide for it is shown smaller.
+   */
+  slot: {
+    top: HUD_LAYOUT.pauseMargin + HUD_LAYOUT.pauseSize,
+    bottom: HUD_LAYOUT.wobblePlate.y,
+    right: HUD_LAYOUT.heightPlate.x - 16,
+  },
+  /** Clear space between the flying layer at the lowest of its bob and a pennant under it. */
+  underFlightGap: 10,
   /** Colour of the dashes and of the pennant by kind of goal. */
   colors: {
     record: { line: PALETTE.gold, plate: PALETTE.accent },
@@ -67,7 +79,7 @@ export const GOAL_LINE = {
     font: 44,
     /** Width the art sheet bakes the pennant at (a run bakes it as wide as its widest label). */
     sheetWidth: 330,
-    /** The pointer on the top edge of the pennant while it waits under the HUD, towards its line. */
+    /** The pointer on the top edge of the pennant while it stands under its line. */
     tail: { width: 46, height: 24 },
     /** The flash adds this grey (per channel, 0-255) to the pennant at its peak. */
     flashAdd: 112,

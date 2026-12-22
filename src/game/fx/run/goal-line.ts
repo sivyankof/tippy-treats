@@ -7,7 +7,7 @@ import { GOAL_LINE } from '../../../data/run/goal-line';
 import { formatNumber, t } from '../../../i18n';
 import { effectsMode } from '../../app/effects-mode';
 import { DEPTH } from '../../common/depth';
-import { hudTopShift } from '../../run/camera-layout';
+import { hudTopShift, targetScrollY } from '../../run/camera-layout';
 import type { TowerView } from '../../objects/tower/tower-view';
 import { bakeTexture } from '../../ui/common/bake-texture';
 import { createOutlinedText } from '../../ui/common/outlined-text';
@@ -21,10 +21,13 @@ import {
   appearView,
   passView,
   lineHudAlpha,
-  pennantOffset,
-  pennantWaits,
+  pennantPlace,
+  pennantPoints,
+  pennantScale,
   pennantX,
+  pennantY,
   swayView,
+  type PennantPlace,
 } from './goal-line-phase';
 import { GoalSequence } from './goal-sequence';
 
@@ -57,9 +60,10 @@ export interface PlateLabel {
   height: number;
 }
 
-/** What a goal's pennant looks like: its colour and its label (none on the art sheet). */
+/** What a goal's pennant looks like: its colour, the width of its body and its label (none on the art sheet). */
 export interface PlateSpec {
   fill: number;
+  width: number;
   label?: PlateLabel;
 }
 
@@ -160,18 +164,17 @@ function drawPlate(
 /**
  * Bakes the dashed line and every pennant of the run (each spec plain and with the pointer, its
  * label drawn in) into ONE texture of its own (not on the shared atlas) with a named frame for
- * each, so the line and the pennant draw as one batch. `width` is the width of every pennant body.
+ * each, so the line and the pennant draw as one batch.
  */
-export function bakeGoalArt(scene: Phaser.Scene, width: number, specs: PlateSpec[]): GoalArt {
-  const key = `goal_art_${width}_${specs.map((spec) => `${spec.fill.toString(16)}${spec.label ? `-${spec.label.text}` : ''}`).join('+')}`;
-  const plain = plateField(false, width);
-  const pointer = plateField(true, width);
+export function bakeGoalArt(scene: Phaser.Scene, specs: PlateSpec[]): GoalArt {
+  const key = `goal_art_${specs.map((spec) => `${spec.width}_${spec.fill.toString(16)}${spec.label ? `-${spec.label.text}` : ''}`).join('+')}`;
   const frames: Array<{ name: string; x: number; y: number; width: number; height: number }> = [
     { name: 'line', x: 0, y: 0, width: LINE_FRAME_WIDTH, height: LINE_FRAME_HEIGHT },
   ];
   let y = LINE_FRAME_HEIGHT + FRAME_GAP;
-  const plates = specs.map((_, i) => {
-    const frame = (name: string, field: typeof plain): FrameArt => {
+  const plates = specs.map(({ width }, i) => {
+    const frame = (name: string, pointer: boolean): FrameArt => {
+      const field = plateField(pointer, width);
       frames.push({ name, x: 0, y, width: field.width, height: field.height });
       const art = {
         name,
@@ -181,9 +184,9 @@ export function bakeGoalArt(scene: Phaser.Scene, width: number, specs: PlateSpec
       y += field.height + FRAME_GAP;
       return art;
     };
-    return { plain: frame(`${i}_n`, plain), pointer: frame(`${i}_p`, pointer) };
+    return { plain: frame(`${i}_n`, false), pointer: frame(`${i}_p`, true) };
   });
-  const textureWidth = Math.max(LINE_FRAME_WIDTH, pointer.width);
+  const textureWidth = Math.max(...frames.map((frame) => frame.width));
   bakeTexture(
     scene,
     key,
@@ -193,8 +196,8 @@ export function bakeGoalArt(scene: Phaser.Scene, width: number, specs: PlateSpec
       drawLine(g, GOAL_LINE.linePad, GOAL_LINE.linePad);
       specs.forEach((spec, i) => {
         const [n, p] = [frames[1 + i * 2], frames[2 + i * 2]];
-        if (n) drawPlate(g, n.x, n.y, width, spec.fill, false);
-        if (p) drawPlate(g, p.x, p.y, width, spec.fill, true);
+        if (n) drawPlate(g, n.x, n.y, spec.width, spec.fill, false);
+        if (p) drawPlate(g, p.x, p.y, spec.width, spec.fill, true);
       });
     },
     (context) => {
@@ -203,8 +206,8 @@ export function bakeGoalArt(scene: Phaser.Scene, width: number, specs: PlateSpec
         if (!label) return;
         for (const frame of [frames[1 + i * 2], frames[2 + i * 2]]) {
           if (!frame) continue;
-          const field = plateField(frame.name.endsWith('_p'), width);
-          const x = frame.x + field.left + (width - label.width) / 2;
+          const field = plateField(frame.name.endsWith('_p'), spec.width);
+          const x = frame.x + field.left + (spec.width - label.width) / 2;
           const labelY = frame.y + field.top + (plate.height - PLATE_LOOK.bevel - label.height) / 2;
           context.drawImage(label.canvas, x, labelY, label.width, label.height);
         }
@@ -227,7 +230,8 @@ export function bakeGoalArt(scene: Phaser.Scene, width: number, specs: PlateSpec
 
 /**
  * The line of the player's own result inside a run (docs/04, section 6): one dashed line and one
- * pennant behind the tower (one batch: the same picture, drawn in turn), standing on the nearest goal above the tower. Everything is
+ * pennant behind the tower (one batch: the same picture, drawn in turn), standing on the nearest goal above the tower. While
+ * that goal is far the pennant waits in a corner of the HUD, out of the way of the flying layer. Everything is
  * made when the run loads; the animations are computed from time every frame.
  */
 export class GoalLine {
@@ -237,14 +241,18 @@ export class GoalLine {
   private readonly pennant: Phaser.GameObjects.Image;
   /** Pictures of each goal: with and without the pointer. */
   private readonly art: GoalArt;
-  private waiting = false;
+  private pointing = false;
   private shownArt: RunGoal | null = null;
   private flashing = false;
-  private readonly plateWidth: number;
+  /** Width of the pennant body of each goal. */
+  private readonly widths: readonly number[];
   private readonly seq: GoalSequence;
   private shown: RunGoal | null = null;
   /** Side of the screen the pennant stands at: 1 right, -1 left. */
   private side: 1 | -1 = 1;
+  private place: PennantPlace = 'slot';
+  /** Time since the pennant came to its place: it pops up there anew. */
+  private placeAgeMs = 0;
 
   constructor(
     scene: Phaser.Scene,
@@ -263,11 +271,9 @@ export class GoalLine {
         plate.font,
       ),
     );
-    const widest = Math.max(...texts.map((text) => text.width));
-    this.plateWidth = Math.ceil(widest + plate.padX * 2);
+    this.widths = texts.map((text) => Math.ceil(text.width + plate.padX * 2));
     this.art = bakeGoalArt(
       scene,
-      this.plateWidth,
       goals.map((goal, i) => {
         const text = texts[i] as Phaser.GameObjects.Text;
         const label = {
@@ -276,7 +282,11 @@ export class GoalLine {
           width: text.width,
           height: text.height,
         };
-        return { fill: GOAL_LINE.colors[goal.kind].plate, label };
+        return {
+          fill: GOAL_LINE.colors[goal.kind].plate,
+          width: this.widths[i] as number,
+          label,
+        };
       }),
     );
     for (const text of texts) text.destroy();
@@ -311,7 +321,11 @@ export class GoalLine {
     }
     if (goal !== this.shown) this.show(goal);
     const y = this.tower.heightY(goal.height, state.bonusHeight);
+    const width = this.widths[this.goals.indexOf(goal)] as number;
+    const hudTop = hudTopShift();
     this.side = pennantSide(this.side, freeRoom(state, goal.height));
+    this.placeAgeMs += dtMs;
+    this.choosePlace(y, hudTop, width);
     const sway = swayView(timeMs, level);
     let alpha: number;
     let lineAlpha: number;
@@ -326,27 +340,27 @@ export class GoalLine {
       hopY = pass.hopY;
       flash = pass.tintMix;
     } else {
-      const appear = appearView(this.seq.ageMs, level);
-      alpha = appear.plateAlpha;
-      lineAlpha = appear.lineAlpha;
-      scale = appear.plateScale;
+      const plateView = appearView(Math.min(this.seq.ageMs, this.placeAgeMs), level);
+      alpha = plateView.plateAlpha;
+      lineAlpha = appearView(this.seq.ageMs, level).lineAlpha;
+      scale = pennantScale(this.place, width, plateView.plateScale);
     }
     const [low, high] = flag.lineAlpha;
-    const hudTop = hudTopShift();
     const lineY = y - scrollY;
     this.line
       .setPosition(-GOAL_LINE.linePad, y)
       .setAlpha((low + (high - low) * sway.pulse) * lineAlpha * lineHudAlpha(lineY, hudTop))
       .setVisible(true);
-    const pennantY = y + pennantOffset(lineY, plate.height, hudTop) + sway.bob * flag.bobDistance;
-    // A swollen pennant grows towards the middle of the screen, so it never leaves the screen edge.
-    const x =
-      pennantX(this.side, this.plateWidth) - (this.side * this.plateWidth * (scale - 1)) / 2;
+    const screenY = pennantY(this.place, lineY, this.tower.topY() - scrollY, hudTop, width);
+    const plateY = screenY + scrollY + sway.bob * flag.bobDistance;
+    // The empty corner of the HUD is on the left. The pennant grows from the screen edge, so it never leaves it.
+    const side = this.place === 'slot' ? -1 : this.side;
+    const x = pennantX(side, width * scale);
     this.showFlash(flash);
-    this.showPicture(goal, pennantWaits(lineY, plate.height, hudTop));
+    this.showPicture(goal, !this.seq.passing && pennantPoints(screenY, lineY, hudTop));
     this.pennant
-      .setPosition(x, pennantY + hopY)
-      .setAngle(sway.wave * flag.waveDeg * this.side)
+      .setPosition(x, plateY + hopY)
+      .setAngle(sway.wave * flag.waveDeg * side)
       .setScale(scale, scale * (1 + flag.waveStretch * sway.wave))
       .setAlpha(alpha)
       .setVisible(true);
@@ -354,13 +368,28 @@ export class GoalLine {
       starBurst(
         this.particles,
         x,
-        pennantY - GOAL_LINE.joy.lift,
+        plateY - GOAL_LINE.joy.lift,
         GOAL_LINE.joy.sparkles,
         -90,
         GOAL_LINE.joy.style,
         GOAL_LINE.joy.tints,
       );
     }
+  }
+
+  /**
+   * The place for a line at world y `lineWorldY`. It is judged by where the camera is heading, so it
+   * changes only with the height of the tower, never with the glide or the kick of the camera.
+   */
+  private choosePlace(lineWorldY: number, hudTop: number, width: number): void {
+    const topY = this.tower.topY();
+    const scroll = targetScrollY(this.tower.trayTopY, this.root.scene.scale.gameSize.height, topY);
+    const place = this.seq.passing
+      ? 'under'
+      : pennantPlace(lineWorldY - scroll, topY - scroll, hudTop, width);
+    if (place === this.place) return;
+    this.place = place;
+    this.placeAgeMs = 0;
   }
 
   /** The flash lightens the pennant: an additive tint of grey, the plain tint (nothing) otherwise. */
@@ -377,13 +406,13 @@ export class GoalLine {
   }
 
   /** Swaps the picture of the pennant between the plain one and the one with the pointer (no new objects). */
-  private showPicture(goal: RunGoal, waiting: boolean): void {
+  private showPicture(goal: RunGoal, pointing: boolean): void {
     const index = this.goals.indexOf(goal);
-    if (waiting === this.waiting && goal === this.shownArt) return;
-    this.waiting = waiting;
+    if (pointing === this.pointing && goal === this.shownArt) return;
+    this.pointing = pointing;
     this.shownArt = goal;
     const arts = this.art.plates[index] as { plain: FrameArt; pointer: FrameArt };
-    const art = waiting ? arts.pointer : arts.plain;
+    const art = pointing ? arts.pointer : arts.plain;
     this.pennant.setFrame(art.name).setOrigin(art.originX, art.originY);
   }
 

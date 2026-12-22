@@ -11,6 +11,14 @@ import { safeBand } from '../app/safe-area';
 export const FLYING_REACH =
   BALANCE.layer.gapAboveTower + BALANCE.layer.height + ANIM.flying.bobAmplitude;
 
+/** The row the flying layer hovers in, bob included, over a tower whose top is at `surfaceY`. */
+export function flyingRow(surfaceY: number): { top: number; bottom: number } {
+  return {
+    top: surfaceY - FLYING_REACH,
+    bottom: surfaceY - BALANCE.layer.gapAboveTower + ANIM.flying.bobAmplitude,
+  };
+}
+
 /**
  * The run HUD is laid out as if the safe band started at y 0 and the canvas moved down by the top
  * inset (the HUD scene scrolls by it). These give its places in canvas coordinates, which is what

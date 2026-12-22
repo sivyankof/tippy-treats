@@ -107,9 +107,10 @@ const PRIME_STEPS: ReadonlyArray<(scene: Phaser.Scene) => void> = [
   bakeTileMark,
   bakeCalloutArrow,
   (scene) => {
-    bakeGoalArt(scene, GOAL_LINE.plate.sheetWidth, [
-      { fill: GOAL_LINE.colors.record.plate },
-      { fill: GOAL_LINE.colors.yesterday.plate },
+    const width = GOAL_LINE.plate.sheetWidth;
+    bakeGoalArt(scene, [
+      { fill: GOAL_LINE.colors.record.plate, width },
+      { fill: GOAL_LINE.colors.yesterday.plate, width },
     ]);
   },
   (scene) => bakeShadeTextures(scene),
