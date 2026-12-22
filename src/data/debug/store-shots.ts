@@ -341,7 +341,7 @@ export const STORE_SHOTS: readonly StoreShot[] = [
     stage: {
       kind: 'run',
       query: 'tutorial=0&team=honey,puff,sprinkle&level=3&start=10&seed=21',
-      driver: { kind: 'offset', share: 0.13, drops: 6 },
+      driver: { kind: 'offset', share: 0.13, drops: 5 },
       moment: { kind: 'wobble', atLeast: 85 },
     },
     overlays: [peek('left', 'jelly', 'horror')],
