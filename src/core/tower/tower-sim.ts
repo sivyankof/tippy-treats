@@ -383,6 +383,9 @@ export class TowerSim {
     out.width = growInField(placed.x, placed.width, widening, cap).width;
     out.cut = outcome.cutSide;
     out.pieceWidth = outcome.cutSide ? outcome.cutWidth : 0;
+    const next = this.s.height + 2;
+    out.next = attemptLayer(this.attempt, next, this.config.team, this.planState).attempt.plan;
+    out.nextWidth = Math.min(out.width, spaceWidthLimit(next));
     return true;
   }
 

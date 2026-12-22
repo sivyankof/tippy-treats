@@ -55,7 +55,7 @@ export class RectPacker {
     if (width <= 0 || height <= 0 || width > this.width || height > this.height) return null;
     let spot = this.topmost(width, height);
     if (this.fragmented && (!spot || spot.y + height > this.usedHeight)) {
-      this.rebuild();
+      this.tidy(Infinity);
       spot = this.topmost(width, height);
     }
     if (!spot) return null;
@@ -141,15 +141,6 @@ export class RectPacker {
       if (!best || g.y < best.y || (g.y === best.y && g.x < best.x)) best = g;
     }
     return best;
-  }
-
-  /** Makes the free list maximal again: every gap one rectangle, from the boxes in place. */
-  private rebuild(): void {
-    let gaps: Rect[] = [{ x: 0, y: 0, w: this.width, h: this.height }];
-    for (const r of this.used) gaps = carve(gaps, r);
-    this.gaps = gaps;
-    this.fragmented = false;
-    this.stage = null;
   }
 }
 

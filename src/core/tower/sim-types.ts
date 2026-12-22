@@ -64,7 +64,8 @@ export interface LayerPlan {
 
 /**
  * What the layer that is falling will look like when it lands, as far as the sim can tell before
- * it does: the picture the view needs. Abilities and a sneeze can still change the width.
+ * it does, and the layer that takes off after it: the pictures the view needs. Abilities and a sneeze
+ * can still change the widths, twins what the next layer is.
  */
 export interface LandingPreview {
   /** 1-based number the layer will have in the tower (its place among the placed layers). */
@@ -80,11 +81,24 @@ export interface LandingPreview {
   cut: CutSide | null;
   /** Width of the bitten-off piece; 0 when nothing is bitten off. */
   pieceWidth: number;
+  /** What the layer after it will be and how wide it takes off. */
+  next: Readonly<LayerPlan>;
+  nextWidth: number;
 }
 
 /** An empty preview for `TowerSim.landingPreview` to fill (one object, refilled each time). */
 export function newLandingPreview(): LandingPreview {
-  return { index: 0, kind: 'plain', creature: null, level: 0, width: 0, cut: null, pieceWidth: 0 };
+  return {
+    index: 0,
+    kind: 'plain',
+    creature: null,
+    level: 0,
+    width: 0,
+    cut: null,
+    pieceWidth: 0,
+    next: { kind: 'plain' },
+    nextWidth: 0,
+  };
 }
 
 export interface FlyingLayer extends LayerPlan {

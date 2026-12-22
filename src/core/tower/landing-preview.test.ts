@@ -55,6 +55,23 @@ describe('TowerSim.landingPreview', () => {
     expect(checked).toBeGreaterThan(8);
   });
 
+  it('tells the layer that takes off next: creature, golden or plain, and its width', () => {
+    const team = [{ id: 'lemon', level: 3 }, null, null] as const;
+    const sim = new TowerSim(config({ team: [...team] }));
+    const kinds = new Set<string>();
+    for (let i = 0; i < 30; i++) {
+      const { preview } = dropWithPreview(sim, 0);
+      untilFlying(sim);
+      const flying = sim.state.flying;
+      expect(preview?.next.kind).toBe(flying?.kind);
+      expect(preview?.next.creature).toBe(flying?.creature);
+      expect(preview?.next.level).toBe(flying?.level);
+      expect(preview?.nextWidth).toBeCloseTo(flying?.width ?? -1, 9);
+      kinds.add(flying?.kind ?? '');
+    }
+    expect([...kinds].sort()).toEqual(['creature', 'golden', 'plain']);
+  });
+
   it('does not change the run', () => {
     const a = new TowerSim(config());
     const b = new TowerSim(config());

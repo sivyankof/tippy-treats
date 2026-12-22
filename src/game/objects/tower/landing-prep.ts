@@ -26,7 +26,7 @@ const OPPOSITE: Readonly<Record<CutSide, CutSide>> = { left: 'right', right: 'le
  * Makes the pictures a layer needs before it lands, half a texture per frame (the drawing, then the
  * upload), so the frame of the landing (and of the next take-off) finds them baked: the glaze drips
  * (known when the layer takes off) and the pictures of the placed layer, of the piece bitten off it and
- * of the plain layer that flies next (known when it is dropped). The fall is short (`BALANCE.layer.fallMs`,
+ * of the layer that flies next (known when it is dropped). The fall is short (`BALANCE.layer.fallMs`,
  * about seven frames for at most six steps), so its steps run every frame; the drips have the whole
  * flight and wait for the quiet frames after the landing. Whatever is not ready in time is simply
  * baked by its first user.
@@ -73,7 +73,9 @@ export class LandingPrep {
       n.level === preview.level &&
       n.width === preview.width &&
       n.cut === preview.cut &&
-      n.pieceWidth === preview.pieceWidth
+      n.pieceWidth === preview.pieceWidth &&
+      n.next === preview.next &&
+      n.nextWidth === preview.nextWidth
     ) {
       return;
     }
@@ -89,9 +91,20 @@ export class LandingPrep {
         ...layerArtSteps(scene, look, pieceWidth, OPPOSITE[cut], creature, true, stage),
       );
     }
-    // The next layer takes off this wide; it is a plain one unless the plan says otherwise (not known yet).
-    const next = lookCodeFor(preview.index + 1, false);
-    this.landing.push(...layerArtSteps(scene, next, width, null));
+    const { next, nextWidth } = preview;
+    const nextNumber = preview.index + 1;
+    const nextCreature = creatureOfLayer(next);
+    this.landing.push(
+      ...layerArtSteps(
+        scene,
+        lookCodeFor(nextNumber, next.kind === 'golden'),
+        nextWidth,
+        null,
+        nextCreature,
+        false,
+        creatureStage(nextCreature, hasNewLook(next.level ?? 0), nextNumber),
+      ),
+    );
   }
 
   /**
