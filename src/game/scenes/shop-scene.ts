@@ -20,6 +20,7 @@ import {
 import { currentAdState, type AdState } from '../economy/ad-caption';
 import { showRewarded } from '../economy/rewarded';
 import { openScreen, SCENES } from '../app/scene-keys';
+import { fxGuard } from '../common/fx-guard';
 import type { DailySection } from '../ui/menu/daily/daily-section';
 import { flyReward, type WalletTargets } from '../ui/menu/widgets/reward-flight';
 import { ScreenHeader } from '../ui/menu/widgets/screen-header';
@@ -38,6 +39,7 @@ import { BottomCover } from '../ui/style/bottom-cover';
 import { MenuScenery } from '../ui/style/menu-scenery';
 import { ScrollList } from '../ui/style/scroll-list';
 import { safeFrame } from '../ui/common/safe-frame';
+import { TextFreezer } from '../ui/common/text-freeze';
 import { enterScreen, leaveScreen } from '../ui/common/transition';
 
 const cfg = MENU.shop;
@@ -51,6 +53,8 @@ export class ShopScene extends Phaser.Scene {
   private toast!: Toast;
   private blocks: DailySection[] = [];
   private starter: ShopStarter | null = null;
+  /** Draws the words and the pictures of the rows from one sheet once the list has settled. */
+  private freezer!: TextFreezer;
   private prices: Prices = {};
   private loaded = false;
   /** The ad state the free block was built for ("Loading…" turns into the button when it loads). */
@@ -87,8 +91,10 @@ export class ShopScene extends Phaser.Scene {
     });
     this.cover = new BottomCover(this);
     this.toast = new Toast(this);
+    this.freezer = new TextFreezer(this);
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.freezer.destroy();
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
     });
     this.layout();
@@ -106,6 +112,7 @@ export class ShopScene extends Phaser.Scene {
     this.header.update(time, delta);
     this.list.tick(delta);
     this.starter?.tick(delta);
+    fxGuard.call('shop-text-freeze', this.freezer, this.freezer.update, time);
     if (!this.loaded || this.busy || this.leaving) return;
     // The launch check may end later (on another screen, or during an ad here): the starter pack
     // then leaves the list because the account owns it, and the player is told why, once.

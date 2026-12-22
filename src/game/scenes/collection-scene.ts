@@ -6,7 +6,9 @@ import { formatNumber, t } from '../../i18n';
 import { gameState } from '../../state';
 import { pickInt, pickRange } from '../../util/math';
 import { openScreen, SCENES, type CreatureDetailData } from '../app/scene-keys';
+import { fxGuard } from '../common/fx-guard';
 import { safeFrame } from '../ui/common/safe-frame';
+import { TextFreezer } from '../ui/common/text-freeze';
 import { enterScreen, leaveScreen } from '../ui/common/transition';
 import { collectionGrid } from '../ui/menu/collection/collection-grid';
 import { CollectionCount } from '../ui/menu/collection/collection-count';
@@ -22,6 +24,8 @@ export class CollectionScene extends Phaser.Scene {
   private header!: ScreenHeader;
   private count!: CollectionCount;
   private tiles: CollectionTile[] = [];
+  /** Draws the words and the pictures of the cards from one sheet once the screen has settled. */
+  private freezer!: TextFreezer;
   private pokeInMs = 0;
   private leaving = false;
 
@@ -52,8 +56,10 @@ export class CollectionScene extends Phaser.Scene {
     );
     this.pokeInMs = pickRange(cfg.pokeEveryMs);
 
+    this.freezer = new TextFreezer(this);
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.freezer.destroy();
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
     });
     this.layout();
@@ -69,6 +75,7 @@ export class CollectionScene extends Phaser.Scene {
     this.background.update(delta);
     this.header.update(time, delta);
     for (const tile of this.tiles) tile.tick(delta);
+    fxGuard.call('collection-text-freeze', this.freezer, this.freezer.update, time);
     this.pokeInMs -= delta;
     if (this.pokeInMs <= 0) {
       this.pokeInMs = pickRange(cfg.pokeEveryMs);

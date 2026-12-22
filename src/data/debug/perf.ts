@@ -324,8 +324,8 @@ export const PERF_SEGMENTS = [
   menuSegment('home', { screen: 'home' }, 75),
   menuSegment('home-settings', { screen: 'home', window: 'settings' }, 70),
   menuSegment('home-journal', { screen: 'home', window: 'journal' }, 50),
-  menuSegment('shop', { screen: 'shop' }, 135),
-  menuSegment('collection', { screen: 'collection' }, 120),
+  menuSegment('shop', { screen: 'shop' }, 75),
+  menuSegment('collection', { screen: 'collection' }, 70),
 ] as const satisfies readonly PerfSegmentDef[];
 
 export type PerfSegmentId = (typeof PERF_SEGMENTS)[number]['id'];
