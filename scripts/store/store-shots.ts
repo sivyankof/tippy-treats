@@ -2,10 +2,10 @@
  * `npm run store:shots`: the screenshots of the store pages (docs/11-release-store.md, section 5).
  *
  *   npm run store:shots -- [--set v1|v2] [--only cover,tap,...,feature,header,search,universal,iap,icon]
- *     [--platform ios|android|tablet7|tablet10|ios69|ios65] [--lang en|ru] [--variant a,b,c]
+ *     [--platform ios|android|tablet7|tablet10|ios69|ios65|ios63] [--lang en|ru] [--variant a,b,c]
  *     [--out <dir>] [--assets <dir>] [--url <dev server>] [--playwright <dir>] [--check]
  *
- * `--set v2` makes the second App Store set (iPhone 6.9" and 6.5", ids `v2-...`) and nothing else.
+ * `--set v2` makes the second App Store set (iPhone 6.9", 6.5" and 6.3", ids `v2-...`) and nothing else.
  * Besides the screenshots it lays out the Google Play feature graphic and the App Store creative
  * assets (the product page header, the search results picture, the universal one).
  * The feature graphic and the icon come with the android platform, the creative assets and the

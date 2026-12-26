@@ -113,7 +113,7 @@ Tippy Treats: башня десертов
 | 7 | Башня дня | NEW TOWER DAILY! | НОВАЯ БАШНЯ КАЖДЫЙ ДЕНЬ! |
 | 8 | Логотип | TIPPY TREATS | TIPPY TREATS |
 
-Файлы: `tippy-treats-store-assets/screenshots/appstore-v2/6.9/<en|ru>/` (1320 × 2868, блок «iPhone with Dynamic Island (large display)») и `appstore-v2/6.5/<en|ru>/` (1284 × 2778, блок «iPhone with Face ID (large display)»), `01-tower.png` … `08-cover.png`; снимает `npm run store:shots -- --set v2` (`docs/11-release-store.md`, раздел 5). Набор 6,3" (`ios-6.3/`) остаётся как есть.
+Файлы: `tippy-treats-store-assets/screenshots/appstore-v2/6.9/<en|ru>/` (1320 × 2868, блок «iPhone with Dynamic Island (large display)»), `appstore-v2/6.5/<en|ru>/` (1284 × 2778, блок «iPhone with Face ID (large display)») и `ios-6.3/<en|ru>/` (1206 × 2622, блок «iPhone with Dynamic Island (medium display)»), `01-tower.png` … `08-cover.png`; снимает `npm run store:shots -- --set v2` (`docs/11-release-store.md`, раздел 5).
 
 ### Дополнительные локали только ради ключевых слов
 

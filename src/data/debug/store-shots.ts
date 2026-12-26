@@ -8,13 +8,17 @@ import type { CreatureId } from '../creatures/creatures';
  * lives here; nothing of it reaches the game itself.
  */
 
-export type StorePlatform = 'ios' | 'android' | 'tablet7' | 'tablet10' | 'ios69' | 'ios65';
+export type StorePlatform =
+  'ios' | 'android' | 'tablet7' | 'tablet10' | 'ios69' | 'ios65' | 'ios63';
 export type StoreLang = 'en' | 'ru';
 
 /** The platforms of the first set (the pages as they are). */
 export const STORE_PLATFORMS: readonly StorePlatform[] = ['ios', 'android', 'tablet7', 'tablet10'];
-/** The platforms of the second App Store set (`--set v2`): iPhone 6.9" and 6.5". */
-export const STORE_V2_PLATFORMS: readonly StorePlatform[] = ['ios69', 'ios65'];
+/**
+ * The platforms of the second App Store set (`--set v2`): iPhone 6.9", 6.5" and 6.3". The last is the
+ * screen of `ios` under its own id: the creative assets and the review shot of the purchases go with `ios`.
+ */
+export const STORE_V2_PLATFORMS: readonly StorePlatform[] = ['ios69', 'ios65', 'ios63'];
 const ALL_PLATFORMS: readonly StorePlatform[] = [...STORE_PLATFORMS, ...STORE_V2_PLATFORMS];
 export const STORE_LANGS: readonly StoreLang[] = ['en', 'ru'];
 
@@ -74,16 +78,20 @@ function iphone(cssWidth: number, cssHeight: number, safeTop: number, folder: st
   };
 }
 
+/** The iPhone 6.3" screen of both sets. */
+const IPHONE_63 = iphone(402, 874, 62, 'ios-6.3');
+
 /**
  * iPhone 6.3" (1206 x 2622, the iPhone 16 Pro screen: the size of the App Store Connect block
  * "iPhone with Dynamic Island (medium display)", which it accepts; 1320 x 2868 was rejected), an Android phone of 9:16 (1080 x 1920, the size Google Play asks for)
  * and Android tablets of 7" and 10" for Google Play. The second App Store set adds iPhone 6.9"
  * (1320 x 2868, the iPhone 16 Pro Max screen: the block "iPhone with Dynamic Island (large display)")
- * and 6.5" (1284 x 2778, the iPhone 13 Pro Max screen: "iPhone with Face ID (large display)").
+ * and 6.5" (1284 x 2778, the iPhone 13 Pro Max screen: "iPhone with Face ID (large display)") and
+ * 6.3" again: it goes to the App Store from `ios-6.3`, the first set's shots stay apart in `ios-6.3-v1`.
  * Each is the game drawn in the size of its screen, not one picture squeezed.
  */
 export const STORE_DEVICES: Readonly<Record<StorePlatform, StoreDevice>> = {
-  ios: iphone(402, 874, 62, 'ios-6.3'),
+  ios: { ...IPHONE_63, folder: 'ios-6.3-v1' },
   android: {
     cssWidth: 360,
     cssHeight: 640,
@@ -101,6 +109,7 @@ export const STORE_DEVICES: Readonly<Record<StorePlatform, StoreDevice>> = {
   tablet10: androidTablet(810, 'play-tablet/10in'),
   ios69: iphone(440, 956, 62, 'appstore-v2/6.9'),
   ios65: iphone(428, 926, 47, 'appstore-v2/6.5'),
+  ios63: IPHONE_63,
 };
 
 /** Size of a shot of `platform` in pixels. */
@@ -314,6 +323,7 @@ export const STORE_SHOTS: readonly StoreShot[] = [
           tablet10: { x: 0.5, y: 0.3, width: 0.92 },
           ios69: { x: 0.5, y: 0.3, width: 1.04 },
           ios65: { x: 0.5, y: 0.3, width: 1.04 },
+          ios63: { x: 0.5, y: 0.3, width: 1.04 },
         },
       },
       // Two higher at the sides behind, one lower in the middle in front: a little crowd.
