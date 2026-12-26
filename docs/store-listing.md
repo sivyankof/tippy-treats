@@ -153,7 +153,7 @@ Tippy Treats: Cake Tower Stack
 Tap to stack living desserts into a wobbly cake tower. Collect 12 cute creatures
 
 ### play en-US · полное описание (4000)
-Tippy Treats is a cute, casual one-tap stacking game about a wobbly cake tower of living desserts. A cake layer slides across the screen: tap to drop it. Stack it straight and the tower grows tall. Miss the centre and the overhang is cut off, the next layer gets narrower and the tower starts to wobble. How high can you stack?
+Tippy Treats is a cute, casual one-tap stacking game about a wobbly cake tower of living desserts. A cake layer slides across the screen: tap to drop it. Stack it straight and the tower grows tall. Miss the center and the overhang is cut off, the next layer gets narrower and the tower starts to wobble. How high can you stack?
 
 ONE TAP, REAL SKILL
 Perfect drops in a row build a combo, widen the layer again and calm the wobble. Sloppy drops make every next drop harder. A run takes a minute or two, so it is easy to play one more.
@@ -162,7 +162,7 @@ Perfect drops in a row build a combo, widen the layer again and calm the wobble.
 Honey cake, jelly, a sprinkle donut, a macaron, a lemon tart, a meringue ghost and more. On every sixth layer a creature joins the tower and uses its power: Honey forgives a slightly off drop, Jelly calms the wobble, Caramel doubles your coins, Frosty slows the layers down, Brownie gives a shield against a miss.
 
 BUILD YOUR TEAM AND LEVEL UP
-Pick three creatures for a run and find the trio that fits how you play, careful or greedy. Level them up to make their powers stronger. At mastery each creature gets a new look.
+Pick three creatures for a run and find the trio that fits how you play, careful or greedy. Level them up to make their powers stronger. At level 3 each creature gets a new look, and at level 5 a master effect.
 
 EVERY LAYER IS ALIVE
 The desserts blink, yawn, panic when the tower leans and cheer when you land a perfect drop. They squash when the next layer lands and doze off late at night.
@@ -180,13 +180,13 @@ ALWAYS SOMETHING TO DO
 Every run counts: coins, experience, missions, a daily streak and a collection of cute creatures to complete. The Baker's Journal counts your layers, fallen towers and swatted flies, and the Climb Map shows every zone and your record.
 
 NEW IN VERSION 1.2
-Space is closer now! The tower speeds up more gently, so the Stars and Space are easier to reach, and a window on the Climb Map shows Space before you get there. Level 5 masters make a grand entrance, desserts lick off stuck leaves and snowflakes, and the game runs smoother. New on Android: sign in to Google Play Games for a height leaderboard, 29 achievements and a cloud copy of your progress. Signing in is optional.
+Space is closer now! The tower speeds up more gently, so the Stars and Space are easier to reach, and a window on the Climb Map shows Space before you get there. Level 5 masters make a grand entrance, desserts lick off stuck leaves and snowflakes, and the game runs smoother. New on Android: sign in to Google Play Games for a height leaderboard, 29 achievements and a cloud copy of your progress. You can also play without signing in.
 
 FAIR AND CALM
 - No sign-up and no account needed.
 - Plays offline, no internet needed: a casual game for the road, the queue or a quiet evening.
 - No energy, no lives, no loot boxes. You cannot buy a win.
-- Calm lofi music and soft colours.
+- Calm lofi music and soft colors.
 
 Tippy Treats is free to play. Ads for a reward are always your choice; a short ad may appear between some runs, but not in your first runs, and one purchase removes those for good. Optional in-app purchases: berries and a starter pack. They can be turned off in your device settings.
 
@@ -206,7 +206,7 @@ Tippy Treats — милая казуальная игра на одно каса
 Медовик, желе, пончик с посыпкой, макарон, лимонный тарт, безе-привидение и другие. На каждом шестом слое существо встаёт в башню и включает способность: Медок прощает чуть неточный бросок, Желейка гасит качку, Карамелька удваивает монеты, Морозко замедляет слои, Брауни даёт щит от промаха.
 
 СОБЕРИ БРИГАДУ И ПРОКАЧИВАЙ
-Бери в забег трёх существ и ищи тройку под свой стиль: осторожный или жадный. Прокачивай их, чтобы способности становились сильнее. На уровне мастера каждое существо получает новый облик.
+Бери в забег трёх существ и ищи тройку под свой стиль: осторожный или жадный. Прокачивай их, чтобы способности становились сильнее. На 3-м уровне существо получает новый облик, на 5-м эффект мастера.
 
 КАЖДЫЙ СЛОЙ ЖИВОЙ
 Десерты моргают, зевают, паникуют, когда башня кренится, и радуются идеальному броску. Они сплющиваются, когда сверху падает следующий слой, и клюют носом поздно ночью.
@@ -224,7 +224,7 @@ Tippy Treats — милая казуальная игра на одно каса
 Каждый забег идёт в зачёт: монеты, опыт, задания, серия дней и коллекция милых существ. Журнал пекаря считает слои, уроненные башни и прихлопнутых мушек, а карта подъёма показывает все зоны и твой рекорд.
 
 НОВОЕ В ВЕРСИИ 1.2
-До космоса стало ближе! Башня разгоняется мягче, до «Звёзд» и «Космоса» дойти легче, а окно на карте подъёма показывает «Космос» ещё до того, как ты туда доберёшься. Мастера 5-го уровня выходят торжественно, десерты слизывают прилипшие листья и снежинки, игра идёт плавнее. Новое на Android: войди в Google Play Игры, чтобы получить таблицу рекордов высоты, 29 достижений и копию прогресса в облаке. Вход по желанию.
+До космоса стало ближе! Башня разгоняется мягче, до «Звёзд» и «Космоса» дойти легче, а окно на карте подъёма показывает «Космос» ещё до того, как ты туда доберёшься. Мастера 5-го уровня выходят торжественно, десерты слизывают прилипшие листья и снежинки, игра идёт плавнее. Новое на Android: войди в Google Play Игры, чтобы получить таблицу рекордов высоты, 29 достижений и копию прогресса в облаке. Играть можно и без входа.
 
 ЧЕСТНО И СПОКОЙНО
 - Регистрация и аккаунт не нужны.
@@ -256,7 +256,7 @@ Varias caídas perfectas seguidas forman un combo, vuelven a ensanchar la capa y
 Pastel de miel, gelatina, una dona con chispas, un macaron, una tarta de limón, un fantasma de merengue y más. Cada sexta capa una criatura se une a la torre y usa su poder: Honey perdona una caída un poco torcida, Jelly calma el bamboleo, Caramel duplica tus monedas, Frosty hace más lentas las capas, Brownie te da un escudo contra un fallo.
 
 ARMA TU EQUIPO Y SUBE DE NIVEL
-Elige tres criaturas para cada partida y encuentra el trío que va con tu estilo: cuidadoso o ambicioso. Súbelas de nivel para que sus poderes sean más fuertes. Al llegar a la maestría, cada criatura estrena un look nuevo.
+Elige tres criaturas para cada partida y encuentra el trío que va con tu estilo: cuidadoso o ambicioso. Súbelas de nivel para que sus poderes sean más fuertes. En el nivel 3 cada criatura estrena un look nuevo y en el nivel 5, un efecto de maestro.
 
 CADA CAPA ESTÁ VIVA
 Los postres parpadean, bostezan, entran en pánico cuando la torre se inclina y celebran cuando logras una caída perfecta. Se aplastan cuando cae la siguiente capa y cabecean de sueño por la noche.
@@ -274,7 +274,7 @@ SIEMPRE HAY ALGO QUE HACER
 Cada partida cuenta: monedas, experiencia, misiones, una racha diaria y una colección de criaturas tiernas por completar. El Diario del pastelero (Baker's Journal) cuenta tus capas, las torres caídas y las moscas aplastadas, y el Mapa de la subida (Climb Map) muestra todas las zonas y tu récord.
 
 NOVEDADES DE LA VERSIÓN 1.2
-¡El espacio está más cerca! La torre acelera con más suavidad, así que llegar a las Estrellas y al Espacio es más fácil, y una ventana en el Mapa de la subida muestra el Espacio antes de que llegues. Los maestros de nivel 5 hacen una gran entrada, los postres lamen las hojas y los copos que se les pegan y el juego va más fluido. Nuevo en Android: inicia sesión en Google Play Juegos para tener una tabla de récords de altura, 29 logros y una copia de tu progreso en la nube. Iniciar sesión es opcional.
+¡El espacio está más cerca! La torre acelera con más suavidad, así que llegar a las Estrellas y al Espacio es más fácil, y una ventana en el Mapa de la subida muestra el Espacio antes de que llegues. Los maestros de nivel 5 hacen una gran entrada, los postres lamen las hojas y los copos que se les pegan y el juego va más fluido. Nuevo en Android: inicia sesión en Google Play Juegos para tener una tabla de récords de altura, 29 logros y una copia de tu progreso en la nube. También puedes jugar sin iniciar sesión.
 
 JUSTO Y TRANQUILO
 - No necesitas registro ni cuenta.
@@ -302,7 +302,7 @@ Varias caídas perfectas seguidas forman un combo, vuelven a ensanchar la capa y
 Bizcocho de miel, gelatina, un dónut con virutas, un macaron, una tarta de limón, un fantasma de merengue y muchos más. Cada sexta capa una criatura se une a la torre y usa su poder: Honey perdona una caída algo torcida, Jelly calma el bamboleo, Caramel duplica tus monedas, Frosty frena las capas, Brownie te da un escudo contra un fallo.
 
 MONTA TU EQUIPO Y SUBE DE NIVEL
-Elige tres criaturas para cada partida y encuentra el trío que encaja con tu estilo: prudente o ambicioso. Súbelas de nivel para que sus poderes sean más fuertes. Al llegar a la maestría, cada criatura estrena un aspecto nuevo.
+Elige tres criaturas para cada partida y encuentra el trío que encaja con tu estilo: prudente o ambicioso. Súbelas de nivel para que sus poderes sean más fuertes. En el nivel 3 cada criatura estrena un aspecto nuevo y en el nivel 5, un efecto de maestro.
 
 CADA CAPA ESTÁ VIVA
 Los postres parpadean, bostezan, entran en pánico cuando la torre se inclina y lo celebran cuando clavas una caída perfecta. Se aplastan cuando cae la siguiente capa y dan cabezadas a altas horas de la noche.
@@ -320,7 +320,7 @@ SIEMPRE HAY ALGO QUE HACER
 Cada partida cuenta: monedas, experiencia, misiones, una racha diaria y una colección de criaturas monísimas por completar. El Diario del pastelero (Baker's Journal) cuenta tus capas, las torres caídas y las moscas aplastadas, y el Mapa de la subida (Climb Map) muestra todas las zonas y tu récord.
 
 NOVEDADES DE LA VERSIÓN 1.2
-¡El espacio está más cerca! La torre acelera con más suavidad, así que llegar a las Estrellas y al Espacio es más fácil, y una ventana en el Mapa de la subida enseña el Espacio antes de que llegues. Los maestros de nivel 5 entran a lo grande, los postres quitan a lametazos las hojas y los copos que se les pegan y el juego va más fluido. Novedad en Android: inicia sesión en Google Play Juegos para tener una tabla de récords de altura, 29 logros y una copia de tu progreso en la nube. Iniciar sesión es opcional.
+¡El espacio está más cerca! La torre acelera con más suavidad, así que llegar a las Estrellas y al Espacio es más fácil, y una ventana en el Mapa de la subida enseña el Espacio antes de que llegues. Los maestros de nivel 5 entran a lo grande, los postres quitan a lametazos las hojas y los copos que se les pegan y el juego va más fluido. Novedad en Android: inicia sesión en Google Play Juegos para tener una tabla de récords de altura, 29 logros y una copia de tu progreso en la nube. También puedes jugar sin iniciar sesión.
 
 JUSTO Y TRANQUILO
 - No necesitas registro ni cuenta.
@@ -348,7 +348,7 @@ Quedas perfeitas seguidas formam um combo, alargam a camada de novo e acalmam o 
 Bolo de mel, gelatina, uma rosquinha com granulado, um macaron, uma torta de limão, um fantasma de merengue e muito mais. A cada sexta camada uma criatura entra na torre e usa seu poder: Honey perdoa uma queda um pouco torta, Jelly acalma o balanço, Caramel dobra suas moedas, Frosty deixa as camadas mais lentas, Brownie dá um escudo contra um erro.
 
 MONTE SEU TIME E SUBA DE NÍVEL
-Escolha três criaturas para cada partida e encontre o trio que combina com o seu estilo: cuidadoso ou ousado. Suba o nível delas para deixar os poderes mais fortes. Na maestria, cada criatura ganha um visual novo.
+Escolha três criaturas para cada partida e encontre o trio que combina com o seu estilo: cuidadoso ou ousado. Suba o nível delas para deixar os poderes mais fortes. No nível 3 cada criatura ganha um visual novo e, no nível 5, um efeito de mestre.
 
 CADA CAMADA ESTÁ VIVA
 Os doces piscam, bocejam, entram em pânico quando a torre inclina e comemoram quando você acerta uma queda perfeita. Eles se achatam quando a próxima camada cai e cochilam tarde da noite.
@@ -366,7 +366,7 @@ SEMPRE TEM O QUE FAZER
 Toda partida conta: moedas, experiência, missões, uma sequência diária e uma coleção de criaturas fofas para completar. O Diário do Confeiteiro (Baker's Journal) conta as camadas, as torres derrubadas e as moscas esmagadas, e o Mapa da Subida (Climb Map) mostra todas as zonas e o seu recorde.
 
 NOVIDADES DA VERSÃO 1.2
-O espaço está mais perto! A torre acelera com mais suavidade, então ficou mais fácil chegar às Estrelas e ao Espaço, e uma janela no Mapa da Subida mostra o Espaço antes de você chegar lá. Os mestres de nível 5 entram em grande estilo, os doces lambem as folhas e os flocos que grudam neles e o jogo está mais fluido. Novidade no Android: faça login no Google Play Games para ter um placar de recordes de altura, 29 conquistas e uma cópia do seu progresso na nuvem. O login é opcional.
+O espaço está mais perto! A torre acelera com mais suavidade, então ficou mais fácil chegar às Estrelas e ao Espaço, e uma janela no Mapa da Subida mostra o Espaço antes de você chegar lá. Os mestres de nível 5 entram em grande estilo, os doces lambem as folhas e os flocos que grudam neles e o jogo está mais fluido. Novidade no Android: faça login no Google Play Games para ter um placar de recordes de altura, 29 conquistas e uma cópia do seu progresso na nuvem. Também dá para jogar sem fazer login.
 
 JUSTO E TRANQUILO
 - Não precisa de cadastro nem de conta.
@@ -394,7 +394,7 @@ Perfekte Landungen in Folge bauen eine Combo auf, machen die Schicht wieder brei
 Honigkuchen, Wackelpudding, ein Donut mit Streuseln, ein Macaron, eine Zitronentarte, ein Baiser-Gespenst und viele mehr. Auf jeder sechsten Schicht kommt eine Kreatur in den Turm und setzt ihre Fähigkeit ein: Honey verzeiht eine leicht schiefe Landung, Jelly beruhigt das Wackeln, Caramel verdoppelt deine Münzen, Frosty bremst die Schichten, Brownie gibt dir einen Schild gegen einen Fehlwurf.
 
 STELL DEIN TEAM ZUSAMMEN UND LEVEL ES AUF
-Nimm drei Kreaturen mit in eine Runde und finde das Trio, das zu deinem Stil passt: vorsichtig oder gierig. Level sie auf, damit ihre Fähigkeiten stärker werden. Auf Meisterstufe bekommt jede Kreatur einen neuen Look.
+Nimm drei Kreaturen mit in eine Runde und finde das Trio, das zu deinem Stil passt: vorsichtig oder gierig. Level sie auf, damit ihre Fähigkeiten stärker werden. Auf Stufe 3 bekommt jede Kreatur einen neuen Look, auf Stufe 5 einen Meistereffekt.
 
 JEDE SCHICHT LEBT
 Die Desserts blinzeln, gähnen, geraten in Panik, wenn der Turm sich neigt, und jubeln über eine perfekte Landung. Sie werden platt gedrückt, wenn die nächste Schicht aufsetzt, und nicken spät in der Nacht ein.
@@ -412,7 +412,7 @@ IMMER ETWAS ZU TUN
 Jede Runde zählt: Münzen, Erfahrung, Aufgaben, eine Tagesserie und eine Sammlung süßer Kreaturen, die vollständig werden will. Das Bäcker-Tagebuch (Baker's Journal) zählt Schichten, umgefallene Türme und erwischte Fliegen, und die Aufstiegskarte (Climb Map) zeigt alle Zonen und deinen Rekord.
 
 NEU IN VERSION 1.2
-Das Weltall ist jetzt näher! Der Turm wird sanfter schneller, Sterne und Weltall sind also leichter zu erreichen, und ein Fenster auf der Aufstiegskarte zeigt das Weltall, noch bevor du dort bist. Meister auf Stufe 5 haben einen großen Auftritt, die Desserts schlecken hängen gebliebene Blätter und Schneeflocken ab, und das Spiel läuft flüssiger. Neu auf Android: Melde dich bei Google Play Spiele an und du bekommst eine Höhen-Bestenliste, 29 Erfolge und eine Cloud-Kopie deines Fortschritts. Die Anmeldung ist freiwillig.
+Das Weltall ist jetzt näher! Der Turm beschleunigt sanfter, Sterne und Weltall sind also leichter zu erreichen, und ein Fenster auf der Aufstiegskarte zeigt das Weltall, noch bevor du dort bist. Meister auf Stufe 5 haben einen großen Auftritt, die Desserts schlecken hängen gebliebene Blätter und Schneeflocken ab, und das Spiel läuft flüssiger. Neu auf Android: Melde dich bei Google Play Spiele an und du bekommst eine Höhen-Bestenliste, 29 Erfolge und eine Cloud-Kopie deines Fortschritts. Du kannst auch ohne Anmeldung spielen.
 
 FAIR UND ENTSPANNT
 - Keine Anmeldung und kein Konto nötig.
@@ -440,7 +440,7 @@ Les chutes parfaites à la suite forment un combo, élargissent à nouveau la co
 Gâteau au miel, gelée, un donut aux vermicelles, un macaron, une tarte au citron, un fantôme en meringue et bien d'autres. Toutes les six couches, une créature rejoint la tour et utilise son pouvoir : Honey pardonne une chute un peu décalée, Jelly calme le vacillement, Caramel double tes pièces, Frosty ralentit les couches, Brownie offre un bouclier contre un raté.
 
 FORME TON ÉQUIPE ET FAIS-LA PROGRESSER
-Choisis trois créatures pour une partie et trouve le trio qui colle à ton style : prudent ou gourmand. Fais-les monter de niveau pour renforcer leurs pouvoirs. Au rang de maître, chaque créature change de look.
+Choisis trois créatures pour une partie et trouve le trio qui colle à ton style : prudent ou gourmand. Fais-les monter de niveau pour renforcer leurs pouvoirs. Au niveau 3, chaque créature change de look ; au niveau 5, elle gagne un effet de maître.
 
 CHAQUE COUCHE EST VIVANTE
 Les desserts clignent des yeux, bâillent, paniquent quand la tour penche et applaudissent une chute parfaite. Ils s'écrasent quand la couche suivante atterrit et piquent du nez tard le soir.
@@ -458,7 +458,7 @@ TOUJOURS QUELQUE CHOSE À FAIRE
 Chaque partie compte : pièces, expérience, missions, une série de jours et une collection de créatures mignonnes à compléter. Le Journal du pâtissier (Baker's Journal) compte les couches, les tours tombées et les mouches écrasées, et la Carte de l'ascension (Climb Map) montre toutes les zones et ton record.
 
 NOUVEAUTÉS DE LA VERSION 1.2
-L'espace est plus proche ! La tour accélère plus en douceur, les Étoiles et l'Espace sont donc plus faciles à atteindre, et une fenêtre sur la Carte de l'ascension montre l'Espace avant même que tu y sois. Les maîtres de niveau 5 font une entrée remarquée, les desserts lèchent les feuilles et les flocons qui se collent à eux, et le jeu est plus fluide. Nouveau sur Android : connecte-toi à Google Play Jeux pour un classement de hauteur, 29 succès et une copie de ta progression dans le cloud. La connexion est facultative.
+L'espace est plus proche ! La tour accélère plus en douceur, les Étoiles et l'Espace sont donc plus faciles à atteindre, et une fenêtre sur la Carte de l'ascension montre l'Espace avant même que tu y sois. Les maîtres de niveau 5 font une entrée remarquée, les desserts lèchent les feuilles et les flocons qui se collent à eux, et le jeu est plus fluide. Nouveau sur Android : connecte-toi à Google Play Jeux pour un classement de hauteur, 29 succès et une copie de ta progression dans le cloud. Tu peux aussi jouer sans te connecter.
 
 JUSTE ET APAISANT
 - Pas besoin d'inscription ni de compte.
