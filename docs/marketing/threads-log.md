@@ -69,6 +69,18 @@ Do you give your game objects faces, or is that cheating?
 - **@mehthedev** (комментарий: https://www.threads.com/@mehthedev/post/DhGhWLLCN7u), 13:40, наш ответ https://www.threads.com/@asivyan/post/DhPwPBIDQkS: «A scared stone lantern is a great call, now I'm rooting for it too 😄 Is it animated or a still face?»
 - **@superyellows** (https://www.threads.com/@superyellows/post/DhGPHJnFLxF), 13:53, наш ответ https://www.threads.com/@asivyan/post/DhPxqrRDa0h: «One "crispness" slider driving both lightness and blue is neat, much quicker to tune by eye than two values.»
 
+### 29.12.2026 — метрики поста A (23:40 UTC+4, возраст ~11 суток; Threads Insights, только просмотр)
+
+Замер через 7 дней (25.12) пропущен, это поздний замер вместо него.
+
+| Пост | Просмотры | Зрители | Лайки | Ответы (счётчик) | Репосты | Шеры | Визиты в профиль | Новые подписчики |
+|---|---|---|---|---|---|---|---|---|
+| A «Лица у слоёв», 1/2 (DhGKbpHDWvK) | 392 | 353 | 5 | 5, с нашими | 0 | 1 | 1 | 0 |
+
+- За неделю с 22.12: просмотры 366 → 392, лайки 4 → 5, остальное, кроме ответов в тредах, без изменений. Пост остановился.
+- Ответ 2/2 отдельно не снимали.
+- Аккаунт @asivyan: 10 подписчиков.
+
 ## Резерв (backlog, нужна запись 9:16)
 
 Не опубликован, дата не назначена; без «ок» Артёма не выходит. Нужна запись экрана 9:16 без субтитров (`../../../tippy-treats-store-assets/video/make/record.cjs`, веб-сборка в headless); запись — после отдельной просьбы Артёма. Не ставить в один день с постом A: другая идея, но те же слои с лицами.
